@@ -3,18 +3,20 @@
 (function () {
   'use strict';
   var WEEKS = [
-    { n: 2, title: 'Getting data ready for models' },
-    { n: 3, title: 'Chaining transformers' },
-    { n: 7, title: 'Model evaluation' },
-    { n: 8, title: 'Text classification' }
+    { id: 'week2', n: 2, title: 'Getting data ready for models' },
+    { id: 'week3', n: 3, title: 'Chaining transformers' },
+    { id: 'week7', n: 7, title: 'Model evaluation' },
+    { id: 'week8', n: 8, title: 'Text classification' },
+    { id: 'week8-images', n: 8, title: 'Image classification' },
+    { id: 'week9', n: 9, title: 'Clustering' }
   ];
   var root = document.documentElement, body = document.body;
-  var week = +body.dataset.week || 0;                       // 0 = cover page
-  var base = week ? '../' : '';
-  var href = function (w) { return base + 'week' + w.n + '/index.html'; };
-  var i = WEEKS.findIndex(function (w) { return w.n === week; });
-  var prev = WEEKS[i - 1], next = week ? WEEKS[i + 1] : WEEKS[0];
-  if (!week) prev = null;
+  var page = body.dataset.week || '';                      // folder name, empty on the cover
+  var base = page ? '../' : '';
+  var href = function (w) { return base + w.id + '/index.html'; };
+  var i = WEEKS.findIndex(function (w) { return w.id === page; });
+  var prev = WEEKS[i - 1], next = page ? WEEKS[i + 1] : WEEKS[0];
+  if (!page) prev = null;
   function save(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage blocked */ } }
   function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 
@@ -27,7 +29,7 @@
     '<a class="bk-brand" href="' + base + 'index.html">MLP <span><span class="bk-long">book</span></span></a>' +
     arrow(prev, '‹', 'Previous') +
     '<select class="bk-sel" aria-label="Choose a week"><option value="">Contents</option>' +
-    WEEKS.map(function (w) { return '<option value="' + href(w) + '"' + (w.n === week ? ' selected' : '') + '>Week ' + w.n + ' · ' + w.title + '</option>'; }).join('') +
+    WEEKS.map(function (w) { return '<option value="' + href(w) + '"' + (w.id === page ? ' selected' : '') + '>Week ' + w.n + ' · ' + w.title + '</option>'; }).join('') +
     '</select>' + arrow(next, '›', 'Next') +
     (body.hasAttribute('data-teacher') ? '<button type="button" class="bk-btn" id="bk-teach" title="Show teacher notes and prompts">✎<span class="bk-word">&nbsp;Teacher</span></button>' : '') +
     '<button type="button" class="bk-btn" id="bk-theme"></button>';
