@@ -14,7 +14,7 @@
   var root = document.documentElement, body = document.body;
   var page = body.dataset.week || '';                      // folder name, empty on the cover
   var base = page ? '../' : '';
-  var href = function (w) { return w.url || base + w.id + '/index.html';   // url = hosted elsewhere };
+  var href = function (w) { return w.url || base + w.id + '/index.html'; };   // url = hosted elsewhere
   var i = WEEKS.findIndex(function (w) { return w.id === page; });
   var prev = WEEKS[i - 1], next = page ? WEEKS[i + 1] : WEEKS[0];
   if (!page) prev = null;
@@ -66,8 +66,13 @@
   }
   window.Book = { toggleTeach: function () { if (teachBtn) teachBtn.click(); } };
 
-  var pager = document.getElementById('bk-pager');
-  if (pager) pager.innerHTML =
-    (prev ? '<a href="' + href(prev) + '"><small>‹ Previous</small>Week ' + prev.n + ' · ' + prev.title + '</a>' : '') +
-    (next ? '<a class="bk-next" href="' + href(next) + '"><small>Next ›</small>Week ' + next.n + ' · ' + next.title + '</a>' : '');
+  // the pager sits below this script in the week pages, so wait for the whole document
+  function fillPager() {
+    var pager = document.getElementById('bk-pager');
+    if (pager) pager.innerHTML =
+      (prev ? '<a href="' + href(prev) + '"><small>‹ Previous</small>Week ' + prev.n + ' · ' + prev.title + '</a>' : '') +
+      (next ? '<a class="bk-next" href="' + href(next) + '"><small>Next ›</small>Week ' + next.n + ' · ' + next.title + '</a>' : '');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fillPager);
+  else fillPager();
 })();
