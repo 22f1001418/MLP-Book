@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Machine Learning Practice · MLP book</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('mlp-theme')==='dark'?'dark':'light'}catch(e){}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/book.css">
+<style>
+body{line-height:1.6}
+main{max-width:980px;margin:0 auto;padding:44px 18px 32px}
+h1,h2{font-family:var(--f-display);font-weight:600;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,7vw,64px);line-height:1.05;letter-spacing:-.025em;margin:8px 0 14px}
+h2{font-size:25px;line-height:1.2;margin:4px 0 6px}
+a{color:var(--blue-ink);text-underline-offset:3px}
+h2 a{color:var(--ink);text-decoration:none}
+h2 a:hover{color:var(--blue-ink);text-decoration:underline}
+.eyebrow{margin:0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--blue-ink)}
+.lede{margin:0;font-size:19px;color:var(--muted);max-width:34em}
+.contents{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px;margin-top:34px}
+.wk{background:var(--raised);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.topics{margin:0 0 12px;color:var(--muted);font-size:15px}
+ol{margin:0;padding:12px 0 0 20px;border-top:1px solid var(--line-soft);columns:2 150px;column-gap:28px;font-size:14.5px}
+li{margin:3px 0;break-inside:avoid}
+li::marker{color:var(--faint)}
+</style>
+</head>
+<body>
+<header class="bk-bar" id="bk-bar"></header>
+<main>
+  <p class="eyebrow">Study notes</p>
+  <h1>Machine Learning Practice</h1>
+  <p class="lede">Short notes for each week, with things to click and code to copy.</p>
+  <div class="contents">
+<section class="wk">
+  <p class="eyebrow">Week 2</p>
+  <h2><a href="week2/index.html">Getting data ready for models</a></h2>
+  <p class="topics">sklearn basics, loading data, preprocessing, feature selection, PCA</p>
+  <ol><li><a href="week2/index.html#sklearn">sklearn basics</a></li><li><a href="week2/index.html#loading">Loading data</a></li><li><a href="week2/index.html#basics">Preprocessing</a></li><li><a href="week2/index.html#extraction">Feature extraction</a></li><li><a href="week2/index.html#missing">Missing values</a></li><li><a href="week2/index.html#outliers">Outliers</a></li><li><a href="week2/index.html#scaling">Feature scaling</a></li><li><a href="week2/index.html#numeric">Numeric transforms</a></li><li><a href="week2/index.html#categorical">Categorical data</a></li><li><a href="week2/index.html#selection">Feature selection</a></li><li><a href="week2/index.html#pca">PCA</a></li><li><a href="week2/index.html#recap">Recap</a></li></ol>
+</section>
+<section class="wk">
+  <p class="eyebrow">Week 3</p>
+  <h2><a href="week3/index.html">Chaining transformers</a></h2>
+  <p class="topics">ColumnTransformer, Pipeline, FeatureUnion</p>
+  <ol><li><a href="week3/index.html#p1">Why chain</a></li><li><a href="week3/index.html#p2">ColumnTransformer</a></li><li><a href="week3/index.html#p3">Pipeline</a></li><li><a href="week3/index.html#p4">Filtering</a></li><li><a href="week3/index.html#p5">Growing the chain</a></li><li><a href="week3/index.html#p6">FeatureUnion</a></li><li><a href="week3/index.html#p7">Wrap-up</a></li></ol>
+</section>
+<section class="wk">
+  <p class="eyebrow">Week 7</p>
+  <h2><a href="week7/index.html">Model evaluation</a></h2>
+  <p class="topics">Classification and regression metrics</p>
+  <ol><li><a href="week7/index.html#stop0">The brief</a></li><li><a href="week7/index.html#stop1">Accuracy trap</a></li><li><a href="week7/index.html#stop2">Confusion matrix</a></li><li><a href="week7/index.html#stop3">Precision, recall, F1</a></li><li><a href="week7/index.html#stop4">ROC and PR curves</a></li><li><a href="week7/index.html#stop5">Classification report</a></li><li><a href="week7/index.html#stop6">MAE, MSE, RMSE</a></li><li><a href="week7/index.html#stop7">R² and residuals</a></li><li><a href="week7/index.html#stop8">Choose and check</a></li></ol>
+</section>
+<section class="wk">
+  <p class="eyebrow">Week 8</p>
+  <h2><a href="week8/index.html">Text classification</a></h2>
+  <p class="topics">Text cleaning, CountVectorizer, TF-IDF, spam case study</p>
+  <ol><li><a href="week8/index.html#ch1">From text to numbers</a></li><li><a href="week8/index.html#ch2">Cleaning text</a></li><li><a href="week8/index.html#ch3">Bag of words</a></li><li><a href="week8/index.html#ch4">TF-IDF</a></li><li><a href="week8/index.html#ch5">Case study: spam</a></li><li><a href="week8/index.html#ch6">Tune and improve</a></li><li><a href="week8/index.html#ch7">Check yourself</a></li></ol>
+</section>
+  </div>
+</main>
+<nav class="bk-pager" id="bk-pager" aria-label="Start reading"></nav>
+<script src="assets/book.js"></script>
+</body>
+</html>

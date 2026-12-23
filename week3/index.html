@@ -1,0 +1,989 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week 3: Chaining transformers · MLP book</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('mlp-theme')==='dark'?'dark':'light'}catch(e){}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/book.css">
+<style>
+/* Layout: a sticky session rail on the left shows the order, Learn then Try, for each part. Each part opens with a short concept, one visualizer, a quick check, then a solid blue hands-on band that points to the notebook. */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{margin:0;text-wrap:balance}
+p{margin:0}
+code{font-family:var(--f-mono);font-size:.88em;background:var(--blue-wash);color:var(--blue-ink);padding:1px 6px;border-radius:5px}
+a{color:var(--blue-ink)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
+button,select,input{font:inherit;color:inherit}
+
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 72px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:44px}
+.rail{position:sticky;top:calc(var(--bk-h) + 20px);align-self:start;max-height:calc(100vh - var(--bk-h) - 40px);overflow:auto;padding-right:4px}
+.rail .brand{font-family:var(--f-display);font-weight:600;font-size:20px;letter-spacing:-.01em}
+.rail .brand span{color:var(--blue)}
+.rail .tag{font-size:12px;color:var(--faint);margin:2px 0 18px;letter-spacing:.02em}
+.rail ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;position:relative}
+.rail ol::before{content:"";position:absolute;left:11px;top:14px;bottom:14px;width:2px;background:var(--line)}
+.rail li a{display:grid;grid-template-columns:24px 1fr;gap:8px;align-items:start;text-decoration:none;color:var(--muted);padding:6px 8px 6px 0;border-radius:8px;position:relative}
+.rail li .dot{width:24px;height:24px;border-radius:50%;background:var(--bg);border:2px solid var(--line);display:grid;place-items:center;font-size:11px;font-weight:600;color:var(--faint);position:relative;z-index:1;font-variant-numeric:tabular-nums}
+.rail li .t{display:block;font-weight:600;font-size:14px;line-height:1.3;color:var(--ink)}
+.rail li .s{display:flex;gap:6px;margin-top:3px;font-size:11px}
+.rail li .s i{font-style:normal;padding:0 7px;border-radius:99px;background:var(--line-soft);color:var(--muted);line-height:17px}
+.rail li .s i.h{background:var(--blue-soft);color:var(--blue-ink)}
+.rail li a.on .dot{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
+.rail li a:hover .t{color:var(--blue-ink)}
+
+main{min-width:0}
+.hero{padding:6px 0 38px}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--blue-ink)}
+.hero h1{font-family:var(--f-display);font-weight:600;font-size:clamp(38px,6vw,64px);line-height:1.04;letter-spacing:-.025em;margin:10px 0 14px}
+.hero .lede{font-size:19px;max-width:34em;color:var(--muted)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.flow a{display:flex;flex-direction:column;gap:2px;text-decoration:none;background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-width:116px;box-shadow:var(--shadow)}
+.flow a b{font-size:14px;font-weight:600;color:var(--ink)}
+.flow a span{font-size:11px;color:var(--faint);letter-spacing:.04em}
+.flow a:hover{border-color:var(--blue)}
+.data{margin-top:30px;background:var(--raised);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.data-top{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:baseline;justify-content:space-between}
+.data h2{font-family:var(--f-display);font-size:24px;font-weight:600}
+.data p{color:var(--muted);margin-top:2px}
+.kpis{display:flex;gap:22px;flex-wrap:wrap}
+.kpis div{display:flex;flex-direction:column}
+.kpis b{font-family:var(--f-display);font-size:26px;font-weight:600;color:var(--blue);line-height:1.1;font-variant-numeric:tabular-nums}
+.kpis span{font-size:12px;color:var(--muted)}
+.scroll{overflow-x:auto;max-width:100%}
+table.tbl{border-collapse:collapse;width:100%;font-size:14px;margin-top:14px}
+.tbl th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--muted);font-weight:600;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:7px 10px;border-bottom:1px solid var(--line-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl td.m{font-family:var(--f-mono);font-size:13px;color:var(--blue-ink)}
+.tbl th.tg,.tbl td.tg{background:var(--blue-wash);color:var(--blue-ink);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:13px;color:var(--muted)}
+.legend b{color:var(--ink);font-weight:600}
+
+.part{padding-top:56px}
+.part:first-of-type{padding-top:20px}
+.part-head .eyebrow{display:block;margin-bottom:6px}
+.part-head h2{font-family:var(--f-display);font-weight:600;font-size:clamp(30px,4.4vw,44px);line-height:1.08;letter-spacing:-.02em}
+.part-head .lede{font-size:18px;color:var(--muted);margin-top:8px;max-width:36em}
+.label{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blue-ink);margin:26px 0 10px}
+.label::after{content:"";height:1px;width:42px;background:var(--blue)}
+.pts{margin:0;padding:0;list-style:none;display:grid;gap:8px;max-width:44em}
+.pts li{padding-left:22px;position:relative}
+.pts li::before{content:"";position:absolute;left:2px;top:.62em;width:8px;height:8px;border-radius:2px;background:var(--blue);transform:rotate(45deg)}
+h3.sub{font-size:18px;font-weight:700;margin:26px 0 10px}
+
+.panel{background:var(--raised);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);margin-top:16px;min-width:0}
+.ptitle{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin-bottom:14px}
+.ptitle em{font-style:normal;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;background:var(--blue);color:var(--on-blue);padding:2px 9px;border-radius:99px}
+.ptitle h3{font-size:17px;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:10px 0}
+.row label{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:8px;max-width:100%}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:6px 12px;border-radius:7px;cursor:pointer;font-size:14px;font-weight:500;color:var(--muted)}
+.seg button.on{background:var(--blue);color:var(--on-blue);font-weight:600}
+.seg button:not(.on):hover{background:var(--blue-wash);color:var(--blue-ink)}
+.btn{border:1px solid var(--blue);background:var(--blue);color:var(--on-blue);padding:7px 14px;border-radius:9px;cursor:pointer;font-weight:600;font-size:14px}
+.btn.ghost{background:transparent;color:var(--blue-ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:not(:disabled):hover{filter:brightness(1.08)}
+select,input[type=range]{accent-color:var(--blue)}
+select{background:var(--raised);border:1px solid var(--line);border-radius:8px;padding:5px 8px;max-width:100%}
+input[type=range]{width:min(320px,100%)}
+.out{background:var(--surface);border:1px solid var(--line-soft);border-radius:12px;padding:14px;margin-top:10px;min-width:0}
+.out h4{font-size:15px}
+.cap{font-size:13.5px;color:var(--muted);margin-top:8px}
+.cap b{color:var(--ink)}
+.stat{display:inline-flex;flex-direction:column;background:var(--blue-wash);border:1px solid var(--blue-soft);border-radius:10px;padding:6px 12px;min-width:96px}
+.stat b{font-size:20px;font-family:var(--f-display);font-weight:600;color:var(--blue-ink);line-height:1.15;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted)}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:var(--f-mono);font-size:12.5px;padding:3px 9px;border-radius:7px;border:1px solid var(--line);background:var(--raised);color:var(--ink)}
+.g1{background:var(--blue-soft);border-color:var(--blue);color:var(--blue-ink)}
+.g2{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.g3{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.g0{background:var(--surface);border-style:dashed;color:var(--faint);text-decoration:line-through}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:baseline;margin-right:6px;border:1px solid var(--line)}
+.sw.g1{background:var(--blue);border-color:var(--blue)}.sw.g2{background:var(--ok);border-color:var(--ok)}.sw.g3{background:var(--warn);border-color:var(--warn)}
+
+pre.code{position:relative;margin:12px 0 0;background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:14px 16px;overflow-x:auto;font-family:var(--f-mono);font-size:13px;line-height:1.65;max-width:100%}
+pre.code code{background:none;color:inherit;padding:0;font-size:inherit}
+pre.code i{font-style:normal;color:var(--code-dim)}
+pre.code .cp{position:absolute;top:8px;right:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:var(--code-ink);border-radius:7px;font:500 12px var(--f-body);padding:3px 9px;cursor:pointer}
+pre.code .cp:hover{background:rgba(255,255,255,.16)}
+pre.code.has-cp{padding-right:72px}
+
+.note{margin-top:16px;border:1px solid var(--line);border-left:4px solid var(--blue);background:var(--raised);border-radius:12px;padding:12px 16px;max-width:46em}
+.note b{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--blue-ink);margin-bottom:2px}
+.note.warn{border-left-color:var(--warn)}.note.warn b{color:var(--warn)}
+details.qc{margin-top:14px;background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:10px 14px;max-width:46em}
+details.qc summary{cursor:pointer;font-weight:600;list-style:none;display:flex;gap:10px;align-items:baseline}
+details.qc summary::-webkit-details-marker{display:none}
+details.qc summary::before{content:"Check";font-size:11px;letter-spacing:.1em;text-transform:uppercase;background:var(--blue-soft);color:var(--blue-ink);padding:1px 8px;border-radius:99px;font-weight:700;flex:none}
+details.qc[open] summary{margin-bottom:6px}
+details.qc p{color:var(--muted)}
+
+.try{margin-top:30px;border-radius:18px;background:var(--band);color:#fff;padding:22px;display:grid;gap:14px;box-shadow:var(--shadow)}
+.try .k{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;opacity:.85}
+.try h3{font-family:var(--f-display);font-size:26px;font-weight:600;letter-spacing:-.01em;margin-top:2px}
+.try .where{font-size:15px;opacity:.95}
+.try .where b{font-weight:700}
+.tasks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.tasks label{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;cursor:pointer;background:rgba(255,255,255,.12);padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.18)}
+.tasks input{width:18px;height:18px;margin-top:3px;accent-color:#fff}
+.tasks input:checked + span{text-decoration:line-through;opacity:.7}
+.expect{background:rgba(0,0,0,.18);border-radius:10px;padding:10px 14px;font-size:14px}
+.expect b{font-size:11px;letter-spacing:.1em;text-transform:uppercase;display:block;opacity:.85;margin-bottom:2px}
+.expect code{background:rgba(255,255,255,.16);color:inherit}
+.try .tcode{color:var(--code-ink)}
+.try pre.code{margin:0;background:var(--code-bg);border:1px solid rgba(255,255,255,.14)}
+.try a{color:inherit}
+
+/* visualizers */
+.nodes{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
+.node{border:1.5px solid var(--line);background:var(--raised);border-radius:10px;padding:8px 12px;font-family:var(--f-mono);font-size:12.5px;min-width:0;transition:background .25s,border-color .25s,transform .25s}
+.node small{display:block;font-family:var(--f-body);font-size:12px;color:var(--muted);margin-top:2px}
+.node.lit{background:var(--blue-soft);border-color:var(--blue);transform:translateY(-2px)}
+.node.dim{opacity:.45}
+.arrow{align-self:center;color:var(--faint);font-weight:700}
+.cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.route{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.route .rc{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:10px 12px;display:grid;gap:6px}
+.route .rc b{font-family:var(--f-mono);font-size:14px}
+.route .rc small{color:var(--muted);font-size:12.5px;line-height:1.4}
+.route select{width:100%}
+.bars{display:grid;gap:4px}
+.br{display:grid;grid-template-columns:minmax(96px,138px) 1fr 62px;gap:10px;align-items:center;font-size:13px}
+.br .n{font-family:var(--f-mono);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.br .tr{height:14px;border-radius:5px;background:var(--line-soft);overflow:hidden;position:relative}
+.br .fl{height:100%;background:var(--blue);border-radius:5px;transition:width .25s,background .25s}
+.br .v{font-variant-numeric:tabular-nums;color:var(--muted);text-align:right;font-size:12px}
+.br.off .n{text-decoration:line-through;color:var(--faint)}
+.br.off .fl{background:var(--faint);opacity:.45}
+.br .cut{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--warn)}
+svg.ch{width:100%;height:auto;display:block;max-width:100%}
+svg .ax{stroke:var(--line);stroke-width:1;fill:none}
+svg .gr{stroke:var(--line-soft);stroke-width:1}
+svg .tx{fill:var(--muted);font:11.5px var(--f-body)}
+svg .tx.b{fill:var(--ink);font-weight:600}
+svg .l-blue{stroke:var(--blue);stroke-width:2.4;fill:none}
+svg .l-slate{stroke:var(--slate);stroke-width:2.2;fill:none;stroke-dasharray:6 4}
+svg .p-warn{fill:var(--warn);stroke:var(--raised);stroke-width:1.5}
+svg .p-blue{fill:var(--blue);stroke:var(--raised);stroke-width:1.5}
+svg .p-ring{fill:none;stroke:var(--ink);stroke-width:2}
+.heat{display:grid;grid-template-columns:auto repeat(3,minmax(56px,1fr));gap:4px;font-size:13px;max-width:440px}
+.heat div{padding:9px 8px;border-radius:8px;text-align:center;font-variant-numeric:tabular-nums}
+.heat .h{color:var(--muted);font-size:12px;background:none;padding:4px}
+.heat button{border:1.5px solid transparent;border-radius:8px;padding:9px 8px;cursor:pointer;font-weight:600;background:var(--blue-soft);color:var(--blue-ink)}
+.heat button.best{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-soft)}
+.heat button.sel{outline:2px solid var(--ink)}
+.tree{font-family:var(--f-mono);font-size:12.5px;display:grid;gap:6px}
+.tb{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface);min-width:0}
+.tb>b{display:block;font-size:12px;color:var(--blue-ink);margin-bottom:6px;font-family:var(--f-mono)}
+.tb .tb{background:var(--raised)}
+.tb .tb .tb{background:var(--surface)}
+.tb.u{border-color:var(--blue)}
+.step{display:inline-block;padding:2px 8px;border-radius:6px;background:var(--blue-soft);color:var(--blue-ink);margin:2px 4px 2px 0}
+.step.s2{background:var(--ok-soft);color:var(--ok)}
+.step.s3{background:var(--warn-soft);color:var(--warn)}
+.cmp{width:100%;border-collapse:collapse;font-size:14px}
+.cmp th{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+.cmp td{padding:9px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+.cmp td.m{font-family:var(--f-mono);font-size:13px;color:var(--blue-ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:14px}
+.card{background:var(--raised);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.card h4{font-family:var(--f-mono);font-size:14px;color:var(--blue-ink);margin-bottom:4px}
+.card p{font-size:14.5px;color:var(--muted)}
+.card .tg{display:inline-block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;background:var(--blue-wash);color:var(--blue-ink);border-radius:99px;padding:1px 8px;margin-bottom:6px;font-weight:600}
+.folds{display:grid;gap:5px;margin:8px 0}
+.fold{display:grid;grid-template-columns:62px repeat(5,1fr) 56px;gap:4px;align-items:center;font-size:12.5px;cursor:pointer;border:0;background:none;padding:0;text-align:left}
+.fold i{height:22px;border-radius:5px;background:var(--blue-soft)}
+.fold i.t{background:var(--blue)}
+.fold.sel{outline:2px solid var(--ink);outline-offset:2px;border-radius:6px}
+.fold span.s{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.ladder{display:grid;gap:6px}
+.ld{display:grid;grid-template-columns:minmax(120px,210px) 1fr 52px;gap:10px;align-items:center;font-size:13.5px}
+.ld .tr{height:18px;background:var(--line-soft);border-radius:6px;overflow:hidden}
+.ld .fl{height:100%;background:var(--slate);border-radius:6px}
+.ld.hi .fl{background:var(--blue)}
+.ld .v{font-variant-numeric:tabular-nums;text-align:right;color:var(--muted)}
+.foot{margin-top:64px;color:var(--faint);font-size:13px;border-top:1px solid var(--line);padding-top:16px}
+
+@media (max-width:960px){
+  .wrap{grid-template-columns:minmax(0,1fr);gap:0}
+  .rail{position:sticky;top:var(--bk-h);z-index:50;max-height:none;overflow:visible;background:var(--bg);margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px))) 0 calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:8px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
+  .rail .brand,.rail .tag{display:none}
+  .rail ol{flex-direction:row;overflow-x:auto;gap:4px;padding-bottom:2px}
+  .rail ol::before{display:none}
+  .rail li a{grid-template-columns:auto;padding:4px 10px;border:1px solid var(--line);border-radius:99px;white-space:nowrap}
+  .rail li .dot,.rail li .s{display:none}
+  .rail li .t{font-size:13px}
+  .rail li a.on{background:var(--blue);border-color:var(--blue)}
+  .rail li a.on .t{color:var(--on-blue)}
+  html{scroll-padding-top:calc(var(--bk-h) + 64px)}
+}
+@media (max-width:560px){
+  .br{grid-template-columns:minmax(84px,108px) 1fr 54px;gap:8px}
+  .ld{grid-template-columns:minmax(96px,130px) 1fr 46px}
+  .try{padding:16px}
+  .panel{padding:14px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+.try{grid-template-columns:minmax(0,1fr)}.tasks{grid-template-columns:minmax(0,1fr)}.try>*,.tasks label>span{min-width:0;overflow-wrap:anywhere}
+@media (max-width:960px){.wrap{padding-top:0}.hero{padding-top:22px}}
+</style>
+</head>
+<body data-week="3">
+<header class="bk-bar" id="bk-bar"></header>
+<div class="wrap">
+<nav class="rail" aria-label="Session flow">
+  <div class="brand">MLP <span>Week 3</span></div>
+  <div class="tag">Chaining transformers</div>
+  <ol>
+    <li><a href="#p1"><span class="dot">1</span><span><span class="t">Why chain</span><span class="s"><i>Learn</i><i class="h">Try</i></span></span></a></li>
+    <li><a href="#p2"><span class="dot">2</span><span><span class="t">ColumnTransformer</span><span class="s"><i>Learn</i><i class="h">Try</i></span></span></a></li>
+    <li><a href="#p3"><span class="dot">3</span><span><span class="t">Pipeline</span><span class="s"><i>Learn</i><i class="h">Try</i></span></span></a></li>
+    <li><a href="#p4"><span class="dot">4</span><span><span class="t">Filtering</span><span class="s"><i>Learn</i><i class="h">Try</i></span></span></a></li>
+    <li><a href="#p5"><span class="dot">5</span><span><span class="t">Growing the chain</span><span class="s"><i>Learn</i><i class="h">Try</i></span></span></a></li>
+    <li><a href="#p6"><span class="dot">6</span><span><span class="t">FeatureUnion</span><span class="s"><i>Learn</i><i class="h">Try</i></span></span></a></li>
+    <li><a href="#p7"><span class="dot">7</span><span><span class="t">Wrap-up</span><span class="s"><i>Learn</i><i class="h">Try</i></span></span></a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="hero">
+  <p class="eyebrow">MLP · Week 3</p>
+  <h1>Chaining transformers</h1>
+  <p class="lede">Week 2 used one transformer at a time. This week links them, so a single object does the whole job.</p>
+  <div class="flow" aria-label="Session flow">
+    <a href="#p1"><b>Why chain</b><span>LEARN → TRY</span></a>
+    <a href="#p2"><b>ColumnTransformer</b><span>LEARN → TRY</span></a>
+    <a href="#p3"><b>Pipeline</b><span>LEARN → TRY</span></a>
+    <a href="#p4"><b>Filtering</b><span>LEARN → TRY</span></a>
+    <a href="#p5"><b>Growing the chain</b><span>LEARN → TRY</span></a>
+    <a href="#p6"><b>FeatureUnion</b><span>LEARN → TRY</span></a>
+    <a href="#p7"><b>Wrap-up</b><span>LEARN → TRY</span></a>
+  </div>
+
+  <section class="data" aria-label="The dataset">
+    <div class="data-top">
+      <div>
+        <h2>The data: diamonds</h2>
+        <p>Predict a diamond's <b>price</b> from its size, shape and grades.</p>
+      </div>
+      <div class="kpis">
+        <div><b>3,000</b><span>rows</span></div>
+        <div><b>6</b><span>features</span></div>
+        <div><b>0</b><span>missing values</span></div>
+      </div>
+    </div>
+    <div class="scroll">
+    <table class="tbl">
+      <thead><tr><th>carat</th><th>depth</th><th>table</th><th>cut</th><th>color</th><th>clarity</th><th class="tg">price</th></tr></thead>
+      <tbody>
+        <tr><td>1.10</td><td>62.0</td><td>55.0</td><td>Ideal</td><td>H</td><td>SI2</td><td class="tg">4733</td></tr>
+        <tr><td>1.29</td><td>62.6</td><td>56.0</td><td>Ideal</td><td>H</td><td>SI1</td><td class="tg">6424</td></tr>
+        <tr><td>1.20</td><td>61.1</td><td>58.0</td><td>Premium</td><td>I</td><td>SI1</td><td class="tg">5510</td></tr>
+        <tr><td>1.50</td><td>60.9</td><td>56.0</td><td>Ideal</td><td>F</td><td>SI1</td><td class="tg">8770</td></tr>
+        <tr><td>0.90</td><td>61.7</td><td>57.0</td><td>Very Good</td><td>F</td><td>VS2</td><td class="tg">4493</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="legend">
+      <span><b>3 numbers:</b> carat (weight), depth and table (shape, in %)</span>
+      <span><b>3 grades:</b> cut, color, clarity</span>
+    </div>
+  </section>
+</header>
+
+<!-- ======================= 1 ======================= -->
+<section class="part" id="p1">
+  <header class="part-head"><span class="eyebrow">Part 1</span><h2>Why chain?</h2><p class="lede">Steps done by hand are easy to get wrong.</p></header>
+  <p class="label">Learn</p>
+  <ul class="pts">
+    <li>Every step leaves a fitted object behind: a scaler, an encoder, a model.</li>
+    <li>New rows must pass through the same steps, in the same order.</li>
+    <li>Fit a step on test data by mistake and the score is no longer honest.</li>
+  </ul>
+
+  <div class="panel">
+    <div class="ptitle"><em>Try it</em><h3>Send new rows through</h3></div>
+    <div class="row">
+      <div class="seg" id="w1-mode"><button type="button" data-v="hand" class="on">By hand</button><button type="button" data-v="chain">Chained</button></div>
+      <button type="button" class="btn" id="w1-go">Send new rows</button>
+    </div>
+    <div class="out"><div class="nodes" id="w1-nodes"></div></div>
+    <div class="stats" id="w1-stats"></div>
+    <p class="cap" id="w1-cap"></p>
+  </div>
+
+  <details class="qc"><summary>Which rows may a scaler be fitted on?</summary><p>Training rows only. Test rows are only ever transformed.</p></details>
+
+  <div class="try" id="h1">
+    <div><p class="k">Hands-on 1</p><h3>Meet the data, then do it by hand</h3></div>
+    <p class="where">Notebook: <b>Hands-on 1 · Meet the data</b></p>
+    <ul class="tasks">
+      <li><label><input type="checkbox" data-k="h1a"><span>Load the diamonds data and confirm there are no missing values.</span></label></li>
+      <li><label><input type="checkbox" data-k="h1b"><span>Split into train and test.</span></label></li>
+      <li><label><input type="checkbox" data-k="h1c"><span>Scale, encode and fit by hand. Note every object you had to keep.</span></label></li>
+    </ul>
+    <div class="expect"><b>You should see</b>R² of about <code>0.915</code> on the test rows.</div>
+    <pre class="code"><code>scaler  = StandardScaler().fit(X_train[num_cols])
+encoder = OneHotEncoder(sparse_output=False).fit(X_train[cat_cols])
+
+X_train_m = np.hstack([scaler.transform(X_train[num_cols]),
+                       encoder.transform(X_train[cat_cols])])
+model = Ridge().fit(X_train_m, y_train)</code></pre>
+  </div>
+</section>
+
+<!-- ======================= 2 ======================= -->
+<section class="part" id="p2">
+  <header class="part-head"><span class="eyebrow">Part 2</span><h2>ColumnTransformer</h2><p class="lede">Different columns, different treatment.</p></header>
+  <p class="label">Learn</p>
+  <ul class="pts">
+    <li>You give it a list of <code>(name, transformer, columns)</code>.</li>
+    <li>It runs each transformer on its own columns, then places the results side by side.</li>
+    <li>A column you do not list is dropped, unless <code>remainder="passthrough"</code>.</li>
+    <li>Same rule as before: fit on train, transform on test.</li>
+  </ul>
+
+  <div class="panel">
+    <div class="ptitle"><em>Try it</em><h3>Route the columns</h3></div>
+    <div class="route" id="w2-route"></div>
+    <div class="row"><label>Columns not listed: <span class="seg" id="w2-rem"><button type="button" data-v="drop" class="on">drop</button><button type="button" data-v="passthrough">passthrough</button></span></label></div>
+    <div class="stats" id="w2-stats"></div>
+    <div class="out"><div class="chips" id="w2-chips"></div></div>
+    <pre class="code" id="w2-code"><code></code></pre>
+  </div>
+
+  <details class="qc"><summary>You forget to list <code>clarity</code>. What happens?</summary><p>It is dropped, and the output has 8 fewer columns. Nothing warns you.</p></details>
+
+  <div class="try" id="h2">
+    <div><p class="k">Hands-on 2</p><h3>Build your first ColumnTransformer</h3></div>
+    <p class="where">Notebook: <b>Hands-on 2 · ColumnTransformer</b></p>
+    <ul class="tasks">
+      <li><label><input type="checkbox" data-k="h2a"><span>Scale the numbers, ordinal-encode <code>cut</code>, one-hot the other two grades.</span></label></li>
+      <li><label><input type="checkbox" data-k="h2b"><span>Fit on train, transform test. Compare the shapes.</span></label></li>
+      <li><label><input type="checkbox" data-k="h2c"><span>Switch <code>remainder</code> and watch the width change.</span></label></li>
+    </ul>
+    <div class="expect"><b>You should see</b><code>(2400, 6) → (2400, 19)</code> · with only the numbers: <code>(2400, 3)</code>, or <code>(2400, 6)</code> with passthrough.</div>
+    <pre class="code"><code>ct = ColumnTransformer([
+    ("num", StandardScaler(), num_cols),
+    ("ord", OrdinalEncoder(categories=[cut_order]), ["cut"]),
+    ("cat", OneHotEncoder(sparse_output=False), ["color", "clarity"]),
+])
+X_train_t = ct.fit_transform(X_train)
+X_test_t  = ct.transform(X_test)</code></pre>
+  </div>
+</section>
+
+<!-- ======================= 3 ======================= -->
+<section class="part" id="p3">
+  <header class="part-head"><span class="eyebrow">Part 3</span><h2>Pipeline</h2><p class="lede">Chain the steps once. Use them everywhere.</p></header>
+  <p class="label">Learn</p>
+  <ul class="pts">
+    <li>A pipeline is a list of <code>(name, step)</code>. Every step except the last must be a transformer.</li>
+    <li><code>fit</code> sends data down the chain with <code>fit_transform</code>. <code>predict</code> uses <code>transform</code>.</li>
+    <li>It acts like its last step, so <code>predict</code> and <code>score</code> just work.</li>
+    <li>Settings are named <code>step__parameter</code>, with a double underscore.</li>
+    <li>Cross-validation refits the whole chain on every fold, so nothing leaks.</li>
+  </ul>
+
+  <div class="panel">
+    <div class="ptitle"><em>Try it</em><h3>Walk through the calls</h3></div>
+    <div class="row">
+      <div class="seg" id="w3-mode"><button type="button" data-v="fit" class="on">pipe.fit(X_train, y_train)</button><button type="button" data-v="predict">pipe.predict(X_new)</button></div>
+    </div>
+    <div class="out"><div class="nodes" id="w3-nodes"></div></div>
+    <p class="cap" id="w3-cap"></p>
+    <div class="row"><button type="button" class="btn ghost" id="w3-back">Back</button><button type="button" class="btn" id="w3-next">Next step</button></div>
+  </div>
+
+  <div class="cols2">
+    <div class="panel">
+      <div class="ptitle"><em>Try it</em><h3>Read a setting name</h3></div>
+      <div class="row"><label for="w3-sel">Setting</label>
+        <select id="w3-sel">
+          <option value="model__alpha">The model's strength</option>
+          <option value="prep__num__with_std">Scaling inside prep</option>
+          <option value="prep__cat__drop">One-hot inside prep</option>
+        </select>
+      </div>
+      <div class="out"><div id="w3-name" style="font-family:var(--f-mono);font-size:16px"></div><p class="cap" id="w3-namecap"></p></div>
+    </div>
+    <div class="panel">
+      <div class="ptitle"><em>Try it</em><h3>Cross-validation</h3></div>
+      <p class="cap" style="margin-top:0">Click a fold. The whole pipeline is fitted on the dark blocks and scored on the bright one.</p>
+      <div class="folds" id="w3-folds"></div>
+      <p class="cap" id="w3-foldcap"></p>
+    </div>
+  </div>
+
+  <details class="qc"><summary>Why is cross-validating a whole pipeline safer than scaling first?</summary><p>If you scale before splitting into folds, the scaler has seen the held-out fold. Inside a pipeline it is refitted on the training folds only.</p></details>
+
+  <div class="try" id="h3">
+    <div><p class="k">Hands-on 3</p><h3>Wrap it in a pipeline</h3></div>
+    <p class="where">Notebook: <b>Hands-on 3 · Pipeline</b></p>
+    <ul class="tasks">
+      <li><label><input type="checkbox" data-k="h3a"><span>Combine the ColumnTransformer and <code>Ridge</code> into one pipeline.</span></label></li>
+      <li><label><input type="checkbox" data-k="h3b"><span>Try <code>make_pipeline</code>, <code>named_steps</code> and a slice like <code>pipe[:-1]</code>.</span></label></li>
+      <li><label><input type="checkbox" data-k="h3c"><span>Change a setting with <code>set_params</code>, then run <code>cross_val_score</code>.</span></label></li>
+    </ul>
+    <div class="expect"><b>You should see</b>R² <code>0.915</code> · five fold scores averaging <code>0.913</code> · one predicted price below zero.</div>
+    <pre class="code"><code>pipe = Pipeline([
+    ("prep", ct),
+    ("model", Ridge()),
+])
+pipe.fit(X_train, y_train)
+pipe.score(X_test, y_test)
+
+pipe.set_params(model__alpha=10)
+cross_val_score(pipe, X_train, y_train, cv=5)</code></pre>
+  </div>
+</section>
+
+<!-- ======================= 4 ======================= -->
+<section class="part" id="p4">
+  <header class="part-head"><span class="eyebrow">Part 4</span><h2>Filtering inside the chain</h2><p class="lede">Keep the columns that earn their place.</p></header>
+  <p class="label">Learn</p>
+  <div class="cards">
+    <div class="card"><span class="tg">Ignores the price</span><h4>VarianceThreshold</h4><p>Drops columns that barely change. Raw variance depends on units, so run it after scaling.</p></div>
+    <div class="card"><span class="tg">Looks at the price</span><h4>SelectKBest</h4><p>Scores each column against the target and keeps the top k.</p></div>
+    <div class="card"><span class="tg">Uses a model</span><h4>RFE</h4><p>Fits a model, drops the weakest column, repeats. Slowest of the three.</p></div>
+  </div>
+  <p style="margin-top:14px;max-width:44em">Filters are transformers, so they are ordinary pipeline steps. They sit after preprocessing and before the model. Steps that need the target get it from the pipeline automatically.</p>
+
+  <div class="panel">
+    <div class="ptitle"><em>Try it</em><h3>Filter the 19 prepared columns</h3></div>
+    <div class="row"><div class="seg" id="w4-tab"><button type="button" data-v="var" class="on">VarianceThreshold</button><button type="button" data-v="kbest">SelectKBest</button><button type="button" data-v="rfe">RFE</button></div></div>
+    <div class="row"><label for="w4-sl" id="w4-sllab">Threshold</label><input type="range" id="w4-sl" min="0" max="5" step="1" value="3"><b id="w4-slv"></b></div>
+    <div class="stats" id="w4-stats"></div>
+    <div class="out"><div class="bars" id="w4-bars"></div></div>
+    <p class="cap" id="w4-cap"></p>
+  </div>
+
+  <div class="panel">
+    <div class="ptitle"><em>Compare</em><h3>Test R² against columns kept</h3></div>
+    <div id="w4-chart"></div>
+    <p class="cap">Fewer columns cost a little accuracy here. The data is already clean, so there is little to filter out. The gain is a smaller matrix.</p>
+  </div>
+
+  <details class="qc"><summary>SelectKBest(k=8) scored lower than RFE(8). Does that make it worse?</summary><p>Not in general. It scores each column on its own, so it can keep several columns that say the same thing. RFE judges columns together.</p></details>
+
+  <div class="try" id="h4">
+    <div><p class="k">Hands-on 4</p><h3>Add a filter to the pipeline</h3></div>
+    <p class="where">Notebook: <b>Hands-on 4 · Filtering inside a pipeline</b></p>
+    <ul class="tasks">
+      <li><label><input type="checkbox" data-k="h4a"><span>Print the variance of every prepared column.</span></label></li>
+      <li><label><input type="checkbox" data-k="h4b"><span>Add each filter as a step. Read the kept names from <code>pipe[:-1].get_feature_names_out()</code>.</span></label></li>
+      <li><label><input type="checkbox" data-k="h4c"><span>Fill the comparison table. Try other values of k.</span></label></li>
+    </ul>
+    <div class="expect"><b>You should see</b><code>VarianceThreshold(0.1)</code>: 13 columns, R² 0.900 · <code>SelectKBest(8)</code>: 0.874 · <code>RFE(8)</code>: 0.896</div>
+    <pre class="code"><code>Pipeline([("prep", ct),
+          ("kbest", SelectKBest(f_regression, k=8)),
+          ("model", Ridge())])</code></pre>
+  </div>
+</section>
+
+<!-- ======================= 5 ======================= -->
+<section class="part" id="p5">
+  <header class="part-head"><span class="eyebrow">Part 5</span><h2>Growing the chain</h2><p class="lede">A step can itself be a pipeline.</p></header>
+  <p class="label">Learn</p>
+  <ul class="pts">
+    <li>When a group of columns needs more than one step, put a <code>Pipeline</code> inside the ColumnTransformer.</li>
+    <li>Names go as deep as the nesting: <code>prep__num__poly__degree</code>.</li>
+    <li><code>GridSearchCV</code> can tune any of them in one search.</li>
+  </ul>
+
+  <div class="panel">
+    <div class="ptitle"><em>Try it</em><h3>Grow the numeric branch</h3></div>
+    <div class="row">
+      <label>Polynomial degree <span class="seg" id="w5-deg"><button type="button" data-v="0" class="on">none</button><button type="button" data-v="2">2</button></span></label>
+      <label>Filter after prep <span class="seg" id="w5-sel"><button type="button" data-v="0" class="on">off</button><button type="button" data-v="1">SelectKBest 15</button></span></label>
+    </div>
+    <div class="cols2">
+      <div class="tree" id="w5-tree"></div>
+      <div>
+        <div class="stats" id="w5-stats"></div>
+        <p class="cap" id="w5-names"></p>
+      </div>
+    </div>
+    <pre class="code" id="w5-code"><code></code></pre>
+  </div>
+
+  <div class="panel">
+    <div class="ptitle"><em>Try it</em><h3>Grid search results</h3></div>
+    <p class="cap" style="margin-top:0">Cross-validated R². Click a cell to read its settings.</p>
+    <div class="heat" id="w5-heat"></div>
+    <p class="cap" id="w5-heatcap"></p>
+  </div>
+
+  <details class="qc"><summary>Write the setting name for the polynomial degree.</summary><p><code>prep__num__poly__degree</code>: the step <code>prep</code>, its branch <code>num</code>, the step <code>poly</code>, then the parameter.</p></details>
+
+  <div class="try" id="h5">
+    <div><p class="k">Hands-on 5</p><h3>Nest a pipeline, then tune it</h3></div>
+    <p class="where">Notebook: <b>Hands-on 5 · Growing the chain</b></p>
+    <ul class="tasks">
+      <li><label><input type="checkbox" data-k="h5a"><span>Replace the numeric scaler with a scaler followed by <code>PolynomialFeatures</code>.</span></label></li>
+      <li><label><input type="checkbox" data-k="h5b"><span>Run a grid search over the degree and k.</span></label></li>
+      <li><label><input type="checkbox" data-k="h5c"><span>Add <code>model__alpha</code> to the grid and see if the winner changes.</span></label></li>
+    </ul>
+    <div class="expect"><b>You should see</b><code>25</code> columns, R² <code>0.923</code> · best pick <code>degree 1, k = "all"</code> with test R² <code>0.915</code>.</div>
+    <pre class="code"><code>("num", Pipeline([
+    ("scale", StandardScaler()),
+    ("poly", PolynomialFeatures(degree=2, include_bias=False)),
+]), num_cols)
+
+grid = {"prep__num__poly__degree": [1, 2],
+        "select__k": [8, 15, "all"]}</code></pre>
+  </div>
+</section>
+
+<!-- ======================= 6 ======================= -->
+<section class="part" id="p6">
+  <header class="part-head"><span class="eyebrow">Part 6</span><h2>FeatureUnion</h2><p class="lede">Two branches read the same input. Their outputs sit side by side.</p></header>
+  <p class="label">Learn</p>
+  <ul class="pts">
+    <li>A pipeline runs steps one after another. A FeatureUnion runs branches in parallel.</li>
+    <li>Each branch can be a pipeline of its own.</li>
+    <li>Every branch gets the same rows, so the outputs can be joined.</li>
+    <li>Output width is the sum of the branch widths.</li>
+  </ul>
+
+  <div class="panel">
+    <div class="ptitle"><em>Try it</em><h3>Set the width of each branch</h3></div>
+    <div class="row"><label for="w6-a">PCA components <b id="w6-av"></b></label><input type="range" id="w6-a" min="1" max="8" value="5"></div>
+    <div class="row"><label for="w6-b">SelectKBest k <b id="w6-bv"></b></label><input type="range" id="w6-b" min="1" max="8" value="5"></div>
+    <div class="cols2">
+      <div class="tree" id="w6-tree"></div>
+      <div>
+        <div class="stats" id="w6-stats"></div>
+        <div class="out"><div class="chips" id="w6-chips"></div></div>
+      </div>
+    </div>
+    <pre class="code" id="w6-code"><code></code></pre>
+  </div>
+
+  <details class="qc"><summary>PCA with 3 components and SelectKBest with k = 4. What is the output width?</summary><p>3 + 4 = 7 columns.</p></details>
+
+  <div class="try" id="h6">
+    <div><p class="k">Hands-on 6</p><h3>Join two pipelines</h3></div>
+    <p class="where">Notebook: <b>Hands-on 6 · FeatureUnion</b></p>
+    <ul class="tasks">
+      <li><label><input type="checkbox" data-k="h6a"><span>Build branch A (scale, PCA) and branch B (variance filter, SelectKBest).</span></label></li>
+      <li><label><input type="checkbox" data-k="h6b"><span>Join them in a FeatureUnion and place it between prep and the model.</span></label></li>
+      <li><label><input type="checkbox" data-k="h6c"><span>Predict the new width before you change PCA and k. Then check.</span></label></li>
+    </ul>
+    <div class="expect"><b>You should see</b><code>10</code> columns (5 + 5) and R² <code>0.912</code>.</div>
+    <pre class="code"><code>branch_a = Pipeline([("scale", StandardScaler()), ("pca", PCA(n_components=5))])
+branch_b = Pipeline([("var", VarianceThreshold(0.01)), ("kbest", SelectKBest(f_regression, k=5))])
+
+union = FeatureUnion([("pca", branch_a), ("best", branch_b)])
+pipe_union = Pipeline([("prep", ct_poly), ("union", union), ("model", Ridge())])</code></pre>
+  </div>
+</section>
+
+<!-- ======================= 7 ======================= -->
+<section class="part" id="p7">
+  <header class="part-head"><span class="eyebrow">Part 7</span><h2>Wrap-up</h2><p class="lede">One object, many pieces.</p></header>
+  <p class="label">Learn</p>
+
+  <div class="panel">
+    <div class="ptitle"><em>Look</em><h3>The finished chain</h3></div>
+    <div class="tree" id="w7-tree"></div>
+  </div>
+
+  <div class="panel">
+    <div class="ptitle"><em>Look</em><h3>Test R² for every version</h3></div>
+    <div class="ladder" id="w7-ladder"></div>
+    <p class="cap">More steps do not always mean a better score. Each step is a choice, and the test score is how you check it.</p>
+  </div>
+
+  <h3 class="sub">Which tool for which job</h3>
+  <div class="scroll">
+  <table class="cmp">
+    <thead><tr><th>You need</th><th>Reach for</th></tr></thead>
+    <tbody>
+      <tr><td>Different treatment for different columns</td><td class="m">ColumnTransformer</td></tr>
+      <tr><td>Steps that always run together, in order</td><td class="m">Pipeline, make_pipeline</td></tr>
+      <tr><td>Fewer columns</td><td class="m">VarianceThreshold, SelectKBest, RFE</td></tr>
+      <tr><td>Tune any step from one place</td><td class="m">GridSearchCV with <code>step__param</code></td></tr>
+      <tr><td>Two views of the same data, joined</td><td class="m">FeatureUnion</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3 class="sub">Common slips</h3>
+  <ul class="pts">
+    <li>Leaving a column out of a ColumnTransformer. It is silently dropped.</li>
+    <li>Typing <code>model_alpha</code> instead of <code>model__alpha</code>.</li>
+    <li>Fitting on the test set. Call <code>fit</code> on train, only <code>predict</code> or <code>score</code> on test.</li>
+    <li>Reading a variance threshold on unscaled columns.</li>
+  </ul>
+
+  <div class="try" id="h7">
+    <div><p class="k">Hands-on 7</p><h3>Wrap up and stretch</h3></div>
+    <p class="where">Notebook: <b>Hands-on 7 · Wrap-up</b></p>
+    <ul class="tasks">
+      <li><label><input type="checkbox" data-k="h7a"><span>Collect every score in one table.</span></label></li>
+      <li><label><input type="checkbox" data-k="h7b"><span>Stretch: predict the log of the price with <code>TransformedTargetRegressor</code>.</span></label></li>
+    </ul>
+    <div class="expect"><b>You should see</b>the table from the chart above. With the log price the score rises to <code>0.940</code>.</div>
+    <pre class="code"><code>TransformedTargetRegressor(
+    regressor=Pipeline([("prep", ct_poly), ("model", Ridge())]),
+    func=np.log, inverse_func=np.exp)</code></pre>
+  </div>
+</section>
+
+<p class="foot">MLP · Week 3 notes</p>
+</main>
+</div>
+<script src="../assets/book.js"></script>
+<script>
+(function(){
+'use strict';
+/* ---------- helpers ---------- */
+const $=(s,r)=>(r||document).querySelector(s);
+const $$=(s,r)=>Array.from((r||document).querySelectorAll(s));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f3=v=>v.toFixed(3);
+const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function seg(id,cb){
+  const root=$(id),bs=$$('button',root);
+  const set=v=>bs.forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')});
+  bs.forEach(b=>b.addEventListener('click',()=>{set(b.dataset.v);cb(b.dataset.v)}));
+  const cur=bs.find(b=>b.classList.contains('on'))||bs[0];set(cur.dataset.v);
+  return {set,get:()=>(bs.find(b=>b.classList.contains('on'))||bs[0]).dataset.v};
+}
+function stat(v,l){return '<div class="stat"><b>'+esc(v)+'</b><span>'+esc(l)+'</span></div>'}
+
+/* ---------- real numbers from the notebook run (diamonds, 3,000-row sample, split 2,400 / 600) ---------- */
+const NAMES=['num__carat','num__depth','num__table','ord__cut','cat__color_D','cat__color_E','cat__color_F','cat__color_G','cat__color_H','cat__color_I','cat__color_J','cat__clarity_I1','cat__clarity_IF','cat__clarity_SI1','cat__clarity_SI2','cat__clarity_VS1','cat__clarity_VS2','cat__clarity_VVS1','cat__clarity_VVS2'];
+const VAR=[1.0,1.0,1.0,1.2665,0.1069,0.15,0.1416,0.1709,0.1269,0.093,0.0494,0.0123,0.0291,0.1845,0.1358,0.1335,0.1798,0.0615,0.0833];
+const FS=[13096.2,0.2,45.7,10.9,13.5,24.6,1.3,0.3,5.0,46.4,16.7,0.0,0.8,0.0,10.9,0.1,3.3,15.5,12.0];
+const RANK=[1,18,19,17,10,11,12,13,16,14,3,2,5,15,4,8,9,6,7];
+const KB={1:.8542,2:.8591,3:.8588,4:.8587,5:.8637,6:.8663,7:.8671,8:.8742,9:.8913,10:.8954,11:.8994,12:.8994,13:.8999,14:.9029,15:.9029,16:.9035,17:.9075,18:.9153,19:.9153};
+const RF={1:.8542,2:.8627,3:.8659,4:.8865,5:.8887,6:.8897,7:.8941,8:.8958,9:.8976,10:.9007,11:.902,12:.9066,13:.911,14:.9122,15:.9121,16:.9121,17:.9151,18:.9152,19:.9153};
+const VP=[[0,.9153,19],[0.02,.9151,18],[0.05,.9028,16],[0.1,.9002,13],[0.15,.8616,7],[0.2,.8594,4]];
+function pretty(n){
+  if(n.indexOf('num__')===0)return n.slice(5);
+  if(n==='ord__cut')return 'cut';
+  return n.replace('cat__','').replace('_',' ');
+}
+
+/* ---------- copy buttons ---------- */
+$$('pre.code').forEach(pre=>{
+  pre.classList.add('has-cp');
+  const b=document.createElement('button');b.type='button';b.className='cp';b.textContent='Copy';
+  b.addEventListener('click',()=>{
+    const t=$('code',pre).innerText;
+    const done=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1400)};
+    const fb=()=>{const r=document.createRange();r.selectNodeContents($('code',pre));const s=window.getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected'; setTimeout(()=>b.textContent='Copy',1400)};
+    try{navigator.clipboard.writeText(t).then(done,fb)}catch(e){fb()}
+  });
+  pre.appendChild(b);
+});
+
+/* ---------- hands-on checklists (remembered per viewer) ---------- */
+(function(){
+  let saved={};
+  try{saved=JSON.parse(localStorage.getItem('mlp-w3-checks')||'{}')}catch(e){}
+  $$('.tasks input[data-k]').forEach(i=>{
+    i.checked=!!saved[i.dataset.k];
+    i.addEventListener('change',()=>{saved[i.dataset.k]=i.checked;try{localStorage.setItem('mlp-w3-checks',JSON.stringify(saved))}catch(e){}});
+  });
+})();
+
+/* ---------- rail highlight ---------- */
+(function(){
+  const links=$$('.rail li a');
+  const secs=$$('section.part');
+  function pick(){
+    let cur=secs[0];
+    secs.forEach(s=>{if(s.getBoundingClientRect().top<window.innerHeight*0.4)cur=s});
+    links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur.id));
+  }
+  window.addEventListener('scroll',pick,{passive:true});pick();
+})();
+
+/* ---------- W1: by hand vs chained ---------- */
+(function(){
+  const nodesEl=$('#w1-nodes'),stats=$('#w1-stats'),cap=$('#w1-cap');
+  let timers=[],mode='hand';
+  const HAND=[['scaler.transform(num)','the numbers'],['encoder.transform(cat)','the grades'],['np.hstack([...])','glue them'],['model.predict(...)','prices']];
+  const CHAIN=[['pipe.predict(X_new)','prep.transform, then model.predict, inside']];
+  function draw(){
+    timers.forEach(clearTimeout);timers=[];
+    const list=mode==='hand'?HAND:CHAIN;
+    nodesEl.innerHTML=list.map((n,i)=>(i?'<span class="arrow">→</span>':'')+'<div class="node"><b>'+esc(n[0])+'</b><small>'+esc(n[1])+'</small></div>').join('');
+    stats.innerHTML=mode==='hand'
+      ? stat('3','fitted objects to keep')+stat('4','calls per new batch')+stat('yes','order to remember')
+      : stat('1','fitted object to keep')+stat('1','call per new batch')+stat('no','order to remember');
+    cap.innerHTML=mode==='hand'
+      ? 'Skip a call, swap two, or fit one on the test rows, and <b>nothing warns you</b>.'
+      : 'The order is stored inside the object. <b>New rows take one call.</b>';
+  }
+  function go(){
+    const ns=$$('.node',nodesEl);ns.forEach(n=>n.classList.remove('lit'));
+    timers.forEach(clearTimeout);timers=[];
+    ns.forEach((n,i)=>{
+      if(reduce){n.classList.add('lit');return}
+      timers.push(setTimeout(()=>n.classList.add('lit'),i*450));
+    });
+  }
+  seg('#w1-mode',v=>{mode=v;draw()});
+  $('#w1-go').addEventListener('click',go);
+  draw();
+})();
+
+/* ---------- W2: route the columns ---------- */
+(function(){
+  const COLS=[
+    {n:'carat',k:'num',note:'number, 0.2 to 5',opts:['scale','none']},
+    {n:'depth',k:'num',note:'number, in %',opts:['scale','none']},
+    {n:'table',k:'num',note:'number, in %',opts:['scale','none']},
+    {n:'cut',k:'cat',note:'5 grades, in order',cats:['Fair','Good','Very Good','Premium','Ideal'],opts:['ord','hot','none']},
+    {n:'color',k:'cat',note:'7 grades, D to J',cats:['D','E','F','G','H','I','J'],opts:['hot','ord','none']},
+    {n:'clarity',k:'cat',note:'8 grades, I1 to IF',cats:['I1','IF','SI1','SI2','VS1','VS2','VVS1','VVS2'],opts:['hot','ord','none']}
+  ];
+  const LAB={scale:'StandardScaler',ord:'OrdinalEncoder',hot:'OneHotEncoder',none:'not listed'};
+  const PFX={scale:'num',ord:'ord',hot:'cat'};
+  const state={carat:'scale',depth:'scale',table:'scale',cut:'ord',color:'hot',clarity:'hot'};
+  let rem='drop';
+  const route=$('#w2-route');
+  route.innerHTML=COLS.map(c=>'<div class="rc"><b>'+c.n+'</b><small>'+c.note+'</small><select id="w2-'+c.n+'" aria-label="Transformer for '+c.n+'">'+c.opts.map(o=>'<option value="'+o+'">'+LAB[o]+'</option>').join('')+'</select></div>').join('');
+  COLS.forEach(c=>{const s=$('#w2-'+c.n);s.value=state[c.n];s.addEventListener('change',()=>{state[c.n]=s.value;draw()})});
+  seg('#w2-rem',v=>{rem=v;draw()});
+  function draw(){
+    const chips=[];let total=0;const groups={scale:[],ord:[],hot:[]};const dropped=[];
+    COLS.forEach(c=>{
+      const o=state[c.n];
+      if(o==='none'){
+        if(rem==='passthrough'){chips.push('<span class="chip">remainder__'+c.n+'</span>');total+=1}
+        else dropped.push(c.n);
+        return;
+      }
+      groups[o].push(c.n);
+      if(o==='scale'){chips.push('<span class="chip g1">num__'+c.n+'</span>');total+=1}
+      else if(o==='ord'){chips.push('<span class="chip g3">ord__'+c.n+'</span>');total+=1}
+      else{c.cats.forEach(v=>{chips.push('<span class="chip g2">cat__'+c.n+'_'+v+'</span>');total+=1})}
+    });
+    dropped.forEach(n=>chips.push('<span class="chip g0">'+n+'</span>'));
+    $('#w2-chips').innerHTML=chips.join('')||'<span class="cap">Nothing listed.</span>';
+    $('#w2-stats').innerHTML=stat('6','columns in')+stat(String(total),'columns out')+stat(String(dropped.length),'dropped');
+    const lines=[];
+    const mk=(g,name,tf)=>{if(groups[g].length)lines.push('    ("'+name+'", '+tf+', ['+groups[g].map(x=>'"'+x+'"').join(', ')+']),')};
+    mk('scale','num','StandardScaler()');
+    mk('ord','ord',(groups.ord.length===1&&groups.ord[0]==='cut')?'OrdinalEncoder(categories=[cut_order])':'OrdinalEncoder()');
+    mk('hot','cat','OneHotEncoder(sparse_output=False)');
+    const unl=COLS.filter(c=>state[c.n]==='none').length;
+    $('#w2-code code').textContent='ColumnTransformer([\n'+(lines.join('\n')||'    # nothing listed')+'\n]'+(rem==='passthrough'&&unl?', remainder="passthrough"':'')+')';
+  }
+  draw();
+  const SW=$('#w2-stats');
+})();
+
+/* ---------- W3: pipeline calls ---------- */
+(function(){
+  const nodesEl=$('#w3-nodes'),cap=$('#w3-cap'),back=$('#w3-back'),next=$('#w3-next');
+  let mode='fit',step=0;
+  const M={
+    fit:{in:['X_train, y_train','2400 rows × 6'],prep:['prep.fit_transform(X_train)','→ 2400 × 19'],model:['model.fit(Z, y_train)','weights learned'],
+      caps:['<b>pipe.fit</b> starts with the training rows.','The ColumnTransformer <b>learns from the training rows</b> and transforms them.','The last step is only <b>fitted</b>. Nothing comes out of it.','The whole chain is fitted. The pipeline is ready to predict.']},
+    predict:{in:['X_new','600 rows × 6'],prep:['prep.transform(X_new)','→ 600 × 19'],model:['model.predict(Z)','600 prices'],
+      caps:['<b>pipe.predict</b> starts with new rows.','Already fitted, so it only <b>transforms</b>. Nothing is relearned.','The model turns the 19 columns into <b>one price per row</b>.','Prices out. The same fitted steps handled every row.']}
+  };
+  function draw(){
+    const m=M[mode];
+    const items=[['in',m.in],['prep',m.prep],['model',m.model]];
+    nodesEl.innerHTML=items.map((it,i)=>{
+      const lit=(step===i)||(step===3);
+      return (i?'<span class="arrow">→</span>':'')+'<div class="node'+(lit?' lit':'')+(step<i?' dim':'')+'"><b>'+esc(it[1][0])+'</b><small>'+esc(it[1][1])+'</small></div>';
+    }).join('');
+    cap.innerHTML=m.caps[step];
+    back.disabled=step===0;next.disabled=step===3;
+  }
+  seg('#w3-mode',v=>{mode=v;step=0;draw()});
+  back.addEventListener('click',()=>{if(step>0){step--;draw()}});
+  next.addEventListener('click',()=>{if(step<3){step++;draw()}});
+  draw();
+
+  /* setting names */
+  const NM={
+    'model__alpha':[['model','the step name you chose'],['alpha','a Ridge setting']],
+    'prep__num__with_std':[['prep','the ColumnTransformer'],['num','its numeric branch'],['with_std','a StandardScaler setting']],
+    'prep__cat__drop':[['prep','the ColumnTransformer'],['cat','its one-hot branch'],['drop','a OneHotEncoder setting']]
+  };
+  const CALL={'model__alpha':'pipe.set_params(model__alpha=10)','prep__num__with_std':'pipe.set_params(prep__num__with_std=False)','prep__cat__drop':'pipe.set_params(prep__cat__drop="first")'};
+  const sel=$('#w3-sel');
+  function name(){
+    const k=sel.value,parts=NM[k];
+    $('#w3-name').innerHTML=parts.map((p,i)=>(i?'<span style="color:var(--faint)">__</span>':'')+'<span class="chip g'+(i+1)+'" style="font-size:15px">'+p[0]+'</span>').join('');
+    $('#w3-namecap').innerHTML=parts.map((p,i)=>'<span class="sw g'+(i+1)+'"></span>'+esc(p[0])+': '+esc(p[1])).join('<br>')+'<br><code>'+esc(CALL[k])+'</code>';
+  }
+  sel.addEventListener('change',name);name();
+
+  /* folds */
+  const S=[.917,.914,.910,.899,.926];
+  const fe=$('#w3-folds');let cur=0;
+  function folds(){
+    fe.innerHTML=S.map((s,i)=>'<button type="button" class="fold'+(i===cur?' sel':'')+'" data-i="'+i+'" aria-label="Fold '+(i+1)+'"><span>Fold '+(i+1)+'</span>'+[0,1,2,3,4].map(j=>'<i class="'+(j===i?'t':'')+'"></i>').join('')+'<span class="s">'+s.toFixed(3)+'</span></button>').join('');
+    $$('.fold',fe).forEach(b=>b.addEventListener('click',()=>{cur=+b.dataset.i;folds()}));
+    $('#w3-foldcap').innerHTML='Fold '+(cur+1)+': <b>fit prep and model</b> on the other four blocks, then score the bright block: <b>'+S[cur].toFixed(3)+'</b>. Mean of five: <b>0.913</b>.';
+  }
+  folds();
+})();
+
+/* ---------- W4: filters ---------- */
+(function(){
+  const sl=$('#w4-sl'),lab=$('#w4-sllab'),slv=$('#w4-slv'),bars=$('#w4-bars'),stats=$('#w4-stats'),cap=$('#w4-cap');
+  let tab='var';
+  const order=(arr,desc)=>NAMES.map((n,i)=>i).sort((a,b)=>desc?arr[b]-arr[a]:arr[a]-arr[b]);
+  function setup(){
+    if(tab==='var'){sl.min=0;sl.max=5;sl.step=1;sl.value=3;lab.textContent='Threshold'}
+    else if(tab==='kbest'){sl.min=1;sl.max=19;sl.step=1;sl.value=8;lab.textContent='k'}
+    else{sl.min=1;sl.max=19;sl.step=1;sl.value=8;lab.textContent='Columns to keep'}
+    draw();
+  }
+  function draw(){
+    const v=+sl.value;let kept=[],rows,r2,keptN;
+    if(tab==='var'){
+      const t=VP[v][0];slv.textContent=t;
+      const idx=order(VAR,true);
+      rows=idx.map(i=>({n:pretty(NAMES[i]),w:VAR[i]/1.3,val:VAR[i].toFixed(3),on:VAR[i]>t}));
+      keptN=rows.filter(r=>r.on).length;r2=VP[v][1];
+      rows.cut=t/1.3;
+      cap.innerHTML='Raw variance. The three numbers were scaled to 1, so they stay. Rare grades such as <b>clarity I1</b> and <b>IF</b> vary little and go first.';
+    }else if(tab==='kbest'){
+      slv.textContent=v;
+      const idx=order(FS,true);const mx=Math.log10(13096.2+1);
+      rows=idx.map((i,p)=>({n:pretty(NAMES[i]),w:Math.log10(FS[i]+1)/mx,val:FS[i]>=100?Math.round(FS[i]).toLocaleString('en-US'):FS[i].toFixed(1),on:p<v}));
+      keptN=v;r2=KB[v];
+      cap.innerHTML='f_regression scores on a log scale. <b>carat</b> scores about 13,000, far ahead of everything else.';
+    }else{
+      slv.textContent=v;
+      const idx=order(RANK,false);
+      rows=idx.map(i=>({n:pretty(NAMES[i]),w:(20-RANK[i])/19,val:'rank '+RANK[i],on:RANK[i]<=v}));
+      keptN=v;r2=RF[v];
+      cap.innerHTML='Order of survival. RFE drops <b>table</b> first, then <b>depth</b>, then <b>cut</b>. Rare grades such as <b>clarity I1</b> survive late because they carry a strong signal.';
+    }
+    stats.innerHTML=stat(keptN+' of 19','columns kept')+stat(f3(r2),'test R²');
+    bars.innerHTML=rows.map(r=>'<div class="br'+(r.on?'':' off')+'"><span class="n">'+esc(r.n)+'</span><span class="tr"><span class="fl" style="display:block;width:'+Math.max(1,r.w*100).toFixed(1)+'%"></span>'+(rows.cut!==undefined?'<span class="cut" style="left:'+(rows.cut*100).toFixed(1)+'%"></span>':'')+'</span><span class="v">'+esc(r.val)+'</span></div>').join('');
+    chart(keptN,r2);
+  }
+  seg('#w4-tab',v=>{tab=v;setup()});
+  sl.addEventListener('input',draw);
+
+  function chart(curN,curR){
+    const W=640,H=290,L=50,R=16,T=14,B=38;
+    const x=n=>L+(n-1)/18*(W-L-R),y=r=>T+(0.925-r)/(0.925-0.85)*(H-T-B);
+    let s='<svg class="ch" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Test R squared against columns kept for the three filters">';
+    [0.85,0.87,0.89,0.91].forEach(r=>{s+='<line class="gr" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(r)+'" y2="'+y(r)+'"/><text class="tx" x="'+(L-8)+'" y="'+(y(r)+4)+'" text-anchor="end">'+r.toFixed(2)+'</text>'});
+    [1,4,7,10,13,16,19].forEach(n=>{s+='<text class="tx" x="'+x(n)+'" y="'+(H-B+18)+'" text-anchor="middle">'+n+'</text>'});
+    s+='<line class="ax" x1="'+L+'" x2="'+(W-R)+'" y1="'+(H-B)+'" y2="'+(H-B)+'"/>';
+    s+='<text class="tx" x="'+((L+W-R)/2)+'" y="'+(H-4)+'" text-anchor="middle">columns kept</text>';
+    const line=o=>Object.keys(o).map((k,i)=>(i?'L':'M')+x(+k).toFixed(1)+' '+y(o[k]).toFixed(1)).join(' ');
+    s+='<path class="l-blue" d="'+line(KB)+'"/><path class="l-slate" d="'+line(RF)+'"/>';
+    VP.forEach(p=>{s+='<circle class="p-warn" cx="'+x(p[2])+'" cy="'+y(p[1])+'" r="5"/>'});
+    s+='<circle class="p-ring" cx="'+x(curN)+'" cy="'+y(curR)+'" r="9"/>';
+    s+='<g transform="translate('+(L+10)+','+(T+6)+')"><line class="l-blue" x1="0" x2="22" y1="0" y2="0"/><text class="tx" x="28" y="4">SelectKBest</text><line class="l-slate" x1="118" x2="140" y1="0" y2="0"/><text class="tx" x="146" y="4">RFE</text><circle class="p-warn" cx="200" cy="0" r="5"/><text class="tx" x="210" y="4">VarianceThreshold</text></g>';
+    s+='</svg>';
+    $('#w4-chart').innerHTML=s;
+  }
+  setup();
+})();
+
+/* ---------- W5: grow the numeric branch ---------- */
+(function(){
+  let deg='0',sel='0';
+  const R2={'0|0':.9153,'2|0':.9232,'0|1':.9029,'2|1':.9025};
+  function draw(){
+    const poly=deg==='2',filt=sel==='1';
+    const numW=poly?9:3,afterPrep=numW+1+15,out=filt?15:afterPrep;
+    const numBox=poly
+      ? '<div class="tb"><b>num: Pipeline</b><span class="step">scale: StandardScaler</span><span class="step s2">poly: PolynomialFeatures(2)</span></div>'
+      : '<div class="tb"><b>num</b><span class="step">StandardScaler</span></div>';
+    $('#w5-tree').innerHTML='<div class="tb u"><b>Pipeline</b>'
+      +'<div class="tb"><b>prep: ColumnTransformer</b>'+numBox
+      +'<div class="tb"><b>ord</b><span class="step s3">OrdinalEncoder</span></div>'
+      +'<div class="tb"><b>cat</b><span class="step s3">OneHotEncoder</span></div></div>'
+      +(filt?'<div class="tb"><b>select</b><span class="step s2">SelectKBest(k=15)</span></div>':'')
+      +'<div class="tb"><b>model</b><span class="step">Ridge()</span></div></div>';
+    $('#w5-stats').innerHTML=stat(String(numW),'numeric columns')+stat(String(afterPrep),'after prep')+stat(String(out),'into the model')+stat(f3(R2[deg+'|'+sel]),'test R²');
+    const names=['model__alpha'];
+    if(poly)names.unshift('prep__num__poly__degree');else names.unshift('prep__num__with_std');
+    if(filt)names.splice(names.length-1,0,'select__k');
+    $('#w5-names').innerHTML='Settings you can now tune: '+names.map(n=>'<code>'+n+'</code>').join(' ');
+    const num=poly?'("num", Pipeline([\n        ("scale", StandardScaler()),\n        ("poly", PolynomialFeatures(degree=2, include_bias=False)),\n    ]), num_cols),':'("num", StandardScaler(), num_cols),';
+    $('#w5-code code').textContent='prep = ColumnTransformer([\n    '+num+'\n    ("ord", OrdinalEncoder(categories=[cut_order]), ["cut"]),\n    ("cat", OneHotEncoder(sparse_output=False), ["color", "clarity"]),\n])\n\nPipeline([("prep", prep),'+(filt?'\n          ("select", SelectKBest(f_regression, k=15)),':'')+'\n          ("model", Ridge())])';
+  }
+  seg('#w5-deg',v=>{deg=v;draw()});
+  seg('#w5-sel',v=>{sel=v;draw()});
+  draw();
+  /* heat */
+  const KS=['8','15','all'],DS=[1,2];
+  const V={'1|8':.875,'1|15':.898,'1|all':.913,'2|8':.864,'2|15':.884,'2|all':.913};
+  const heat=$('#w5-heat');let cur='1|all';
+  function h(){
+    let s='<div class="h"></div>'+KS.map(k=>'<div class="h">k = '+k+'</div>').join('');
+    DS.forEach(d=>{
+      s+='<div class="h">degree '+d+'</div>';
+      KS.forEach(k=>{
+        const key=d+'|'+k,v=V[key],pct=10+Math.round((v-.86)/(.915-.86)*40);
+        s+='<button type="button" data-k="'+key+'" class="'+(key==='1|all'?'best ':'')+(key===cur?'sel':'')+'" style="background:color-mix(in srgb,var(--blue) '+pct+'%,var(--raised));color:'+(pct>68?'var(--on-blue)':'var(--blue-ink)')+'">'+v.toFixed(3)+'</button>';
+      });
+    });
+    heat.innerHTML=s;
+    $$('button',heat).forEach(b=>b.addEventListener('click',()=>{cur=b.dataset.k;h()}));
+    const p=cur.split('|');
+    $('#w5-heatcap').innerHTML='<code>prep__num__poly__degree='+p[0]+'</code> <code>select__k='+(p[1]==='all'?'"all"':p[1])+'</code> → CV R² <b>'+V[cur].toFixed(3)+'</b>'+(cur==='1|all'?'. <b>This is best_params_.</b> It wins the tie because it is tried first.':'.');
+  }
+  h();
+})();
+
+/* ---------- W6: FeatureUnion ---------- */
+(function(){
+  const a=$('#w6-a'),b=$('#w6-b');
+  const REAL=['best__num__carat','best__num__table','best__num__carat^2','best__num__carat table','best__cat__color_I'];
+  function draw(){
+    const pa=+a.value,kb=+b.value;
+    $('#w6-av').textContent=pa;$('#w6-bv').textContent=kb;
+    $('#w6-tree').innerHTML='<div class="tb u"><b>Pipeline</b>'
+      +'<div class="tb"><b>prep: ColumnTransformer</b><span class="step">25 columns out</span></div>'
+      +'<div class="tb u"><b>union: FeatureUnion</b>'
+      +'<div class="tb"><b>pca: Pipeline</b><span class="step">StandardScaler</span><span class="step s2">PCA('+pa+')</span></div>'
+      +'<div class="tb"><b>best: Pipeline</b><span class="step">VarianceThreshold(0.01)</span><span class="step s2">SelectKBest(k='+kb+')</span></div></div>'
+      +'<div class="tb"><b>model</b><span class="step">Ridge()</span></div></div>';
+    $('#w6-stats').innerHTML=stat(String(pa),'from pca')+stat(String(kb),'from best')+stat(String(pa+kb),'columns out');
+    const chips=[];
+    for(let i=0;i<pa;i++)chips.push('<span class="chip g1">pca__pca'+i+'</span>');
+    for(let i=0;i<kb;i++)chips.push('<span class="chip g2">'+(pa===5&&kb===5?REAL[i]:'best__column '+(i+1))+'</span>');
+    $('#w6-chips').innerHTML=chips.join('');
+    $('#w6-code code').textContent='branch_a = Pipeline([("scale", StandardScaler()), ("pca", PCA(n_components='+pa+'))])\nbranch_b = Pipeline([("var", VarianceThreshold(0.01)), ("kbest", SelectKBest(f_regression, k='+kb+'))])\n\nunion = FeatureUnion([("pca", branch_a), ("best", branch_b)])';
+  }
+  a.addEventListener('input',draw);b.addEventListener('input',draw);draw();
+})();
+
+/* ---------- W7: finished chain + score ladder ---------- */
+(function(){
+  $('#w7-tree').innerHTML='<div class="tb u"><b>Pipeline</b>'
+    +'<div class="tb"><b>prep: ColumnTransformer</b>'
+    +'<div class="tb"><b>num: Pipeline</b><span class="step">StandardScaler</span><span class="step s2">PolynomialFeatures</span></div>'
+    +'<div class="tb"><b>ord</b><span class="step s3">OrdinalEncoder</span></div>'
+    +'<div class="tb"><b>cat</b><span class="step s3">OneHotEncoder</span></div></div>'
+    +'<div class="tb u"><b>union: FeatureUnion</b>'
+    +'<div class="tb"><b>pca: Pipeline</b><span class="step">StandardScaler</span><span class="step s2">PCA</span></div>'
+    +'<div class="tb"><b>best: Pipeline</b><span class="step">VarianceThreshold</span><span class="step s2">SelectKBest</span></div></div>'
+    +'<div class="tb"><b>model</b><span class="step">Ridge</span></div></div>';
+  const L=[['By hand',.915],['ColumnTransformer + Ridge',.915],['+ VarianceThreshold(0.1)',.900],['+ SelectKBest(8)',.874],['+ RFE(8)',.896],['+ polynomial terms',.923],['+ polynomial + FeatureUnion',.912],['Log of the price (stretch)',.940]];
+  $('#w7-ladder').innerHTML=L.map((r,i)=>'<div class="ld'+(i===7?' hi':'')+'"><span>'+esc(r[0])+'</span><span class="tr"><span class="fl" style="display:block;width:'+(r[1]*100).toFixed(1)+'%"></span></span><span class="v">'+r[1].toFixed(3)+'</span></div>').join('');
+})();
+})();
+</script>
+<nav class="bk-pager" id="bk-pager" aria-label="Previous and next week"></nav>
+</body>
+</html>

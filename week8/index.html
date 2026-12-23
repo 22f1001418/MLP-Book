@@ -1,0 +1,1472 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week 8: Text classification · MLP book</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('mlp-theme')==='dark'?'dark':'light'}catch(e){}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/book.css">
+<style>
+:root{
+  --surface:var(--raised); --surface2:var(--tint);
+  --count:var(--blue); --weight:var(--warn); --coral:#b3303f; --on-hue:var(--on-blue); --focus:var(--blue);
+  --serif:var(--f-body); --sans:var(--f-body); --mono:var(--f-mono);
+  --radius:14px;
+}
+:root[data-theme="dark"]{ --coral:#ee8b94; }
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+h1,h2,h3,h4{font-family:var(--f-display);font-weight:600;line-height:1.2;margin:0;letter-spacing:-.01em}
+p{margin:0 0 1em}
+a{color:var(--count)}
+code,.mono{font-family:var(--mono);font-size:.88em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.progress{position:fixed;left:0;right:0;top:var(--bk-h);height:3px;z-index:99;pointer-events:none}
+.progress i{display:block;height:100%;width:0;background:var(--count);transition:width .15s}
+.btn{font-family:var(--sans);font-size:14px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 12px;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:var(--count)}
+.btn.primary{background:var(--count);border-color:var(--count);color:var(--on-hue);font-weight:600}
+.btn[aria-pressed="true"]{background:color-mix(in srgb,var(--count) 16%,var(--surface));border-color:var(--count)}
+.btn.small{padding:3px 9px;font-size:13px}
+
+/* ---------- layout ---------- */
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px;max-width:1240px;margin:0 auto;padding:0 24px}
+.toc{position:sticky;top:calc(var(--bk-h) + 4px);align-self:start;padding:28px 0;font-family:var(--sans);font-size:14px}
+.toc ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.toc a{display:flex;gap:10px;align-items:center;padding:6px 8px;border-radius:8px;text-decoration:none;color:var(--muted)}
+.toc a:hover{background:var(--surface)}
+.toc a[aria-current="true"]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:inset 3px 0 0 var(--count)}
+.toc .n{width:24px;height:24px;display:grid;place-items:center;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;font-family:var(--mono);font-size:12px;background:var(--surface2);color:var(--ink);flex:none}
+main{padding:0 0 80px;min-width:0}
+section.chap{padding:56px 0 8px;border-top:1px solid var(--line)}
+section.chap:first-of-type{border-top:0}
+.chap-head{display:flex;gap:18px;align-items:flex-start;margin-bottom:18px}
+.chap-num{width:52px;height:52px;display:grid;place-items:center;border:1px solid var(--line);border-bottom-width:5px;border-radius:10px;background:var(--surface);font-family:var(--mono);font-size:22px;font-weight:700;flex:none;color:var(--count)}
+.chap h2{font-size:clamp(1.7rem,3.2vw,2.3rem)}
+.chap .lede{color:var(--muted);font-size:1.08rem;margin:.4em 0 0;max-width:62ch}
+.prose{max-width:66ch}
+.prose h3{font-size:1.25rem;margin:1.6em 0 .5em}
+h3.sub{font-size:1.3rem;margin:44px 0 6px}
+.sub-lede{color:var(--muted);max-width:64ch;margin-bottom:14px}
+
+/* ---------- panels ---------- */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:16px 0}
+.panel>h4{font-family:var(--sans);font-size:15px;margin:0 0 10px}
+.panel.flat{background:var(--surface2)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row.tight{gap:6px}
+.grow{flex:1;min-width:0}
+.label{font-family:var(--sans);font-size:13px;color:var(--muted);display:block;margin-bottom:4px}
+.field{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-family:var(--sans);font-size:15px}
+textarea.field{resize:vertical;min-height:64px;line-height:1.45}
+.hint{font-family:var(--sans);font-size:13px;color:var(--muted)}
+.callout{border-left:4px solid var(--weight);background:color-mix(in srgb,var(--weight) 9%,var(--surface));padding:12px 16px;border-radius:0 var(--radius) var(--radius) 0;margin:16px 0;font-size:.97rem}
+.callout.teal{border-color:var(--count);background:color-mix(in srgb,var(--count) 9%,var(--surface))}
+.callout.warn{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 9%,var(--surface))}
+.callout b.t{font-family:var(--sans)}
+.callout p:last-child{margin:0}
+.ask{display:none;border:1px dashed var(--count);background:color-mix(in srgb,var(--count) 7%,var(--surface));padding:12px 16px;border-radius:var(--radius);margin:16px 0;font-family:var(--sans);font-size:15px}
+.ask b{display:block;margin-bottom:4px}
+body.teach .ask{display:block}
+.ask ul{margin:.3em 0 0;padding-left:1.2em}
+
+/* ---------- tokens / tiles ---------- */
+.tiles{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tile{font-family:var(--mono);font-size:.86rem;line-height:1.3;padding:3px 9px;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;background:var(--surface2);display:inline-block;white-space:pre}
+.tile.del{text-decoration:line-through;color:var(--coral);border-color:color-mix(in srgb,var(--coral) 50%,var(--line));background:color-mix(in srgb,var(--coral) 10%,var(--surface))}
+.tile.add{border-color:var(--weight);background:color-mix(in srgb,var(--weight) 14%,var(--surface))}
+.tile.ghost{opacity:.55;border-style:dashed;text-decoration:line-through}
+.tile.hot{border-color:var(--count);background:color-mix(in srgb,var(--count) 14%,var(--surface))}
+.tile.id{min-width:34px;text-align:center}
+.tile.pad{background:repeating-linear-gradient(135deg,transparent 0 4px,color-mix(in srgb,var(--muted) 25%,transparent) 4px 5px);color:var(--muted);border-style:dashed}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--sans);font-size:13px;color:var(--muted);align-items:center}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.legend i.c{background:var(--count)} .legend i.w{background:var(--weight)}
+
+/* ---------- hero ---------- */
+.hero{padding:56px 0 40px}
+.hero h1{font-size:clamp(2.3rem,5.4vw,3.9rem);max-width:15ch;letter-spacing:-.025em}
+.hero .lede{font-size:1.2rem;color:var(--muted);max-width:56ch;margin:18px 0 28px}
+.live{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 1px 0 var(--line)}
+.live .stage{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--line);align-items:start}
+.live .stage:first-of-type{border-top:0;padding-top:0}
+.live .stage>div{min-width:0}
+.live .stage>.k{font-family:var(--sans);font-size:13px;color:var(--muted);padding-top:5px}
+.live .stage>.k b{display:block;color:var(--ink);font-size:14px}
+.live input.big{font-size:1.15rem;padding:11px 14px;font-family:var(--serif)}
+.vecstrip{display:flex;gap:4px;overflow-x:auto;padding:2px 2px 6px}
+.vc{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none;width:34px}
+.vc .w{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--mono);font-size:12px;height:92px;color:var(--muted);white-space:nowrap}
+.vc .v{width:34px;height:34px;display:grid;place-items:center;border-radius:6px;border:1px solid var(--line);font-family:var(--mono);font-size:14px;font-weight:700;background:var(--surface2);color:var(--muted)}
+.vc .v.on{background:var(--count);border-color:var(--count);color:var(--on-hue)}
+
+/* ---------- pipeline ---------- */
+.pipe{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.pipe .node{flex:1 1 130px;text-align:left;border:1px solid var(--line);border-bottom-width:4px;border-radius:10px;background:var(--surface);padding:12px 14px;cursor:pointer;font-family:var(--sans);position:relative}
+.pipe .node b{display:block;font-size:15px}
+.pipe .node span{font-size:12.5px;color:var(--muted)}
+.pipe .node[aria-pressed="true"]{border-color:var(--count);background:color-mix(in srgb,var(--count) 10%,var(--surface))}
+.pipe .arrow{align-self:center;color:var(--muted);font-family:var(--sans)}
+.pipe-detail{margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;font-family:var(--sans);font-size:14.5px}
+.pipe-detail>div{background:var(--surface2);border-radius:8px;padding:12px 14px}
+.pipe-detail h5{margin:0 0 4px;font-size:13px;color:var(--muted);font-weight:600}
+.seqs{display:grid;gap:10px;margin:12px 0}
+.seq{display:grid;grid-template-columns:130px minmax(0,1fr);gap:10px;align-items:center;font-family:var(--sans);font-size:13px;color:var(--muted)}
+
+/* ---------- stages (cleaning) ---------- */
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.chk{display:inline-flex;align-items:center;gap:8px;padding:6px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer;font-family:var(--sans);font-size:14px;user-select:none}
+.chk:has(input:checked){border-color:var(--count);background:color-mix(in srgb,var(--count) 10%,var(--surface))}
+.chk input{accent-color:var(--count);margin:0}
+.chk:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+.stagecard{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--surface);margin:10px 0}
+.stagecard.changed{border-left-color:var(--count)}
+.stagecard h5{margin:0 0 2px;font-family:var(--sans);font-size:14.5px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.stagecard h5 em{font-style:normal;font-weight:400;color:var(--muted);font-size:13px}
+.stagecard .why{font-family:var(--sans);font-size:13px;color:var(--muted);margin:0 0 8px}
+.bars{display:grid;gap:6px;font-family:var(--sans);font-size:13.5px}
+.bars .b{display:grid;grid-template-columns:minmax(120px,210px) minmax(0,1fr) 54px;gap:10px;align-items:center}
+.bars .b .bar{height:14px;background:var(--surface2);border-radius:4px;overflow:hidden}
+.bars .b .bar i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--count);min-width:2px}
+.bars.w .b .bar i{background:var(--weight)}
+.bars .b .v{font-family:var(--mono);font-size:12.5px;text-align:right}
+.bars .b .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pairbars .b{grid-template-columns:minmax(100px,170px) minmax(0,1fr) 70px}
+.pairbars .b .bar2{display:grid;gap:3px}
+.pairbars .b .bar{height:10px}
+.pairbars .b .v{line-height:1.3;font-size:12px}
+table.plain{border-collapse:collapse;width:100%;font-family:var(--sans);font-size:14px}
+table.plain th,table.plain td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.plain th{font-weight:600;color:var(--muted);font-size:13px}
+.scroll{overflow-x:auto}
+
+/* ---------- matrix ---------- */
+table.mx{border-collapse:separate;border-spacing:3px;font-family:var(--mono);font-size:13px}
+table.mx th{font-weight:500;color:var(--muted);font-size:12px;padding:0}
+table.mx th.col{writing-mode:vertical-rl;transform:rotate(180deg);height:auto;min-height:60px;white-space:nowrap;padding:2px 0;text-align:left;vertical-align:bottom}
+table.mx th.col.hl,table.mx th.row.hl{color:var(--ink);font-weight:700}
+table.mx th.row{text-align:right;padding-right:8px;white-space:nowrap;font-family:var(--sans);font-size:13px}
+table.mx td{min-width:38px;height:36px;text-align:center;border-radius:6px;background:var(--surface2);color:var(--muted);position:relative;padding:0 4px}
+table.mx td.z{color:color-mix(in srgb,var(--muted) 55%,transparent)}
+table.mx td.hl{outline:2px solid var(--ink);outline-offset:-2px}
+table.mx.w td{min-width:46px}
+table.mx tr.idfrow td,table.mx tr.idfrow th{background:transparent;color:var(--weight);font-weight:700}
+table.mx td.nz{font-weight:700}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.stat{background:var(--surface2);border-radius:8px;padding:8px 14px;font-family:var(--sans);min-width:120px}
+.stat b{display:block;font-size:1.35rem;font-family:var(--mono);line-height:1.2}
+.stat span{font-size:12.5px;color:var(--muted)}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+.knobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin:10px 0}
+.knobs label{font-family:var(--sans);font-size:13px;color:var(--muted)}
+.knobs .field{padding:6px 9px;font-size:14px}
+.docrow{display:grid;grid-template-columns:50px minmax(0,1fr) auto;gap:8px;align-items:center;margin:6px 0;font-family:var(--sans);font-size:13px;color:var(--muted)}
+.docrow .field{padding:7px 10px;font-size:15px;font-family:var(--serif)}
+.eq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media (max-width:700px){.eq{grid-template-columns:minmax(0,1fr)}}
+.formula{font-family:var(--serif);font-size:1.15rem;background:var(--surface2);border-radius:8px;padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+.formula .num{font-family:var(--mono);font-size:.95rem;color:var(--weight);font-weight:700}
+.formula i{font-style:italic}
+input[type=range]{width:100%;accent-color:var(--count)}
+.sl{display:grid;grid-template-columns:70px minmax(0,1fr) 60px;gap:10px;align-items:center;font-family:var(--sans);font-size:14px;margin:6px 0}
+.sl output{font-family:var(--mono);text-align:right}
+
+/* chart */
+.chart{position:relative}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart text{font-family:var(--sans);font-size:12px;fill:var(--muted)}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .ax{stroke:var(--muted);stroke-width:1}
+.chart .ln{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-family:var(--sans);font-size:12.5px;padding:6px 9px;border-radius:6px;white-space:nowrap;z-index:5;transform:translate(-50%,-110%);display:none}
+
+/* search */
+.hit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.hit>div{min-width:0}
+@media (max-width:760px){.hit{grid-template-columns:minmax(0,1fr)}}
+.hit h5{margin:0 0 8px;font-family:var(--sans);font-size:14px}
+.res{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-family:var(--sans);font-size:14px}
+.res li{display:grid;grid-template-columns:22px minmax(0,1fr) 46px;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;background:var(--surface2);position:relative;overflow:hidden}
+.res li .fill{position:absolute;inset:0 auto 0 0;opacity:.2}
+.res li.c .fill{background:var(--count)} .res li.w .fill{background:var(--weight)}
+.res li>*{position:relative}
+.res li .rk{font-family:var(--mono);color:var(--muted);font-size:12px}
+.res li .sc{font-family:var(--mono);font-size:12.5px;text-align:right}
+.res li .tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.res li .tx mark{background:color-mix(in srgb,var(--ink) 14%,transparent);color:inherit;border-radius:3px;padding:0 2px}
+
+/* confusion */
+.cm{display:grid;grid-template-columns:auto repeat(2,minmax(110px,150px));gap:6px;font-family:var(--sans);font-size:13px;align-items:stretch}
+.cm .h{color:var(--muted);display:grid;place-items:center;text-align:center;padding:4px}
+.cm button.cell{border:1px solid var(--line);border-radius:10px;padding:16px 8px;cursor:pointer;text-align:center;background:var(--surface2);min-height:92px}
+.cm button.cell b{display:block;font-family:var(--mono);font-size:1.7rem;line-height:1.2}
+.cm button.cell small{display:block;margin-top:2px}
+.cm button.cell[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:1px}
+.metric{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.stackbar{display:flex;height:26px;border-radius:6px;overflow:hidden;gap:2px;font-family:var(--sans);font-size:12px;color:var(--on-hue)}
+.stackbar div{display:grid;place-items:center;white-space:nowrap;overflow:hidden}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;font-family:var(--sans);font-size:14px}
+.flow>div{background:var(--surface2);border-radius:10px;padding:12px 14px;border-top:4px solid var(--line)}
+.flow>div.tr{border-top-color:var(--count)} .flow>div.te{border-top-color:var(--weight)}
+.flow b{display:block;margin-bottom:2px}
+
+/* ladder */
+.ladder{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.rung{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-family:var(--sans);font-size:14px}
+.rung h5{margin:0 0 4px;font-size:15px}
+.rung .risk{color:var(--muted);margin-top:6px;font-size:13px}
+
+/* quiz */
+.q{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0;font-family:var(--sans)}
+.q p.qt{font-family:var(--serif);font-size:1.05rem;margin:0 0 10px}
+.opts{display:grid;gap:6px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--surface2);border-radius:8px;padding:9px 12px;cursor:pointer;font-size:14.5px}
+.opt:hover:not(:disabled){border-color:var(--count)}
+.opt.ok{border-color:var(--count);background:color-mix(in srgb,var(--count) 16%,var(--surface))}
+.opt.no{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 12%,var(--surface));text-decoration:line-through}
+.q .exp{margin-top:10px;font-size:14px;color:var(--muted);display:none}
+.q.done .exp{display:block}
+.score{font-family:var(--sans);font-weight:700}
+dl.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;font-family:var(--sans);font-size:14px;margin:0}
+dl.gl>div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+dl.gl dt{font-weight:700;margin-bottom:2px}
+dl.gl dd{margin:0;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-family:var(--sans);font-size:13.5px}
+
+@media (max-width:980px){
+  .shell{grid-template-columns:minmax(0,1fr);gap:0;padding:0 16px}
+  html{scroll-padding-top:calc(var(--bk-h) + 62px)}
+  .toc{position:sticky;top:var(--bk-h);z-index:20;padding:6px 0;background:var(--bg);border-bottom:1px solid var(--line)}
+  .toc ol{display:flex;overflow-x:auto;gap:4px}
+  .toc a{white-space:nowrap}
+  .toc .t{display:none}
+  .live .stage{grid-template-columns:minmax(0,1fr)}
+  .bars .b{grid-template-columns:90px minmax(0,1fr) 46px}
+}
+@media print{.toc,.btn,.progress{display:none}.shell{display:block}body{background:#fff}}
+
+
+@media (max-width:980px){.hero{padding-top:28px}}
+</style>
+</head>
+<body data-week="8" data-teacher>
+<header class="bk-bar" id="bk-bar"></header>
+<div class="progress" aria-hidden="true"><i id="prog"></i></div>
+
+<div class="shell">
+<nav class="toc" aria-label="Chapters">
+  <ol>
+    <li><a href="#ch1"><span class="n">1</span><span class="t">From text to numbers</span></a></li>
+    <li><a href="#ch2"><span class="n">2</span><span class="t">Cleaning text</span></a></li>
+    <li><a href="#ch3"><span class="n">3</span><span class="t">Bag of words</span></a></li>
+    <li><a href="#ch4"><span class="n">4</span><span class="t">TF-IDF</span></a></li>
+    <li><a href="#ch5"><span class="n">5</span><span class="t">Case study: spam</span></a></li>
+    <li><a href="#ch6"><span class="n">6</span><span class="t">Tune and improve</span></a></li>
+    <li><a href="#ch7"><span class="n">7</span><span class="t">Check yourself</span></a></li>
+  </ol>
+</nav>
+
+<main id="top">
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="hero">
+  <h1>Computers can’t read. They can count.</h1>
+  <p class="lede">This page walks through the first half of any NLP project: cleaning raw text, then turning it into numbers with <b>CountVectorizer</b> and <b>TF-IDF</b>. Everything below is live. Change the text, flip a switch, and watch the numbers move.</p>
+  <div class="live" aria-label="Live demo: text to tokens to numbers">
+    <div class="stage">
+      <div class="k"><b>Text</b>type anything</div>
+      <div><input id="heroIn" class="field big" value="I love the coding in Python." aria-label="Sentence to vectorise" spellcheck="false"></div>
+    </div>
+    <div class="stage">
+      <div class="k"><b>Tokens</b>split into words</div>
+      <div><div class="tiles" id="heroTokens"></div><p class="hint" id="heroNote" style="margin:8px 0 0"></p></div>
+    </div>
+    <div class="stage">
+      <div class="k"><b>Numbers</b>count per known word</div>
+      <div><div class="vecstrip" id="heroVec"></div>
+      <p class="hint" style="margin:6px 0 0">The 13 columns are the words found in three example sentences from the course notebook. Any new sentence is described using only those words.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CH 1 ================= -->
+<section class="chap" id="ch1">
+  <div class="chap-head"><div class="chap-num">1</div><div>
+    <h2>From text to numbers</h2>
+    <p class="lede">A model can only do arithmetic. Preprocessing is the bridge between how people write and what a model can use.</p>
+  </div></div>
+
+  <div class="panel">
+    <h4>The pipeline. Click a stage.</h4>
+    <div class="pipe" id="pipe" role="group" aria-label="Pipeline stages"></div>
+    <div class="pipe-detail" id="pipeDetail" aria-live="polite"></div>
+  </div>
+
+  <h3 class="sub">Why does every input need the same length?</h3>
+  <p class="sub-lede">Models learn from a table: one row per document, one fixed set of columns. Two ways of getting there are worth telling apart.</p>
+  <div class="eq">
+    <div class="callout teal"><p><b class="t">Bag-of-words vectors (this course).</b> The vector length is the size of the vocabulary, so every document gets the same length automatically. A 3-word message and a 300-word message both become, say, 2,000 numbers.</p></div>
+    <div class="callout"><p><b class="t">Token-ID sequences (deep models).</b> Each word becomes an ID, and the sequence keeps its natural length. Inputs are processed in <i>batches</i>, so shorter ones are padded with a filler ID, usually 0.</p></div>
+  </div>
+  <div class="panel">
+    <h4>Padding, in a picture</h4>
+    <div class="row" style="margin-bottom:8px"><button class="btn" id="padBtn" aria-pressed="false">Pad to the longest sentence</button><span class="hint">Each tile is a word ID. The hatched tiles are padding.</span></div>
+    <div class="seqs" id="padSeqs"></div>
+  </div>
+  <div class="ask"><b>Ask the class</b><ul>
+    <li>If a new message arrives with a word we have never seen, what should the vector say about it?</li>
+    <li>Why would padding with zeros be a problem if “0” were also the ID of a real word?</li></ul></div>
+</section>
+
+<!-- ================= CH 2 ================= -->
+<section class="chap" id="ch2">
+  <div class="chap-head"><div class="chap-num">2</div><div>
+    <h2>Cleaning text</h2>
+    <p class="lede">Real text is inconsistent. Cleaning makes “Win”, “WIN!” and “win” into one thing, so the model does not waste effort learning them separately.</p>
+  </div></div>
+
+  <div class="panel">
+    <h4>Cleaning lab</h4>
+    <div class="row tight" id="cleanSamples" style="margin-bottom:10px"></div>
+    <label class="label" for="cleanText">Text to clean (edit freely)</label>
+    <textarea id="cleanText" class="field" rows="3" spellcheck="false"></textarea>
+    <p class="label" style="margin-top:14px">Turn steps on and off. They always run in the order shown.</p>
+    <div class="checks" id="cleanChecks"></div>
+    <div class="row" style="margin:10px 0 0" id="cleanOpts"></div>
+    <div class="legend" style="margin:16px 0 4px"><span><span class="tile del">word</span> removed</span><span><span class="tile add">word</span> new or changed</span><span><span class="tile">word</span> untouched</span></div>
+    <div id="cleanStages"></div>
+    <div class="callout teal" id="cleanSummary"></div>
+  </div>
+
+  <h3 class="sub">What cleaning does to the vocabulary</h3>
+  <p class="sub-lede">Same eight short messages, run through the steps you switched on above. Each bar is the number of distinct words the model would have to learn about. Fewer columns means less noise and a faster model.</p>
+  <div class="panel">
+    <div id="vocabChart" class="bars"></div>
+    <details style="margin-top:12px"><summary class="hint" style="cursor:pointer">Show the eight messages</summary><ol id="corpusList" class="hint" style="margin:8px 0 0"></ol></details>
+  </div>
+
+  <h3 class="sub">Stop words are not always safe to drop</h3>
+  <p class="sub-lede">Stop-word lists are built for speed, not for meaning. Try a sentence where a negation matters.</p>
+  <div class="panel">
+    <label class="label" for="negIn">Sentence</label>
+    <input id="negIn" class="field" value="This movie is not good and the ending was never satisfying" spellcheck="false">
+    <div class="row" style="margin:10px 0"><label class="chk"><input type="checkbox" id="negKeep"> Protect negations (not, no, never, nor…)</label></div>
+    <div class="tiles" id="negOut"></div>
+    <div id="negVerdict" style="margin-top:12px"></div>
+  </div>
+
+  <h3 class="sub">Stemming versus lemmatization</h3>
+  <p class="sub-lede">Both merge word forms. A stemmer chops endings by rule and can produce non-words. A lemmatizer looks words up and returns a real dictionary form, at the cost of a bigger, slower tool.</p>
+  <div class="panel">
+    <div class="row" style="margin-bottom:8px"><input id="stemAdd" class="field" style="max-width:260px" placeholder="Try a word, e.g. studying" aria-label="Add a word to compare" spellcheck="false"><button class="btn primary" id="stemBtn">Add word</button><span class="hint">The lemmatizer here is a small demo dictionary. Real ones (WordNet, spaCy) know about 150,000 words.</span></div>
+    <div class="scroll"><table class="plain"><thead><tr><th>Word</th><th>Porter stem</th><th>Lemma</th></tr></thead><tbody id="stemRows"></tbody></table></div>
+    <p class="hint" style="margin:10px 0 0">Look at “was” (a stem of “wa”) and at “university” and “universe”, which the stemmer merges into the same stem even though they mean different things. Fast, but blunt.</p>
+  </div>
+
+  <h3 class="sub">Cleaning is a choice, not a ritual</h3>
+  <div class="scroll"><table class="plain">
+    <thead><tr><th>Step</th><th>Usually helps when</th><th>Can hurt when</th></tr></thead>
+    <tbody>
+      <tr><td><b>Lowercase</b></td><td>Capitalisation is only about where a word sits in a sentence.</td><td>ALL CAPS carries signal, as in spam (“URGENT!”) or anger.</td></tr>
+      <tr><td><b>Remove numbers</b></td><td>Numbers are arbitrary IDs or dates.</td><td>Prices, phone numbers and years are strong clues. The spam model in chapter 5 learned from tokens like “000”.</td></tr>
+      <tr><td><b>Remove punctuation</b></td><td>Punctuation just glues itself to words.</td><td>“!!!” or “?” carry tone. A smiley is punctuation too.</td></tr>
+      <tr><td><b>Remove stop words</b></td><td>You care about topic words, as in search or topic grouping.</td><td>Negations, or short function words that decide meaning, are removed.</td></tr>
+      <tr><td><b>Stem or lemmatize</b></td><td>Small data, many word forms of the same idea.</td><td>Stems can merge unrelated words, and extra tools slow things down.</td></tr>
+    </tbody></table></div>
+  <div class="callout"><p><b class="t">Rule of thumb.</b> Start light (lowercase, tokenise). Add one step at a time and measure whether the model improves. A step that looks tidy is not automatically useful.</p></div>
+  <div class="ask"><b>Ask the class</b><ul>
+    <li>Which step would you switch off for a spam filter, and why?</li>
+    <li>“Studies” becomes “studi” with a stemmer. Is that a problem for a classifier? For a search page that shows words to users?</li></ul></div>
+</section>
+
+<!-- ================= CH 3 ================= -->
+<section class="chap" id="ch3">
+  <div class="chap-head"><div class="chap-num">3</div><div>
+    <h2>Bag of words and CountVectorizer</h2>
+    <p class="lede">Collect every distinct word in the corpus, then describe each document by how many times it uses each one. The result is the <b>document-term matrix</b>.</p>
+  </div></div>
+
+  <div class="panel">
+    <h4>Build a document-term matrix</h4>
+    <label class="label">Documents (edit, add or remove)</label>
+    <div id="bowDocs"></div>
+    <div class="row" style="margin:6px 0 12px"><button class="btn small" id="bowAdd">Add a document</button><button class="btn small" id="bowReset">Reset to the notebook example</button></div>
+
+    <div class="steps" role="tablist" aria-label="Steps">
+      <button class="btn" role="tab" data-s="1" aria-pressed="false">1 · Tokenise</button>
+      <button class="btn" role="tab" data-s="2" aria-pressed="false">2 · Build vocabulary</button>
+      <button class="btn" role="tab" data-s="3" aria-pressed="true">3 · Count</button>
+    </div>
+    <div id="bowView"></div>
+    <div class="stats" id="bowStats"></div>
+    <div id="bowNotes"></div>
+  </div>
+
+  <h3 class="sub">The knobs on CountVectorizer</h3>
+  <p class="sub-lede">These are the options you will actually use. Change one and watch the vocabulary above.</p>
+  <div class="panel">
+    <div class="knobs">
+      <div><label for="kLower">Lowercase</label><select id="kLower" class="field"><option value="1">On (default)</option><option value="0">Off</option></select></div>
+      <div><label for="kStop">Stop words</label><select id="kStop" class="field"><option value="0">None (default)</option><option value="1">English list</option></select></div>
+      <div><label for="kNg">N-grams</label><select id="kNg" class="field"><option value="1-1">Single words (1,1)</option><option value="1-2">Words and pairs (1,2)</option><option value="2-2">Pairs only (2,2)</option></select></div>
+      <div><label for="kMin">Minimum documents (min_df)</label><input id="kMin" class="field" type="number" min="1" max="10" value="1"></div>
+      <div><label for="kMax">Maximum share of documents (max_df)</label><select id="kMax" class="field"><option value="1">100% (default)</option><option value="0.8">80%</option><option value="0.5">50%</option></select></div>
+      <div><label for="kFeat">Keep top N words (max_features)</label><input id="kFeat" class="field" type="number" min="0" max="200" value="0"><span class="hint">0 means no limit</span></div>
+      <div><label for="kBin">Counts or presence</label><select id="kBin" class="field"><option value="0">Counts (default)</option><option value="1">Binary (0 or 1)</option></select></div>
+    </div>
+    <table class="plain" style="margin-top:8px"><tbody>
+      <tr><td><b>stop_words</b></td><td>Drops very common words before counting.</td></tr>
+      <tr><td><b>ngram_range</b></td><td>Also counts word pairs. “not good” becomes its own feature, so some order comes back.</td></tr>
+      <tr><td><b>min_df / max_df</b></td><td>Ignore words that are too rare (typos, one-offs) or too common (appear in almost every document).</td></tr>
+      <tr><td><b>max_features</b></td><td>Keep only the N most frequent words. Caps the size of the matrix.</td></tr>
+    </tbody></table>
+  </div>
+
+  <h3 class="sub">New text, old vocabulary</h3>
+  <p class="sub-lede">The vocabulary is decided once, from the training documents (<i>fit</i>). New text is described using that vocabulary only (<i>transform</i>). Words the model never saw are silently ignored.</p>
+  <div class="panel">
+    <label class="label" for="bowTest">A new sentence</label>
+    <input id="bowTest" class="field" value="I love Python and Rust" spellcheck="false">
+    <div id="bowTestOut" style="margin-top:12px"></div>
+  </div>
+  <div class="callout warn"><p><b class="t">Never fit on test data.</b> If the vocabulary or any statistic is learned from the test set, information leaks from the exam into the study sheet, and your score looks better than it will be in real life. Fit on training data, transform both.</p></div>
+
+  <h3 class="sub">What a bag forgets</h3>
+  <p class="sub-lede">Word order is thrown away. Same words, same counts, same vector.</p>
+  <div class="panel">
+    <div class="eq">
+      <div><label class="label" for="ordA">Sentence A</label><input id="ordA" class="field" value="dog bites man" spellcheck="false"></div>
+      <div><label class="label" for="ordB">Sentence B</label><input id="ordB" class="field" value="man bites dog" spellcheck="false"></div>
+    </div>
+    <div class="row" style="margin:10px 0"><label class="chk"><input type="checkbox" id="ordNg"> Also count word pairs (bigrams)</label></div>
+    <div id="ordOut"></div>
+  </div>
+
+  <div class="callout"><p><b class="t">Limits to remember.</b> Order is lost. The matrix is mostly zeros (<i>sparse</i>), and grows with vocabulary. And every word counts equally, so “the” can outweigh a rare, meaningful word. The last point is what TF-IDF fixes.</p></div>
+  <div class="ask"><b>Ask the class</b><ul>
+    <li>Why did “I” vanish from the vocabulary? (Look at the note under the matrix.)</li>
+    <li>When would binary counts beat raw counts? Think of a long document that repeats one word fifty times.</li></ul></div>
+</section>
+
+<!-- ================= CH 4 ================= -->
+<section class="chap" id="ch4">
+  <div class="chap-head"><div class="chap-num">4</div><div>
+    <h2>TF-IDF</h2>
+    <p class="lede">Counts treat every word as equally important. TF-IDF rewards words that are frequent in <i>this</i> document but rare across the others.</p>
+  </div></div>
+
+  <div class="prose">
+    <p><b>TF</b> (term frequency) is how often a word appears in a document. <b>IDF</b> (inverse document frequency) is a score for how rare the word is across all documents. Multiply them, and a word that shows up everywhere is pulled down, while a word that is distinctive is pushed up.</p>
+  </div>
+  <div class="formula" aria-label="Formulas">
+    <i>tf-idf</i>(<i>t</i>, <i>d</i>) = <i>tf</i>(<i>t</i>, <i>d</i>) × <i>idf</i>(<i>t</i>) &nbsp;&nbsp;&nbsp; <i>idf</i>(<i>t</i>) = ln( (1 + <i>N</i>) / (1 + <i>df</i>(<i>t</i>)) ) + 1
+  </div>
+  <p class="hint">N is the number of documents. df(t) is the number of documents that contain the word. The “1 +” inside the log is <b>smoothing</b>: it avoids dividing by zero and softens the weight of words seen only once. The “+ 1” at the end means a word found in every document still keeps a small weight instead of dropping to zero.</p>
+
+  <h3 class="sub">Explore IDF</h3>
+  <div class="panel">
+    <div class="sl"><label for="idfN">Documents (N)</label><input type="range" id="idfN" min="3" max="200" value="3"><output id="idfNo"></output></div>
+    <div class="sl"><label for="idfDf">Word is in</label><input type="range" id="idfDf" min="1" max="3" value="1"><output id="idfDfo"></output></div>
+    <div class="row" style="margin:6px 0"><label class="chk"><input type="checkbox" id="idfSm" checked> Smoothing on (scikit-learn default)</label></div>
+    <div class="formula" id="idfCalc"></div>
+    <div class="legend" style="margin:8px 0"><span><i class="w"></i>Smoothing on (solid)</span><span><i style="background:var(--muted)"></i>Smoothing off (dashed)</span></div>
+    <div class="chart" id="idfChart"><div class="tip" id="idfTip"></div></div>
+    <p class="hint">Hover the chart. The more documents a word appears in, the lower its IDF. Rare words are rewarded, with smoothing capping how extreme it gets.</p>
+  </div>
+
+  <h3 class="sub">TF-IDF, step by step</h3>
+  <p class="sub-lede">Same three sentences as the notebook. Walk from raw counts to final weights.</p>
+  <div class="panel">
+    <div id="tfDocs"></div>
+    <div class="row" style="margin:12px 0 4px">
+      <label class="chk"><input type="checkbox" id="tfSm" checked> Smooth IDF</label>
+      <label class="chk"><input type="checkbox" id="tfSub"> Sublinear TF (1 + ln count)</label>
+      <label class="chk"><input type="checkbox" id="tfNorm" checked> L2 normalise each row</label>
+    </div>
+    <div class="steps" role="tablist" aria-label="TF-IDF stages" style="margin-top:12px">
+      <button class="btn" role="tab" data-s="1" aria-pressed="false">1 · Counts (TF)</button>
+      <button class="btn" role="tab" data-s="2" aria-pressed="false">2 · × IDF</button>
+      <button class="btn" role="tab" data-s="3" aria-pressed="true">3 · Normalise</button>
+    </div>
+    <div id="tfView"></div>
+    <p class="hint" id="tfNote"></p>
+  </div>
+
+  <div class="panel">
+    <h4>Counts versus TF-IDF for one document</h4>
+    <div class="row" id="tfPick" style="margin-bottom:8px"></div>
+    <div class="legend" style="margin-bottom:8px"><span><i class="c"></i>Raw count</span><span><i class="w"></i>TF-IDF weight (current settings)</span></div>
+    <div class="bars pairbars" id="tfBars"></div>
+    <p class="hint" id="tfBarsNote" style="margin-top:10px"></p>
+  </div>
+
+  <div class="callout teal"><p><b class="t">Check it against the notebook.</b> With smoothing on and normalisation off, “love” in the first sentence scores 1 × 1.693 = 1.693, and “is” in the third sentence (used twice) scores 2 × 1.288 = 2.575. “nlp” is in every sentence, so it stays at 1.0. Those are the exact values in the notebook’s output.</p></div>
+
+  <h3 class="sub">Why this matters: a tiny search engine</h3>
+  <p class="sub-lede">Rank fourteen short pages against your query by cosine similarity, once with raw counts and once with TF-IDF. Try the default query first. Words like “the” match almost everything.</p>
+  <div class="panel">
+    <div class="row" style="margin-bottom:12px"><input id="qIn" class="field grow" value="the python course" aria-label="Search query" spellcheck="false"><button class="btn small" data-q="the python course">the python course</button><button class="btn small" data-q="the best way to learn python">the best way to learn python</button><button class="btn small" data-q="python course for data">python course for data</button></div>
+    <div class="hit">
+      <div><h5>Ranked by raw counts</h5><ol class="res" id="resC" style="list-style:none"></ol></div>
+      <div><h5>Ranked by TF-IDF</h5><ol class="res" id="resW" style="list-style:none"></ol></div>
+    </div>
+    <details style="margin-top:12px"><summary class="hint" style="cursor:pointer">Show all fourteen pages</summary><ol id="pageList" class="hint" style="margin:8px 0 0"></ol></details>
+  </div>
+
+  <div class="scroll"><table class="plain">
+    <thead><tr><th>Use…</th><th>When</th></tr></thead>
+    <tbody>
+      <tr><td><b>Counts</b></td><td>Short texts, quick baselines, models that expect integer counts (like multinomial Naive Bayes).</td></tr>
+      <tr><td><b>Binary</b></td><td>Whether a word appears matters more than how often.</td></tr>
+      <tr><td><b>TF-IDF</b></td><td>Documents of different lengths, a corpus full of common words, search and similarity, most linear classifiers.</td></tr>
+    </tbody></table></div>
+  <div class="ask"><b>Ask the class</b><ul>
+    <li>With smoothing on, what is the smallest IDF a word can ever get? Why is that useful?</li>
+    <li>Two documents have the same words, but one is ten times longer. How does normalising help compare them?</li></ul></div>
+</section>
+
+<!-- ================= CH 5 ================= -->
+<section class="chap" id="ch5">
+  <div class="chap-head"><div class="chap-num">5</div><div>
+    <h2>Case study: spam or not spam</h2>
+    <p class="lede">The notebook’s second half applies TF-IDF to SMS messages and trains a Random Forest. Here is that workflow, and what its results teach.</p>
+  </div></div>
+
+  <div class="flow">
+    <div class="tr"><b>1 · Fit the vectorizer on training data</b>957 messages. English stop words removed, vocabulary capped at the 2,000 most frequent words. Each message becomes 2,000 TF-IDF numbers.</div>
+    <div class="tr"><b>2 · Train the classifier</b>A Random Forest with 200 trees learns from the 957 rows and their labels (Spam or Non-Spam).</div>
+    <div class="te"><b>3 · Transform the test data</b>125 new messages are converted using the <i>same</i> vocabulary and IDF values. No refitting.</div>
+    <div class="te"><b>4 · Evaluate</b>Predict labels for the test set and compare them to the truth.</div>
+  </div>
+
+  <h3 class="sub">Read the results</h3>
+  <p class="sub-lede">The notebook’s report, drawn as a confusion matrix. The counts are worked back from its precision, recall and support figures. Click a cell, or pick which class counts as “positive”.</p>
+  <div class="panel">
+    <div class="row" style="margin-bottom:12px"><span class="hint">Positive class:</span>
+      <button class="btn small" data-pos="Spam" aria-pressed="true">Spam</button>
+      <button class="btn small" data-pos="Non-Spam" aria-pressed="false">Non-Spam</button></div>
+    <div class="eq" style="align-items:start">
+      <div id="cmWrap"></div>
+      <div id="cmInfo" aria-live="polite"></div>
+    </div>
+    <div class="metric" id="cmMetrics"></div>
+  </div>
+
+  <h3 class="sub">Two things the numbers are telling us</h3>
+  <div class="panel">
+    <h4>The training and test sets do not look alike</h4>
+    <div class="legend" style="margin-bottom:10px"><span><i class="c"></i>Non-Spam</span><span><i class="w"></i>Spam</span></div>
+    <p class="label">Training set (957 messages)</p>
+    <div class="stackbar" id="barTrain" role="img" aria-label="Training set: 87.3% Non-Spam, 12.7% Spam"></div>
+    <p class="label" style="margin-top:12px">Test set (125 messages)</p>
+    <div class="stackbar" id="barTest" role="img" aria-label="Test set: 39.2% Non-Spam, 60.8% Spam"></div>
+    <p style="margin:14px 0 0">The model saw spam only about 1 time in 8 while training, but the test set is mostly spam. It has learned to be cautious about calling something spam, which fits the pattern in the matrix: it caught about 72% of spam, never wrongly flagged a normal message, and let 21 spam messages through.</p>
+  </div>
+  <div class="callout"><p><b class="t">How to improve it.</b> Make the training and test data come from the same population. Re-weight or resample the classes, and compare models on F1 or recall, not accuracy alone. Try word pairs, lowercase and character n-grams for SMS shorthand like “u” and “2”. Tune <code>max_features</code> and <code>min_df</code> (next chapter).</p></div>
+
+  <h3 class="sub">Mixing text with other columns</h3>
+  <p class="sub-lede">Real tables often hold text next to numbers. Each column is transformed in its own way, then the results are placed side by side. The numeric column is standardised so its scale does not drown out the text weights.</p>
+  <div class="panel"><div class="scroll" id="mixDemo"></div></div>
+  <div class="ask"><b>Ask the class</b><ul>
+    <li>Which is worse here, a spam message that slips through, or a normal message flagged as spam? How would that change which number you optimise?</li>
+    <li>Accuracy is 83%. If a model predicted “Spam” for everything on this test set, what would its accuracy be?</li></ul></div>
+</section>
+
+<!-- ================= CH 6 ================= -->
+<section class="chap" id="ch6">
+  <div class="chap-head"><div class="chap-num">6</div><div>
+    <h2>Tune it and improve it</h2>
+    <p class="lede">There is no single best setting. The workflow is: change one thing, look at what the features become, then measure with a real model.</p>
+  </div></div>
+
+  <div class="panel">
+    <h4>Feature lab: sixteen text messages</h4>
+    <div class="knobs">
+      <div><label for="lType">Weighting</label><select id="lType" class="field"><option value="count">Counts</option><option value="tfidf" selected>TF-IDF</option></select></div>
+      <div><label for="lStop">Stop words</label><select id="lStop" class="field"><option value="0">None</option><option value="1" selected>English list</option></select></div>
+      <div><label for="lNg">N-grams</label><select id="lNg" class="field"><option value="1-1">Single words</option><option value="1-2">Words and pairs</option></select></div>
+      <div><label for="lMin">min_df</label><input id="lMin" class="field" type="number" min="1" max="8" value="1"></div>
+      <div><label for="lFeat">max_features (0 = no limit)</label><input id="lFeat" class="field" type="number" min="0" max="300" value="0"></div>
+      <div><label for="lSub">Sublinear TF</label><select id="lSub" class="field"><option value="0">Off</option><option value="1">On</option></select></div>
+    </div>
+    <div class="stats" id="labStats"></div>
+    <div class="eq">
+      <div><h4 style="font-family:var(--sans);font-size:14px;margin:6px 0">Highest average weight in <b>spam</b></h4><div class="bars" id="labSpam"></div></div>
+      <div><h4 style="font-family:var(--sans);font-size:14px;margin:6px 0">Highest average weight in <b>normal</b> messages</h4><div class="bars" id="labHam"></div></div>
+    </div>
+    <p class="hint" style="margin-top:12px">Try: turn stop words off and see which filler words take over. Raise min_df to 2 and watch one-off junk disappear. Add word pairs and look for phrases like “claim prize”.</p>
+    <details style="margin-top:8px"><summary class="hint" style="cursor:pointer">Show the sixteen messages</summary><ol id="labList" class="hint" style="margin:8px 0 0"></ol></details>
+  </div>
+
+  <h3 class="sub">An improvement ladder</h3>
+  <p class="sub-lede">Roughly in the order worth trying. Measure after each rung.</p>
+  <div class="ladder" id="ladder"></div>
+
+  <div class="callout teal" style="margin-top:20px"><p><b class="t">What comes after bag of words.</b> Counts and TF-IDF treat words as unrelated columns. “Great” and “excellent” share nothing. The next step in the course is word and sentence <i>embeddings</i>, where similar words get similar vectors, followed by models that also keep word order.</p></div>
+  <div class="ask"><b>Ask the class</b><ul>
+    <li>If you raise min_df, what kinds of words disappear? Is that always good?</li>
+    <li>You tuned max_features by looking at test accuracy. What is wrong with that?</li></ul></div>
+</section>
+
+<!-- ================= CH 7 ================= -->
+<section class="chap" id="ch7">
+  <div class="chap-head"><div class="chap-num">7</div><div>
+    <h2>Check yourself</h2>
+    <p class="lede">Eight quick questions. Pick an answer to see why.</p>
+  </div></div>
+  <div id="quiz"></div>
+  <p class="score" id="score" aria-live="polite"></p>
+
+  <h3 class="sub">Glossary</h3>
+  <dl class="gl" id="gloss"></dl>
+</section>
+
+<footer>Built from the CountVectorizer and TfidfVectorizer notebooks. All numbers in this page are computed live in your browser, and the vectorizer logic was checked against scikit-learn.</footer>
+</main>
+</div>
+
+<script src="../assets/book.js"></script>
+<script>
+
+/* ===================== NLP CORE (no DOM) ===================== */
+const NLP = (function(){
+  const STOP = new Set("a about above across after afterwards again against all almost alone along already also although always am among amongst amoungst amount an and another any anyhow anyone anything anyway anywhere are around as at back be became because become becomes becoming been before beforehand behind being below beside besides between beyond bill both bottom but by call can cannot cant co con could couldnt cry de describe detail do done down due during each eg eight either eleven else elsewhere empty enough etc even ever every everyone everything everywhere except few fifteen fifty fill find fire first five for former formerly forty found four from front full further get give go had has hasnt have he hence her here hereafter hereby herein hereupon hers herself him himself his how however hundred i ie if in inc indeed interest into is it its itself keep last latter latterly least less ltd made many may me meanwhile might mill mine more moreover most mostly move much must my myself name namely neither never nevertheless next nine no nobody none noone nor not nothing now nowhere of off often on once one only onto or other others otherwise our ours ourselves out over own part per perhaps please put rather re same see seem seemed seeming seems serious several she should show side since sincere six sixty so some somehow someone something sometime sometimes somewhere still such system take ten than that the their them themselves then thence there thereafter thereby therefore therein thereupon these they thick thin third this those though three through throughout thru thus to together too top toward towards twelve twenty two un under until up upon us very via was we well were what whatever when whence whenever where whereafter whereas whereby wherein whereupon wherever whether which while whither who whoever whole whom whose why will with within without would yet you your yours yourself yourselves".split(" "));
+  const NEGATIONS = new Set(["not","no","nor","never","none","nothing","nobody","neither","cannot","nowhere"]);
+
+  /* ---- scikit-learn style tokenizer: runs of 2+ word characters ---- */
+  function skTokens(text, lowercase){
+    if(lowercase!==false) text = text.toLowerCase();
+    return (text.match(/[\p{L}\p{N}_]{2,}/gu) || []);
+  }
+  /* single-character runs that sklearn silently drops */
+  function skDropped(text, lowercase){
+    if(lowercase!==false) text = text.toLowerCase();
+    return (text.match(/(?<![\p{L}\p{N}_])[\p{L}\p{N}_](?![\p{L}\p{N}_])/gu) || []);
+  }
+
+  /* ---- Count / TF-IDF vectorizer that mirrors scikit-learn defaults ---- */
+  function analyze(text, o){
+    let t = skTokens(text, o.lowercase);
+    if(o.stop) t = t.filter(w=>!STOP.has(w));
+    const lo = o.ngMin||1, hi = o.ngMax||1;
+    if(hi===1 && lo===1) return t;
+    const out=[];
+    for(let n=lo;n<=hi;n++){
+      for(let i=0;i+n<=t.length;i++) out.push(t.slice(i,i+n).join(" "));
+    }
+    return out;
+  }
+  function fitCount(docs, o){
+    o = Object.assign({lowercase:true,stop:false,ngMin:1,ngMax:1,minDf:1,maxDf:1.0,maxFeatures:0},o||{});
+    const toks = docs.map(d=>analyze(d,o));
+    const n = docs.length;
+    const df = new Map(), tf = new Map();
+    toks.forEach(ts=>{
+      const seen = new Set();
+      ts.forEach(w=>{ tf.set(w,(tf.get(w)||0)+1); if(!seen.has(w)){seen.add(w); df.set(w,(df.get(w)||0)+1);} });
+    });
+    const rawSize = df.size;
+    const maxCount = o.maxDf<=1 ? o.maxDf*n : o.maxDf;
+    let terms = [...df.keys()].sort();
+    const removedDf = [];
+    terms = terms.filter(w=>{
+      const d = df.get(w);
+      const keep = d>=o.minDf && d<=maxCount + 1e-9;
+      if(!keep) removedDf.push(w);
+      return keep;
+    });
+    let removedCap = [], model_tie=false;
+    if(o.maxFeatures>0 && terms.length>o.maxFeatures){
+      const ranked = terms.map((w,i)=>({w,i,c:(o.binary?df.get(w):tf.get(w))})).sort((a,b)=>b.c-a.c || a.i-b.i);
+      const keepSet = new Set(ranked.slice(0,o.maxFeatures).map(x=>x.w));
+      removedCap = terms.filter(w=>!keepSet.has(w));
+      model_tie = ranked[o.maxFeatures-1].c===ranked[o.maxFeatures].c;
+      terms = terms.filter(w=>keepSet.has(w));
+    }
+    const index = new Map(terms.map((w,i)=>[w,i]));
+    return {o, terms, index, df, n, rawSize, removedDf, removedCap, tie:model_tie};
+  }
+  function countVector(model, text){
+    const v = new Array(model.terms.length).fill(0);
+    const unseen = [];
+    analyze(text, model.o).forEach(w=>{
+      const i = model.index.get(w);
+      if(i===undefined) unseen.push(w); else v[i]+=1;
+    });
+    if(model.o.binary) for(let i=0;i<v.length;i++) if(v[i]>0) v[i]=1;
+    return {v, unseen};
+  }
+  function transformCount(model, docs){ return docs.map(d=>countVector(model,d).v); }
+
+  function idfOf(df, n, smooth){
+    return smooth ? Math.log((1+n)/(1+df))+1 : Math.log(n/df)+1;
+  }
+  function fitTfidf(docs, o){
+    o = Object.assign({smooth:true,norm:"l2",sublinear:false},o||{});
+    const m = fitCount(docs,o);
+    m.t = {smooth:o.smooth,norm:o.norm,sublinear:o.sublinear};
+    // document frequency counted on the vocabulary kept (after pruning)
+    m.dfv = m.terms.map(w=>m.df.get(w));
+    m.idf = m.dfv.map(d=>idfOf(d,m.n,o.smooth));
+    return m;
+  }
+  function tfidfVector(model, text){
+    const {v, unseen} = countVector(model,text);
+    const tfv = v.map(c=> c>0 && model.t.sublinear ? 1+Math.log(c) : c);
+    let w = tfv.map((c,i)=>c*model.idf[i]);
+    if(model.t.norm==="l2"){
+      const s = Math.sqrt(w.reduce((a,b)=>a+b*b,0));
+      if(s>0) w = w.map(x=>x/s);
+    }
+    return {v, tf:tfv, w, unseen};
+  }
+  function cosine(a,b){
+    let d=0,na=0,nb=0;
+    for(let i=0;i<a.length;i++){d+=a[i]*b[i];na+=a[i]*a[i];nb+=b[i]*b[i];}
+    return (na&&nb)? d/Math.sqrt(na*nb) : 0;
+  }
+
+  /* ---- Porter stemmer (original algorithm, ported) ---- */
+  const porter = (function(){
+    const step2list = {"ational":"ate","tional":"tion","enci":"ence","anci":"ance","izer":"ize","bli":"ble","alli":"al","entli":"ent","eli":"e","ousli":"ous","ization":"ize","ation":"ate","ator":"ate","alism":"al","iveness":"ive","fulness":"ful","ousness":"ous","aliti":"al","iviti":"ive","biliti":"ble","logi":"log"};
+    const step3list = {"icate":"ic","ative":"","alize":"al","iciti":"ic","ical":"ic","ful":"","ness":""};
+    const c="[^aeiou]", v="[aeiouy]", C=c+"[^aeiouy]*", V=v+"[aeiou]*";
+    const mgr0="^("+C+")?"+V+C, meq1="^("+C+")?"+V+C+"("+V+")?$", mgr1="^("+C+")?"+V+C+V+C, sv="^("+C+")?"+v;
+    return function(w){
+      let stem,suffix,re,re2,re3,re4,fp;
+      if(w.length<3) return w;
+      const firstch = w.substr(0,1);
+      if(firstch==="y") w = firstch.toUpperCase()+w.substr(1);
+      re=/^(.+?)(ss|i)es$/; re2=/^(.+?)([^s])s$/;
+      if(re.test(w)) w=w.replace(re,"$1$2"); else if(re2.test(w)) w=w.replace(re2,"$1$2");
+      re=/^(.+?)eed$/; re2=/^(.+?)(ed|ing)$/;
+      if(re.test(w)){ fp=re.exec(w); re=new RegExp(mgr0); if(re.test(fp[1])) w=w.replace(/.$/,""); }
+      else if(re2.test(w)){
+        fp=re2.exec(w); stem=fp[1]; re2=new RegExp(sv);
+        if(re2.test(stem)){
+          w=stem; re2=/(at|bl|iz)$/; re3=new RegExp("([^aeiouylsz])\\1$"); re4=new RegExp("^"+C+v+"[^aeiouwxy]$|^[aeiou][^aeiouwxy]$");
+          if(re2.test(w)) w=w+"e"; else if(re3.test(w)) w=w.replace(/.$/,""); else if(re4.test(w)) w=w+"e";
+        }
+      }
+      re=/^(.+?)y$/;
+      if(re.test(w)){ fp=re.exec(w); stem=fp[1]; re=new RegExp(sv); if(re.test(stem) && /[^aeiou]$/.test(stem)) w=stem+"i"; }
+      re=/^(.+?)(ational|tional|enci|anci|izer|bli|alli|entli|eli|ousli|ization|ation|ator|alism|iveness|fulness|ousness|aliti|iviti|biliti|logi)$/;
+      if(re.test(w)){ fp=re.exec(w); stem=fp[1]; suffix=fp[2]; re=new RegExp(mgr0); if(re.test(stem)) w=stem+step2list[suffix]; }
+      re=/^(.+?)(icate|ative|alize|iciti|ical|ful|ness)$/;
+      if(re.test(w)){ fp=re.exec(w); stem=fp[1]; suffix=fp[2]; re=new RegExp(mgr0); if(re.test(stem)) w=stem+step3list[suffix]; }
+      re=/^(.+?)(al|ance|ence|er|ic|able|ible|ant|ement|ment|ent|ou|ism|ate|iti|ous|ive|ize)$/; re2=/^(.+?)(s|t)(ion)$/;
+      if(re.test(w)){ fp=re.exec(w); stem=fp[1]; re=new RegExp(mgr1); if(re.test(stem)) w=stem; }
+      else if(re2.test(w)){ fp=re2.exec(w); stem=fp[1]+fp[2]; re2=new RegExp(mgr1); if(re2.test(stem)) w=stem; }
+      re=/^(.+?)e$/;
+      if(re.test(w)){
+        fp=re.exec(w); stem=fp[1]; re=new RegExp(mgr1); re2=new RegExp(meq1); re3=new RegExp("^"+C+v+"[^aeiouwxy]$|^[aeiou][^aeiouwxy]$");
+        if(re.test(stem)||(re2.test(stem)&&!(re3.test(stem)))) w=stem;
+      }
+      re=/ll$/; re2=new RegExp(mgr1);
+      if(re.test(w)&&re2.test(w)) w=w.replace(/.$/,"");
+      if(firstch==="y") w=firstch.toLowerCase()+w.substr(1);
+      return w;
+    };
+  })();
+
+  /* ---- tiny demo lemmatizer (dictionary) ---- */
+  const LEMMA = {};
+  ("be:was,were,is,are,am,been,being|have:has,had,having|do:does,did,doing,done|go:goes,went,gone,going|"+
+   "run:running,ran,runs|study:studies,studying,studied|good:better,best|buy:bought,buying,buys|"+
+   "child:children|mouse:mice|foot:feet|person:people|man:men|woman:women|city:cities|"+
+   "win:wins,won,winning|claim:claims,claimed,claiming|message:messages|text:texts,texting,texted|"+
+   "call:calls,called,calling|price:prices|prize:prizes|offer:offers,offered|customer:customers|"+
+   "code:codes,coded,coding|language:languages|challenge:challenges,challenged,challenging|"+
+   "use:uses,used,using|try:tries,tried,trying|contact:contacts,contacted,contacting|award:awards,awarded,awarding|"+
+   "work:works,worked,working|love:loves,loved,loving|movie:movies|plot:plots|party:parties|"+
+   "receive:receives,received,receiving|select:selected,selecting,selects|learn:learns,learned,learning|"+
+   "wait:waiting,waited,waits|see:sees,saw,seen,seeing|come:comes,came,coming|recommend:recommended,recommending,recommends|"+
+   "visit:visits,visited,visiting|get:gets,got,getting|make:makes,made,making|free:freely|hour:hours|"+
+   "car:cars|dog:dogs|cat:cats|day:days|word:words|document:documents|model:models|feature:features")
+   .split("|").forEach(g=>{ const [lem,forms]=g.split(":"); forms.split(",").forEach(f=>LEMMA[f]=lem); });
+  const lemmatize = w => LEMMA[w] || w;
+
+  /* ---- cleaning pipeline ---- */
+  const CONTRACTIONS = [[/\bwon't\b/g,"will not"],[/\bcan't\b/g,"can not"],[/\bshan't\b/g,"shall not"],[/n't\b/g," not"],[/'re\b/g," are"],[/'m\b/g," am"],[/'ll\b/g," will"],[/'ve\b/g," have"],[/'d\b/g," would"],[/'s\b/g,""]];
+  const splitWs = s => s.split(/\s+/).filter(Boolean);
+  const STEPS = [
+    {id:"lower", label:"Lowercase", why:"“Free”, “FREE” and “free” should count as the same word.",
+      run:(t,o)=>splitWs(t.join(" ").toLowerCase())},
+    {id:"urls", label:"Strip URLs, e-mails and HTML", why:"Addresses are almost always unique, so each one would become its own useless column.",
+      run:(t,o)=>splitWs(t.join(" ").replace(/<[^>]+>/g," ").replace(/https?:\/\/\S+|www\.\S+/gi," ").replace(/\S+@\S+\.\S+/g," "))},
+    {id:"contr", label:"Expand contractions", why:"“can’t” and “not” should meet in the same place, otherwise the negation is hidden.",
+      run:(t,o)=>{ let s=t.join(" ").replace(/[’‘]/g,"'"); CONTRACTIONS.forEach(([r,x])=>{s=s.replace(r,x);}); return splitWs(s); }},
+    {id:"nums", label:"Remove numbers", why:"Every phone number or price is different. Useful for some tasks, noise for others.",
+      run:(t,o)=>splitWs(t.join(" ").replace(/\b\d[\d.,]*\b/g," "))},
+    {id:"punct", label:"Remove punctuation and symbols", why:"“prize!”, “prize,” and “prize” are the same word wearing different hats.",
+      run:(t,o)=>splitWs(t.join(" ").replace(/'/g,"").replace(/[^\p{L}\p{N}\s]/gu," "))},
+    {id:"stop", label:"Remove stop words", why:"Words like “the” and “is” appear everywhere, so they say little about what a document is about.",
+      run:(t,o)=>t.filter(w=>{ const k=w.toLowerCase(); if(!STOP.has(k)) return true; return o.keepNeg && NEGATIONS.has(k); })},
+    {id:"stem", label:"Stemming", why:"Chop word endings so “claims, claimed, claiming” collapse to one stem.", group:"norm",
+      run:(t,o)=>t.map(w=>porter(w.toLowerCase()))},
+    {id:"lemma", label:"Lemmatization", why:"Look each word up and return its dictionary form, so “studies” becomes “study”.", group:"norm",
+      run:(t,o)=>t.map(w=>lemmatize(w.toLowerCase()))}
+  ];
+  function runPipeline(text, enabled, opts){
+    let tokens = splitWs(text);
+    const stages = [{id:"raw", label:"Raw text", tokens:tokens.slice(), prev:null}];
+    STEPS.forEach(s=>{
+      if(!enabled.has(s.id)) return;
+      const prev = tokens;
+      tokens = s.run(tokens, opts||{});
+      stages.push({id:s.id,label:s.label,why:s.why,tokens:tokens.slice(),prev});
+    });
+    return {stages, tokens};
+  }
+
+  /* ---- word-level diff (LCS) for the stage view ---- */
+  function diff(a,b){
+    const n=a.length,m=b.length;
+    const L=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+    for(let i=n-1;i>=0;i--) for(let j=m-1;j>=0;j--)
+      L[i][j]= a[i]===b[j] ? L[i+1][j+1]+1 : Math.max(L[i+1][j],L[i][j+1]);
+    const out=[]; let i=0,j=0;
+    while(i<n&&j<m){
+      if(a[i]===b[j]){ out.push({t:b[j],k:"same"}); i++; j++; }
+      else if(L[i+1][j]>=L[i][j+1]){ out.push({t:a[i],k:"del"}); i++; }
+      else { out.push({t:b[j],k:"add"}); j++; }
+    }
+    while(i<n) out.push({t:a[i++],k:"del"});
+    while(j<m) out.push({t:b[j++],k:"add"});
+    return out;
+  }
+
+  return {STOP,NEGATIONS,skTokens,skDropped,analyze,fitCount,countVector,transformCount,fitTfidf,tfidfVector,idfOf,cosine,porter,lemmatize,STEPS,runPipeline,diff,splitWs};
+})();
+if(typeof module!=="undefined") module.exports = NLP;
+
+</script>
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+function h(tag,attrs,...kids){
+  const e=document.createElement(tag);
+  if(attrs) for(const k in attrs){
+    const v=attrs[k];
+    if(v===false||v==null) continue;
+    if(k==="class") e.className=v;
+    else if(k==="text") e.textContent=v;
+    else if(k.startsWith("on")) e.addEventListener(k.slice(2),v);
+    else e.setAttribute(k,v===true?"":v);
+  }
+  kids.flat(Infinity).forEach(c=>{ if(c==null||c===false) return; e.append(c.nodeType?c:document.createTextNode(c)); });
+  return e;
+}
+const tile=(t,cls="",title)=>h("span",{class:"tile "+cls,title},t);
+const fx=(x,d=3)=>(Math.round(x*Math.pow(10,d))/Math.pow(10,d)).toFixed(d);
+const WORD_RUN=/[\p{L}\p{N}_]+/gu;
+const clear=n=>{while(n.firstChild)n.removeChild(n.firstChild);return n;};
+
+/* ---------- progress and nav (theme and teacher mode live in assets/book.js) ---------- */
+const chaps=$$("section.chap"), tocLinks=$$(".toc a");
+function onScroll(){
+  const max=document.documentElement.scrollHeight-innerHeight;
+  $("#prog").style.width=(max>0?Math.min(100,scrollY/max*100):0)+"%";
+  let cur=-1; chaps.forEach((c,i)=>{ if(c.getBoundingClientRect().top<innerHeight*0.35) cur=i; });
+  tocLinks.forEach((a,i)=>a.setAttribute("aria-current",i===cur?"true":"false"));
+}
+addEventListener("scroll",onScroll,{passive:true}); addEventListener("resize",onScroll); onScroll();
+
+/* ---------- shared widgets ---------- */
+function docEditor(container,docs,onChange,opt){
+  opt=opt||{}; const max=opt.max||6;
+  function build(){
+    clear(container);
+    docs.forEach((d,i)=>{
+      const inp=h("input",{class:"field",value:d,"aria-label":"Document "+i,spellcheck:"false"});
+      inp.addEventListener("input",()=>{docs[i]=inp.value;onChange();});
+      const rm=h("button",{class:"btn small","aria-label":"Remove document "+i,onclick:()=>{if(docs.length>1){docs.splice(i,1);build();onChange();}}},"Remove");
+      container.append(h("div",{class:"docrow"},h("span",{},"Doc "+i),inp,opt.removable===false?null:rm));
+    });
+  }
+  build();
+  return {rebuild:build,canAdd:()=>docs.length<max};
+}
+function heatStyle(td,v,max,hue){
+  if(v>0){
+    const p=Math.round(10+40*Math.min(1,v/(max||1)));
+    td.style.background=`color-mix(in srgb, var(--${hue}) ${p}%, var(--surface))`;
+    td.style.color=p>52?"var(--on-hue)":"var(--ink)";
+    td.classList.add("nz");
+  } else td.classList.add("z");
+}
+function buildMatrix(o){
+  const t=h("table",{class:"mx"+(o.cls?" "+o.cls:"")});
+  const hr=h("tr",{},h("th"));
+  o.cols.forEach((c,j)=>hr.append(h("th",{class:"col","data-c":j,title:c},c)));
+  if(o.extraCol) hr.append(h("th",{class:"col"},o.extraCol.label));
+  t.append(h("thead",{},hr));
+  const tb=h("tbody");
+  (o.extraRows||[]).forEach(er=>{
+    const tr=h("tr",{class:"idfrow"},h("th",{class:"row"},er.label));
+    er.values.forEach(v=>tr.append(h("td",{},v)));
+    if(o.extraCol) tr.append(h("td"));
+    tb.append(tr);
+  });
+  o.data.forEach((row,i)=>{
+    const tr=h("tr",{},h("th",{class:"row","data-r":i},o.rows[i]));
+    row.forEach((v,j)=>{
+      const td=h("td",{"data-r":i,"data-c":j,title:`${o.rows[i]}, “${o.cols[j]}”: ${o.fmt(v)}`},o.fmt(v));
+      heatStyle(td,v,o.max,o.hue); tr.append(td);
+    });
+    if(o.extraCol) tr.append(h("td",{class:"z"},o.extraCol.values[i]));
+    tb.append(tr);
+  });
+  t.append(tb);
+  t.addEventListener("mouseover",e=>{
+    const c=e.target.closest("td[data-r]");
+    $$(".hl",t).forEach(x=>x.classList.remove("hl"));
+    if(!c) return;
+    const r=c.dataset.r, k=c.dataset.c;
+    $$(`th.row[data-r="${r}"],th.col[data-c="${k}"]`,t).forEach(x=>x.classList.add("hl"));
+    c.classList.add("hl");
+  });
+  t.addEventListener("mouseleave",()=>$$(".hl",t).forEach(x=>x.classList.remove("hl")));
+  return h("div",{class:"scroll"},t);
+}
+function statBox(v,l){return h("div",{class:"stat"},h("b",{},String(v)),h("span",{},l));}
+function bars(container,items,o){
+  o=o||{}; clear(container);
+  const max=o.max||Math.max(...items.map(i=>i.value),1e-9);
+  items.forEach(i=>{
+    container.append(h("div",{class:"b"},
+      h("span",{class:"n",title:i.label},i.label),
+      h("span",{class:"bar"},h("i",{style:`width:${Math.max(0,i.value)/max*100}%`})),
+      h("span",{class:"v"},i.text!=null?i.text:String(i.value))));
+  });
+}
+
+/* ================= HERO ================= */
+const COURSE=["I love the coding in Python.","Python is an versatile and powerful language an .","Coding is  fun and challenging."];
+const heroModel=NLP.fitCount(COURSE);
+function renderHero(){
+  const text=$("#heroIn").value;
+  const tk=$("#heroTokens"); clear(tk);
+  const dropped=[],unseen=[]; let any=false;
+  (text.toLowerCase().match(WORD_RUN)||[]).forEach(w=>{
+    any=true;
+    if(w.length<2){dropped.push(w);tk.append(tile(w,"ghost","Ignored: the default tokenizer keeps only words of two or more characters"));}
+    else if(heroModel.index.has(w)) tk.append(tile(w,"hot","In the vocabulary"));
+    else {unseen.push(w);tk.append(tile(w,"","Not in the vocabulary, so it is ignored"));}
+  });
+  if(!any) tk.append(h("span",{class:"hint"},"Type something above."));
+  const notes=[];
+  if(dropped.length) notes.push("Struck-through: one-letter words are skipped by the default tokenizer ("+dropped.join(", ")+").");
+  if(unseen.length) notes.push("Plain tiles are unknown to this vocabulary and are ignored ("+unseen.join(", ")+").");
+  $("#heroNote").textContent=notes.join(" ");
+  const {v}=NLP.countVector(heroModel,text);
+  const strip=clear($("#heroVec"));
+  heroModel.terms.forEach((w,i)=>strip.append(h("div",{class:"vc"},h("span",{class:"w"},w),h("span",{class:"v"+(v[i]>0?" on":"")},v[i]))));
+}
+$("#heroIn").addEventListener("input",renderHero); renderHero();
+
+/* ================= CH1 ================= */
+const PIPE=[
+ {k:"Raw text",s:"what you start with",what:"Free-form text with typos, capitals, emoji, links and phone numbers. Every message is a different length.",bad:"Assuming it is tidy. Read a few real examples before choosing any step.",here:"“Will ü b going to esplanade fr home?”"},
+ {k:"Clean",s:"make forms consistent",what:"Lowercase, strip markup, deal with punctuation and numbers, and optionally drop stop words or merge word forms.",bad:"Cleaning away the signal, such as deleting “not”, or deleting digits in a spam task.",here:"Chapter 2"},
+ {k:"Tokenise",s:"split into units",what:"Cut the text into tokens, usually words. CountVectorizer uses its own rule: runs of two or more letters or digits.",bad:"Forgetting that one-letter words like “I” and “a” disappear under that rule.",here:"Chapter 3"},
+ {k:"Vectorise",s:"count or weight",what:"Build a vocabulary from the training set, then turn each document into a row of numbers: raw counts or TF-IDF weights.",bad:"Fitting on the test set, or letting thousands of rare words flood the matrix.",here:"Chapters 3 and 4"},
+ {k:"Model",s:"learn from rows",what:"Any classifier can use the matrix: logistic regression, Naive Bayes, a Random Forest.",bad:"Judging it by a single metric, or on data that does not look like the training data.",here:"Chapter 5"}];
+let pipeSel=0;
+function renderPipe(){
+  const p=clear($("#pipe"));
+  PIPE.forEach((n,i)=>{
+    p.append(h("button",{class:"node","aria-pressed":String(i===pipeSel),onclick:()=>{pipeSel=i;renderPipe();}},h("b",{},(i+1)+". "+n.k),h("span",{},n.s)));
+    if(i<PIPE.length-1) p.append(h("span",{class:"arrow","aria-hidden":"true"},"›"));
+  });
+  const n=PIPE[pipeSel], d=clear($("#pipeDetail"));
+  d.append(h("div",{},h("h5",{},"What happens"),n.what),h("div",{},h("h5",{},"Common mistake"),n.bad),h("div",{},h("h5",{},"Where to see it"),n.here));
+}
+renderPipe();
+const PADS=["I love the coding in Python","Python is an versatile and powerful language","Coding is fun"];
+let padded=false;
+function renderPad(){
+  const ids=new Map(); const seqs=PADS.map(s=>s.toLowerCase().split(" ").map(w=>{if(!ids.has(w))ids.set(w,ids.size+1);return [w,ids.get(w)];}));
+  const L=Math.max(...seqs.map(s=>s.length)), box=clear($("#padSeqs"));
+  seqs.forEach((s,i)=>{
+    const t=h("div",{class:"tiles"});
+    s.forEach(([w,id])=>t.append(tile(id,"id",w)));
+    if(padded) for(let k=s.length;k<L;k++) t.append(tile("0","id pad","padding"));
+    box.append(h("div",{class:"seq"},h("span",{},`“${PADS[i]}” · ${padded?L:s.length} IDs`),t));
+  });
+  const b=$("#padBtn"); b.setAttribute("aria-pressed",String(padded)); b.textContent=padded?"Remove padding":"Pad to the longest sentence";
+}
+$("#padBtn").addEventListener("click",()=>{padded=!padded;renderPad();}); renderPad();
+
+/* ================= CH2 ================= */
+const SAMPLES={
+ "Spam SMS":"WINNER!! As a valued customer you have been selected to receive a £900 prize. Call 09061701461 to claim, valid 12 hours only. More at http://prize-claim.example.com",
+ "Chatty message":"Hey! I'm not coming to the party tonight, I'm running late :( Can't wait to see you tomorrow!!",
+ "Product review":"The movies were NOT good... The acting was terrible & the plot studies nothing. I wouldn't recommend it, 0/10.",
+ "Course notes":"I love the coding in Python. Coding is fun, and learning languages is challenging!"};
+const CORPUS=[
+ "WIN a FREE prize now!!! Claim your prizes today, it's free.",
+ "Congratulations! You have won £1000. Call 09061701461 to claim your prize.",
+ "Free entry to win tickets: text WIN to 80086 now. T&Cs apply.",
+ "I'm not coming to the party, I'm running late. Can't wait to see you!",
+ "Are you coming to the party tonight? We were waiting at the cafe.",
+ "Don't forget to call mum. She called twice and is waiting for you.",
+ "Claiming your free tickets is easy: visit www.tickets-now.example.com today",
+ "Winner! You've been selected to receive a £900 prize. Claim now: 09050000301"];
+const UI_STEPS=["lower","urls","contr","nums","punct","stop"];
+const stepOn={lower:true,urls:true,contr:true,nums:false,punct:true,stop:true};
+let normMode="none";
+function buildCleanControls(){
+  const c=clear($("#cleanChecks"));
+  UI_STEPS.forEach(id=>{
+    const s=NLP.STEPS.find(x=>x.id===id);
+    const cb=h("input",{type:"checkbox",id:"st_"+id}); cb.checked=stepOn[id];
+    cb.addEventListener("change",()=>{stepOn[id]=cb.checked;renderClean();});
+    c.append(h("label",{class:"chk",title:s.why},cb,s.label));
+  });
+  [["none","No stemming or lemmas"],["stem","Stemming"],["lemma","Lemmatization"]].forEach(([v,l])=>{
+    const r=h("input",{type:"radio",name:"norm",value:v}); r.checked=normMode===v;
+    r.addEventListener("change",()=>{normMode=v;renderClean();});
+    c.append(h("label",{class:"chk"},r,l));
+  });
+  const o=clear($("#cleanOpts"));
+  const kn=h("input",{type:"checkbox",id:"keepNeg"}); kn.addEventListener("change",renderClean);
+  o.append(h("label",{class:"chk"},kn,"Keep negations when removing stop words"));
+}
+function enabledSet(){
+  const s=new Set(UI_STEPS.filter(id=>stepOn[id]));
+  if(normMode!=="none") s.add(normMode);
+  return s;
+}
+function renderClean(){
+  const text=$("#cleanText").value, en=enabledSet(), keepNeg=$("#keepNeg").checked;
+  $("#keepNeg").disabled=!stepOn.stop;
+  const res=NLP.runPipeline(text,en,{keepNeg});
+  const box=clear($("#cleanStages"));
+  res.stages.forEach((st,i)=>{
+    const tl=h("div",{class:"tiles"});
+    let changed=false;
+    if(!st.prev) st.tokens.forEach(t=>tl.append(tile(t)));
+    else {
+      NLP.diff(st.prev,st.tokens).forEach(d=>{ if(d.k!=="same") changed=true; tl.append(tile(d.t,d.k==="same"?"":d.k,d.k==="del"?"Removed":d.k==="add"?"New or changed":undefined)); });
+      if(!st.tokens.length&&!st.prev.length) tl.append(h("span",{class:"hint"},"(empty)"));
+    }
+    box.append(h("div",{class:"stagecard"+(changed?" changed":"")},
+      h("h5",{},h("span",{},(i?i+". ":"")+st.label),h("em",{},st.tokens.length+" tokens")),
+      st.why?h("p",{class:"why"},st.why):null, tl));
+  });
+  const raw=res.stages[0].tokens, fin=res.tokens;
+  const dRaw=new Set(raw).size, dFin=new Set(fin).size;
+  $("#cleanSummary").innerHTML="";
+  $("#cleanSummary").append(h("p",{},h("b",{class:"t"},"Result. "),`${raw.length} tokens became ${fin.length}. Distinct words: ${dRaw} → ${dFin}. `,
+     fin.length?"Final tokens: ":"Nothing is left. ",fin.length?h("span",{class:"mono"},fin.join(" · ")):null));
+  renderVocabChart(en,{keepNeg});
+}
+function renderVocabChart(en,opts){
+  const distinct=cum=>{const s=new Set();CORPUS.forEach(m=>NLP.runPipeline(m,cum,opts).tokens.forEach(t=>s.add(t)));return s.size;};
+  const rawSize=distinct(new Set());
+  const items=[{label:"Raw (split on spaces)",value:rawSize,text:String(rawSize)}];
+  const cum=new Set();
+  NLP.STEPS.forEach(s=>{ if(!en.has(s.id)) return; cum.add(s.id); const n=distinct(cum); items.push({label:s.label,value:n,text:`${n}  (${n===rawSize?"±0":(n<rawSize?"−":"+")+Math.abs(Math.round((rawSize-n)/rawSize*100))+"%"})`}); });
+  bars($("#vocabChart"),items,{max:rawSize});
+  $$(".v",$("#vocabChart")).forEach(v=>v.style.width="auto");
+  $$(".b",$("#vocabChart")).forEach(b=>b.style.gridTemplateColumns="minmax(150px,230px) minmax(0,1fr) 92px");
+}
+buildCleanControls();
+const sm=$("#cleanSamples");
+Object.keys(SAMPLES).forEach((k,i)=>sm.append(h("button",{class:"btn small","aria-pressed":String(i===0),onclick:e=>{ $$("button",sm).forEach(b=>b.setAttribute("aria-pressed","false")); e.target.setAttribute("aria-pressed","true"); $("#cleanText").value=SAMPLES[k]; renderClean(); }},k)));
+$("#cleanText").value=SAMPLES["Spam SMS"]; $("#cleanText").addEventListener("input",renderClean);
+CORPUS.forEach(m=>$("#corpusList").append(h("li",{},m)));
+renderClean();
+
+/* stop words and negations */
+function renderNeg(){
+  const text=$("#negIn").value, keep=$("#negKeep").checked;
+  const base=NLP.runPipeline(text,new Set(["lower","contr","punct"])).tokens;
+  const fin=NLP.runPipeline(text,new Set(["lower","contr","punct","stop"]),{keepNeg:keep}).tokens;
+  const out=clear($("#negOut"));
+  NLP.diff(base,fin).forEach(d=>out.append(tile(d.t,d.k==="same"?"":d.k)));
+  const lost=base.filter(w=>NLP.NEGATIONS.has(w)).filter(w=>!fin.includes(w));
+  const had=base.some(w=>NLP.NEGATIONS.has(w));
+  const v=clear($("#negVerdict"));
+  if(lost.length) v.append(h("div",{class:"callout warn"},h("p",{},h("b",{class:"t"},"Meaning flipped. "),`The stop-word list removed “${[...new Set(lost)].join("”, “")}”. What is left reads like a neutral or positive sentence: “${fin.join(" ")}”.`)));
+  else if(had) v.append(h("div",{class:"callout teal"},h("p",{},h("b",{class:"t"},"Negations kept. "),"The sentence still carries its “not”. The cost is a few extra tokens in the vocabulary.")));
+  else v.append(h("div",{class:"callout"},h("p",{},"No negation in this sentence. Try adding “not” or “never”.")));
+}
+$("#negIn").addEventListener("input",renderNeg); $("#negKeep").addEventListener("change",renderNeg); renderNeg();
+
+/* stem vs lemma */
+const stemWords=["studies","studying","running","ran","better","claimed","claiming","was","flies","happily","prizes","messages","university","universe"];
+function renderStem(){
+  const tb=clear($("#stemRows"));
+  stemWords.forEach(w=>{
+    const lw=w.toLowerCase(), s=NLP.porter(lw), l=NLP.lemmatize(lw);
+    tb.append(h("tr",{},h("td",{class:"mono"},w),h("td",{class:"mono"},s),h("td",{class:"mono"},l)));
+  });
+}
+function addStemWord(){
+  const v=$("#stemAdd").value.trim().toLowerCase();
+  if(v&&/^[a-z']+$/.test(v)&&!stemWords.includes(v)){stemWords.push(v);renderStem();}
+  $("#stemAdd").value="";
+}
+$("#stemBtn").addEventListener("click",addStemWord);
+$("#stemAdd").addEventListener("keydown",e=>{if(e.key==="Enter")addStemWord();});
+renderStem();
+
+/* ================= CH3 ================= */
+const bowDocs=COURSE.slice(); let bowStep=3;
+const ed=docEditor($("#bowDocs"),bowDocs,()=>renderBow());
+$("#bowAdd").addEventListener("click",()=>{ if(bowDocs.length<6){bowDocs.push("Add your own sentence here");ed.rebuild();renderBow();} });
+$("#bowReset").addEventListener("click",()=>{bowDocs.length=0;COURSE.forEach(d=>bowDocs.push(d));ed.rebuild();renderBow();});
+$$("#ch3 .steps button").forEach(b=>b.addEventListener("click",()=>{bowStep=+b.dataset.s;renderBow();}));
+["kLower","kStop","kNg","kMin","kMax","kFeat","kBin"].forEach(id=>$("#"+id).addEventListener("input",()=>renderBow()));
+function bowOpts(){
+  const [a,b]=$("#kNg").value.split("-").map(Number);
+  return {lowercase:$("#kLower").value==="1",stop:$("#kStop").value==="1",ngMin:a,ngMax:b,
+    minDf:Math.max(1,parseInt($("#kMin").value)||1),maxDf:parseFloat($("#kMax").value),
+    maxFeatures:Math.max(0,parseInt($("#kFeat").value)||0),binary:$("#kBin").value==="1"};
+}
+function renderBow(){
+  const o=bowOpts(), m=NLP.fitCount(bowDocs,o), mat=NLP.transformCount(m,bowDocs);
+  $$("#ch3 .steps button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.s===bowStep)));
+  const view=clear($("#bowView"));
+  if(bowStep===1){
+    view.append(h("p",{class:"hint"},"Each document is split into tokens. The default rule keeps runs of two or more letters or digits and (unless you turn it off) lowercases them."));
+    bowDocs.forEach((d,i)=>{
+      const t=h("div",{class:"tiles"});
+      if(o.ngMax===1&&o.ngMin===1){
+        ((o.lowercase?d.toLowerCase():d).match(WORD_RUN)||[]).forEach(w=>{
+          if(w.length<2) t.append(tile(w,"ghost","Skipped: a single character"));
+          else if(o.stop&&NLP.STOP.has(o.lowercase?w:w.toLowerCase())) t.append(tile(w,"del","Removed as a stop word"));
+          else t.append(tile(w));
+        });
+      } else NLP.analyze(d,o).forEach(w=>t.append(tile(w)));
+      view.append(h("div",{class:"seq",style:"grid-template-columns:60px minmax(0,1fr);margin:8px 0"},h("span",{},"Doc "+i),t));
+    });
+  } else if(bowStep===2){
+    view.append(h("p",{class:"hint"},"The vocabulary is every distinct token across all documents, sorted alphabetically. A word’s position here is its column number in the matrix."));
+    const t=h("div",{class:"tiles"});
+    m.terms.forEach((w,i)=>t.append(h("span",{class:"tile",title:"Column "+i},h("small",{style:"color:var(--muted)"},i+" "),w)));
+    if(!m.terms.length) t.append(h("span",{class:"hint"},"No words left. Loosen min_df, max_df or max_features."));
+    view.append(t);
+    const gone=[...m.removedDf,...m.removedCap];
+    if(gone.length){ view.append(h("p",{class:"hint",style:"margin-top:10px"},"Dropped by min_df, max_df or max_features:"),h("div",{class:"tiles"},gone.sort().map(w=>tile(w,"del")))); }
+  } else {
+    if(!m.terms.length) view.append(h("div",{class:"callout warn"},h("p",{},"No words left. Loosen min_df, max_df or max_features.")));
+    else view.append(buildMatrix({rows:bowDocs.map((_,i)=>"Doc "+i),cols:m.terms,data:mat,fmt:v=>String(v),hue:"count",max:Math.max(...mat.flat(),1)}));
+  }
+  const cells=mat.length*m.terms.length, nz=mat.flat().filter(x=>x>0).length;
+  const st=clear($("#bowStats"));
+  st.append(statBox(m.terms.length,"vocabulary size"),statBox(`${mat.length} × ${m.terms.length}`,"matrix shape"),statBox(nz,"non-zero cells"),statBox(cells?Math.round((1-nz/cells)*100)+"%":"–","zeros (sparsity)"));
+  const notes=clear($("#bowNotes"));
+  if(o.ngMax===1&&o.ngMin===1){
+    const dropped=[...new Set(bowDocs.flatMap(d=>NLP.skDropped(d,o.lowercase)))];
+    if(dropped.length) notes.append(h("div",{class:"callout"},h("p",{},h("b",{class:"t"},`Where did “${dropped.join("”, “")}” go? `),"The default token pattern keeps only tokens of two or more characters, so one-letter words are skipped. This happens even with stop-word removal off. If a one-letter word matters (like “I” or “a”), change the token pattern.")));
+  }
+  renderBowTest(m);
+}
+function renderBowTest(m){
+  m=m||NLP.fitCount(bowDocs,bowOpts());
+  const text=$("#bowTest").value, {v,unseen}=NLP.countVector(m,text), o=m.o;
+  const out=clear($("#bowTestOut"));
+  const known=NLP.analyze(text,o).filter(w=>m.index.has(w)), ig=[...new Set(unseen)];
+  out.append(h("div",{class:"tiles"},
+    known.map(w=>tile(w,"hot","Counted")), ig.map(w=>tile(w,"ghost","Not in the vocabulary: ignored"))));
+  const strip=h("div",{class:"vecstrip",style:"margin-top:12px"});
+  m.terms.forEach((w,i)=>strip.append(h("div",{class:"vc"},h("span",{class:"w"},w),h("span",{class:"v"+(v[i]>0?" on":"")},v[i]))));
+  out.append(strip);
+  out.append(h("p",{class:"hint"},ig.length?`Ignored because they were never seen during fit: ${ig.join(", ")}. The vector has no way to represent them.`:"Every word in this sentence is in the vocabulary."));
+}
+$("#bowTest").addEventListener("input",()=>renderBowTest());
+function renderOrder(){
+  const A=$("#ordA").value,B=$("#ordB").value, bi=$("#ordNg").checked;
+  const m=NLP.fitCount([A,B],{ngMin:1,ngMax:bi?2:1});
+  const mat=NLP.transformCount(m,[A,B]), out=clear($("#ordOut"));
+  if(!m.terms.length){out.append(h("p",{class:"hint"},"Type two sentences."));return;}
+  out.append(buildMatrix({rows:["A","B"],cols:m.terms,data:mat,fmt:String,hue:"count",max:Math.max(...mat.flat(),1)}));
+  const same=mat[0].every((x,i)=>x===mat[1][i]);
+  out.append(h("div",{class:same?"callout warn":"callout teal"},h("p",{},h("b",{class:"t"},same?"Identical rows. ":"Different rows. "),same?"The model cannot tell these sentences apart.":"Counting word pairs lets the model see some word order.")));
+}
+["ordA","ordB"].forEach(id=>$("#"+id).addEventListener("input",renderOrder)); $("#ordNg").addEventListener("change",renderOrder);
+renderBow(); renderOrder();
+
+/* ================= CH4 ================= */
+/* IDF explorer */
+const idfEl={n:$("#idfN"),df:$("#idfDf"),sm:$("#idfSm")};
+function idfVal(df,N,smooth){return NLP.idfOf(df,N,smooth);}
+function drawIdf(){
+  const N=+idfEl.n.value; idfEl.df.max=N; if(+idfEl.df.value>N) idfEl.df.value=N;
+  const df=+idfEl.df.value, sm=idfEl.sm.checked;
+  $("#idfNo").textContent=N; $("#idfDfo").textContent=df;
+  const v=idfVal(df,N,sm);
+  const num=x=>h("span",{class:"num"},x);
+  const calc=clear($("#idfCalc"));
+  if(sm) calc.append(h("i",{},"idf"),` = ln( (1 + ${N}) / (1 + ${df}) ) + 1 = ln( `,num(fx((1+N)/(1+df),3)),` ) + 1 = `,num(fx(v,3)));
+  else calc.append(h("i",{},"idf"),` = ln( ${N} / ${df} ) + 1 = ln( `,num(fx(N/df,3)),` ) + 1 = `,num(fx(v,3)));
+  const W=640,H=300,m={l:44,r:18,t:16,b:38}, iw=W-m.l-m.r, ih=H-m.t-m.b;
+  const xs=d=>m.l+(N>1?(d-1)/(N-1):0)*iw, ymax=Math.ceil(Math.log(N)+1+0.25), ys=y=>m.t+ih-(y/ymax)*ih;
+  const pts=f=>{const a=[];for(let d=1;d<=N;d++)a.push(`${xs(d).toFixed(1)},${ys(f(d)).toFixed(1)}`);return a.join(" ");};
+  let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Line chart of inverse document frequency against the number of documents a word appears in">`;
+  for(let y=0;y<=ymax;y++) svg+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${ys(y)}" y2="${ys(y)}"/><text x="${m.l-8}" y="${ys(y)+4}" text-anchor="end">${y}</text>`;
+  const xt=N<=6?Array.from({length:N},(_,i)=>i+1):[1,Math.round(N/4),Math.round(N/2),Math.round(3*N/4),N];
+  [...new Set(xt)].forEach(d=>{svg+=`<text x="${xs(d)}" y="${H-m.b+18}" text-anchor="middle">${d}</text>`;});
+  svg+=`<text x="${(m.l+W-m.r)/2}" y="${H-4}" text-anchor="middle">documents the word appears in (df)</text>`;
+  svg+=`<text transform="rotate(-90)" x="${-(m.t+ih/2)}" y="12" text-anchor="middle">idf</text>`;
+  svg+=`<polyline class="ln" style="stroke:var(--muted);stroke-dasharray:7 5" points="${pts(d=>idfVal(d,N,false))}"/>`;
+  svg+=`<polyline class="ln" style="stroke:var(--weight)" points="${pts(d=>idfVal(d,N,true))}"/>`;
+  svg+=`<text x="${xs(1)+10}" y="${ys(idfVal(1,N,false))-8}" style="fill:var(--ink);font-weight:600">smoothing off</text>`;
+  svg+=`<text x="${xs(1)+10}" y="${ys(idfVal(1,N,true))+18}" style="fill:var(--weight);font-weight:700">smoothing on</text>`;
+  svg+=`<line id="idfGuide" class="ax" style="stroke-dasharray:3 3;display:none" y1="${m.t}" y2="${m.t+ih}"/>`;
+  svg+=`<circle cx="${xs(df)}" cy="${ys(v)}" r="6" style="fill:${sm?"var(--weight)":"var(--muted)"};stroke:var(--surface);stroke-width:2"/>`;
+  svg+=`<circle id="idfH1" r="5" style="fill:var(--weight);stroke:var(--surface);stroke-width:2;display:none"/><circle id="idfH2" r="5" style="fill:var(--muted);stroke:var(--surface);stroke-width:2;display:none"/>`;
+  svg+=`<rect id="idfHit" x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/></svg>`;
+  const ch=$("#idfChart"), tip=$("#idfTip");
+  ch.innerHTML=svg; ch.append(tip);
+  const hit=$("#idfHit",ch);
+  hit.addEventListener("mousemove",e=>{
+    const r=ch.getBoundingClientRect(), px=(e.clientX-r.left)/r.width*W;
+    const d=Math.max(1,Math.min(N,Math.round(1+(px-m.l)/iw*(N-1)))), a=idfVal(d,N,true), b=idfVal(d,N,false);
+    const g=$("#idfGuide",ch); g.setAttribute("x1",xs(d)); g.setAttribute("x2",xs(d)); g.style.display="";
+    const h1=$("#idfH1",ch),h2=$("#idfH2",ch); h1.setAttribute("cx",xs(d));h1.setAttribute("cy",ys(a));h2.setAttribute("cx",xs(d));h2.setAttribute("cy",ys(b));h1.style.display=h2.style.display="";
+    tip.style.display="block"; tip.style.left=(xs(d)/W*r.width)+"px"; tip.style.top=(ys(Math.max(a,b))/H*r.height)+"px";
+    tip.textContent=`in ${d} of ${N} docs · smoothed ${fx(a,2)} · unsmoothed ${fx(b,2)}`;
+  });
+  hit.addEventListener("mouseleave",()=>{tip.style.display="none";["idfGuide","idfH1","idfH2"].forEach(i=>{const e=$("#"+i,ch);if(e)e.style.display="none";});});
+}
+[idfEl.n,idfEl.df,idfEl.sm].forEach(e=>e.addEventListener("input",drawIdf)); drawIdf();
+
+/* TF-IDF walk-through */
+const tfDocs=["I love NLP","NLP is great","NLP is is used for text preprocessing"]; let tfStage=3, tfSel=2;
+docEditor($("#tfDocs"),tfDocs,()=>renderTf());
+$$("#ch4 .steps button").forEach(b=>b.addEventListener("click",()=>{tfStage=+b.dataset.s;renderTf();}));
+["tfSm","tfSub","tfNorm"].forEach(id=>$("#"+id).addEventListener("change",()=>renderTf()));
+function tfCompute(){
+  const sm=$("#tfSm").checked, sub=$("#tfSub").checked, nrm=$("#tfNorm").checked;
+  const m=NLP.fitTfidf(tfDocs,{smooth:sm,norm:null,sublinear:sub});
+  const rows=tfDocs.map(d=>NLP.tfidfVector(m,d));
+  const tfm=rows.map(r=>r.tf), w2=rows.map(r=>r.w);
+  const len=v=>Math.sqrt(v.reduce((a,b)=>a+b*b,0));
+  const w3=w2.map(v=>{const l=len(v);return nrm&&l>0?v.map(x=>x/l):v.slice();});
+  return {m,sm,sub,nrm,tfm,w2,w3,len};
+}
+function renderTf(){
+  const c=tfCompute(), {m}=c;
+  $$("#ch4 .steps button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.s===tfStage)));
+  const view=clear($("#tfView")), note=$("#tfNote");
+  if(!m.terms.length){view.append(h("div",{class:"callout warn"},h("p",{},"No words found. Type a few words in the documents above.")));note.textContent="";clear($("#tfBars"));return;}
+  const data=tfStage===1?c.tfm:tfStage===2?c.w2:c.w3, hue=tfStage===1?"count":"weight";
+  const max=Math.max(...data.flat(),1e-9);
+  const fmt=v=>v===0?"0":(tfStage===1&&!c.sub?String(v):fx(v,3));
+  view.append(buildMatrix({rows:tfDocs.map((_,i)=>"Doc "+i),cols:m.terms,data,fmt,hue,max,cls:"w",
+    extraRows:[{label:"df",values:m.dfv.map(String)},{label:"idf",values:m.idf.map(x=>fx(x,3))}],
+    extraCol:{label:"row length",values:data.map(r=>fx(c.len(r),3))}}));
+  note.textContent=tfStage===1?(c.sub?"TF: each count is replaced by 1 + ln(count), so repeating a word ten times is not ten times as important.":"TF: how many times each word appears in each document. df is the number of documents containing the word, and idf is its rarity score.")
+    :tfStage===2?"Every column is multiplied by that word’s idf. Words found in every document keep an idf near 1. Words found in only one document get the highest idf, so they now stand out.":
+    (c.nrm?"Each row is divided by its own length, so every row ends up with length 1.000. Long and short documents become comparable.":"Normalisation is off, so this is the same as step 2. Rows keep their natural length, and longer documents get bigger numbers.");
+  /* paired bars */
+  const pick=clear($("#tfPick"));
+  tfDocs.forEach((_,i)=>pick.append(h("button",{class:"btn small","aria-pressed":String(i===tfSel),onclick:()=>{tfSel=i;renderTf();}},"Doc "+i)));
+  if(tfSel>=tfDocs.length) tfSel=0;
+  const cnt=NLP.transformCount(m,tfDocs)[tfSel], wt=c.w3[tfSel];
+  const idx=m.terms.map((_,j)=>j).filter(j=>cnt[j]>0||wt[j]>0);
+  const mx=Math.max(...idx.map(j=>Math.max(cnt[j],wt[j])),1e-9), bx=clear($("#tfBars"));
+  idx.forEach(j=>bx.append(h("div",{class:"b"},h("span",{class:"n"},m.terms[j]),
+    h("span",{class:"bar2"},h("span",{class:"bar"},h("i",{style:`width:${cnt[j]/mx*100}%;background:var(--count)`})),h("span",{class:"bar"},h("i",{style:`width:${wt[j]/mx*100}%;background:var(--weight)`}))),
+    h("span",{class:"v"},`${cnt[j]}`,h("br"),fx(wt[j],3)))));
+  if(idx.length){
+    const top=idx.slice().sort((a,b)=>wt[b]-wt[a])[0], low=idx.slice().sort((a,b)=>(wt[a]/Math.max(cnt[a],1))-(wt[b]/Math.max(cnt[b],1)))[0];
+    $("#tfBarsNote").textContent=`Highest weight: “${m.terms[top]}” (${fx(wt[top],3)}). Least distinctive per mention: “${m.terms[low]}”, found in ${m.dfv[low]} of ${m.n} documents.`;
+  } else $("#tfBarsNote").textContent="";
+}
+renderTf();
+
+/* search demo */
+const PAGES=["Learn Python from scratch: a beginner course with hands-on projects",
+"The best of the best: the best restaurants and the best chefs in the city",
+"Advanced machine learning course on neural networks and deep learning",
+"The history of the city and the story of the old bridge",
+"Best budget laptops for students and the best picks for coding",
+"Python tips: how to write clean Python code and avoid common mistakes",
+"Learn the basics of cooking with the best recipes from the home kitchen",
+"A complete course on data science with Python, pandas and visualization",
+"The weather in the north is cold and the days in the winter are short",
+"The team won the match and the fans in the stadium cheered the players",
+"Cheap flights to the beach: the best time to book and the best places to stay",
+"How the stock market works and why the prices of the shares move",
+"The museum opens at nine and the tour of the gallery takes an hour",
+"Gardening for beginners: the right soil, the right light and the right water"];
+const sCount=NLP.fitCount(PAGES), sTfidf=NLP.fitTfidf(PAGES);
+PAGES.forEach(p=>$("#pageList").append(h("li",{},p)));
+function highlight(text,qset){
+  const out=[]; let last=0;
+  text.replace(WORD_RUN,(w,i)=>{ if(i>last) out.push(text.slice(last,i)); out.push(qset.has(w.toLowerCase())?h("mark",{},w):w); last=i+w.length; return w; });
+  if(last<text.length) out.push(text.slice(last));
+  return out;
+}
+function renderSearch(){
+  const q=$("#qIn").value, qset=new Set(NLP.skTokens(q));
+  const qc=NLP.countVector(sCount,q).v, qt=NLP.tfidfVector(sTfidf,q).w;
+  const score=(vecq,fn)=>PAGES.map((p,i)=>({i,s:NLP.cosine(vecq,fn(p))})).sort((a,b)=>b.s-a.s||a.i-b.i).filter(x=>x.s>0).slice(0,5);
+  const rc=score(qc,p=>NLP.countVector(sCount,p).v), rw=score(qt,p=>NLP.tfidfVector(sTfidf,p).w);
+  const fill=(ul,res,cls)=>{ clear(ul); if(!res.length) ul.append(h("li",{class:cls},h("span"),h("span",{class:"tx"},"No page shares a word with this query."),h("span"))); res.forEach((r,k)=>ul.append(h("li",{class:cls},h("span",{class:"fill",style:`width:${r.s*100}%`}),h("span",{class:"rk"},"#"+(k+1)),h("span",{class:"tx",title:PAGES[r.i]},highlight(PAGES[r.i],qset)),h("span",{class:"sc"},fx(r.s,2))))); };
+  fill($("#resC"),rc,"c"); fill($("#resW"),rw,"w");
+}
+$("#qIn").addEventListener("input",renderSearch);
+$$("[data-q]").forEach(b=>b.addEventListener("click",()=>{$("#qIn").value=b.dataset.q;renderSearch();}));
+renderSearch();
+
+/* ================= CH5 ================= */
+const CM={"Non-Spam":{"Non-Spam":49,"Spam":0},"Spam":{"Non-Spam":21,"Spam":55}};
+let pos="Spam", cmSel="FN";
+function renderCM(){
+  const neg=pos==="Spam"?"Non-Spam":"Spam", K=["Non-Spam","Spam"];
+  const TP=CM[pos][pos],FN=CM[pos][neg],FP=CM[neg][pos],TN=CM[neg][neg];
+  const type=(a,p)=>a===p?(a===pos?"TP":"TN"):(a===pos?"FN":"FP");
+  const desc={TP:n=>`True positives: ${n} ${pos} messages the model correctly flagged as ${pos}.`,
+    TN:n=>`True negatives: ${n} ${neg} messages correctly left alone.`,
+    FP:n=>`False positives: ${n} ${neg} messages wrongly flagged as ${pos}.`,
+    FN:n=>`False negatives: ${n} ${pos} messages the model missed. It called them ${neg}.`};
+  const wrap=clear($("#cmWrap")), g=h("div",{class:"cm"});
+  g.append(h("span"),h("span",{class:"h"},"Predicted Non-Spam"),h("span",{class:"h"},"Predicted Spam"));
+  K.forEach(a=>{
+    g.append(h("span",{class:"h"},"Actually "+a));
+    K.forEach(p=>{
+      const n=CM[a][p], ty=type(a,p);
+      const b=h("button",{class:"cell","aria-pressed":String(cmSel===ty),title:desc[ty](n),onclick:()=>{cmSel=ty;renderCM();}},h("b",{},n),h("small",{},ty+(a===p?" · correct":" · error")));
+      heatStyle(b,n,76,"count"); b.style.background=n>0?b.style.background:"var(--surface2)"; if(n===0) b.style.color="var(--muted)";
+      g.append(b);
+    });
+  });
+  wrap.append(g);
+  const dd={TP,TN,FP,FN};
+  clear($("#cmInfo")).append(h("div",{class:"callout"+(cmSel==="FN"||cmSel==="FP"?" warn":" teal")},h("p",{},h("b",{class:"t"},cmSel+". "),desc[cmSel](dd[cmSel]))));
+  const div=(a,b)=>b===0?"n/a":fx(a/b,2), P=TP/(TP+FP), R=TP/(TP+FN), F=(TP+FP>0&&TP+FN>0&&P+R>0)?2*P*R/(P+R):0;
+  const mc=clear($("#cmMetrics"));
+  const card=(t,f,v,d)=>h("div",{class:"stat"},h("b",{},v),h("span",{},t),h("div",{class:"hint",style:"margin-top:4px"},f),h("div",{class:"hint"},d));
+  mc.append(
+    card("Precision",`${TP} / (${TP} + ${FP})`,div(TP,TP+FP),`When it says ${pos}, how often is it right?`),
+    card("Recall",`${TP} / (${TP} + ${FN})`,div(TP,TP+FN),`Of all real ${pos}, how many did it find?`),
+    card("F1",`2 × P × R / (P + R)`,(TP+FP>0&&TP+FN>0)?fx(F,2):"n/a","One number balancing the two."),
+    card("Accuracy",`(${TP} + ${TN}) / ${TP+TN+FP+FN}`,div(TP+TN,TP+TN+FP+FN),"Share of all answers that were right."));
+  $$("[data-pos]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.pos===pos)));
+}
+$$("[data-pos]").forEach(b=>b.addEventListener("click",()=>{pos=b.dataset.pos;renderCM();}));
+renderCM();
+function stack(el,parts){
+  clear(el);
+  parts.forEach(p=>{
+    el.append(h("div",{style:`flex:${p.v};background:${p.bg};${p.hatch?"background-image:repeating-linear-gradient(135deg,transparent 0 5px,rgba(255,255,255,.28) 5px 7px);":""}`,title:p.t},p.t));
+  });
+}
+stack($("#barTrain"),[{v:87.25,bg:"var(--count)",t:"Non-Spam 87.3% (835)"},{v:12.75,bg:"var(--weight)",hatch:true,t:"Spam 12.7% (122)"}]);
+stack($("#barTest"),[{v:39.2,bg:"var(--count)",t:"Non-Spam 39.2% (49)"},{v:60.8,bg:"var(--weight)",hatch:true,t:"Spam 60.8% (76)"}]);
+(function mix(){
+  const corpus=["I love NLP","NLP is great","NLP is is used for text preprocessing"], nums=[4,7,12];
+  const m=NLP.fitTfidf(corpus,{}), tf=corpus.map(d=>NLP.tfidfVector(m,d).w);
+  const mean=nums.reduce((a,b)=>a+b,0)/nums.length, sd=Math.sqrt(nums.reduce((a,b)=>a+(b-mean)*(b-mean),0)/nums.length);
+  const z=nums.map(x=>(x-mean)/sd);
+  const box=$("#mixDemo");
+  const left=h("table",{class:"plain",style:"max-width:420px"},h("thead",{},h("tr",{},h("th",{},"text"),h("th",{},"number"))),
+    h("tbody",{},corpus.map((c,i)=>h("tr",{},h("td",{},c),h("td",{class:"mono"},nums[i])))));
+  const cols=["number (scaled)",...m.terms], data=z.map((zz,i)=>[zz,...tf[i]]);
+  const t=h("table",{class:"mx w"}); const hr=h("tr",{},h("th")); cols.forEach(c=>hr.append(h("th",{class:"col"},c))); t.append(h("thead",{},hr));
+  const tb=h("tbody"); data.forEach((r,i)=>{ const tr=h("tr",{},h("th",{class:"row"},"Row "+i)); r.forEach((v,j)=>{ const td=h("td",{},v===0?"0":fx(v,3)); if(j===0){td.style.background="var(--surface2)";td.style.color="var(--ink)";td.classList.add("nz");} else heatStyle(td,v,1,"weight"); tr.append(td);}); tb.append(tr);}); t.append(tb);
+  box.append(h("div",{class:"row",style:"align-items:flex-start;gap:28px"},h("div",{},h("p",{class:"hint"},"Input table"),left),h("div",{},h("p",{class:"hint"},"Matrix the model receives: scaled number, then TF-IDF columns"),t)));
+})();
+
+/* ================= CH6 ================= */
+const LAB=[["spam","WINNER!! You have been selected to receive a £900 prize reward. Call 09061701461 to claim."],
+["spam","Free entry in a weekly competition to win FA Cup tickets. Text FA to 87121 to receive entry now."],
+["spam","URGENT! Your mobile number has won a £2000 bonus caller prize. Call 09058094565 to claim today."],
+["spam","Congratulations! Claim your free ringtone now. Reply WIN to 80062 to claim your prize."],
+["spam","Your account has been awarded a free holiday. Call now to claim, offer ends today."],
+["spam","Free message: you have won cash. Txt CLAIM to 85023 to claim your prize now."],
+["spam","Loan approved for any purpose. Call free now to claim your cash offer today."],
+["spam","Hot singles in your area want to chat! Text CHAT to 69888 now for a free trial."],
+["ham","Are you coming to the party tonight? Let me know when you leave work."],
+["ham","I will call you later, I am still at the office and the meeting is running late."],
+["ham","Sorry, I missed your call. Can we talk tomorrow after lunch?"],
+["ham","Thanks for dinner last night, it was lovely. See you at the weekend."],
+["ham","Did you remember to buy milk and bread on the way home?"],
+["ham","Ok I am leaving now. Will be home in twenty minutes, save me some dinner."],
+["ham","Happy birthday! Hope you have a lovely day, let us meet at the cafe tomorrow."],
+["ham","Can you send me the notes from class? I will give them back after the exam."]];
+LAB.forEach(([k,t])=>$("#labList").append(h("li",{},`[${k==="spam"?"spam":"normal"}] ${t}`)));
+["lType","lStop","lNg","lMin","lFeat","lSub"].forEach(id=>$("#"+id).addEventListener("input",renderLab));
+function renderLab(){
+  const [a,b]=$("#lNg").value.split("-").map(Number), type=$("#lType").value;
+  $("#lSub").disabled=type!=="tfidf";
+  const docs=LAB.map(x=>x[1]), labels=LAB.map(x=>x[0]);
+  const o={stop:$("#lStop").value==="1",ngMin:a,ngMax:b,minDf:Math.max(1,parseInt($("#lMin").value)||1),maxFeatures:Math.max(0,parseInt($("#lFeat").value)||0),sublinear:$("#lSub").value==="1"&&type==="tfidf",smooth:true,norm:"l2"};
+  const m=NLP.fitTfidf(docs,o);
+  const X=docs.map(d=>type==="tfidf"?NLP.tfidfVector(m,d).w:NLP.countVector(m,d).v);
+  const nz=X.flat().filter(x=>x>0).length, cells=X.length*m.terms.length;
+  const st=clear($("#labStats"));
+  st.append(statBox(m.terms.length,"vocabulary size"),statBox(`${X.length} × ${m.terms.length}`,"matrix shape"),statBox(cells?Math.round((1-nz/cells)*100)+"%":"–","zeros"));
+  const top=cls=>{
+    const idx=labels.map((l,i)=>l===cls?i:-1).filter(i=>i>=0);
+    return m.terms.map((w,j)=>({w,s:idx.reduce((s,i)=>s+X[i][j],0)/idx.length})).filter(x=>x.s>0).sort((p,q)=>q.s-p.s||(p.w<q.w?-1:1)).slice(0,8);
+  };
+  const render=(id,list)=>{ const el=$(id); bars(el,list.map(x=>({label:x.w,value:x.s,text:fx(x.s,type==="count"?2:3)})),{max:Math.max(...top("spam").concat(top("ham")).map(x=>x.s),1e-9)}); el.classList.toggle("w",type==="tfidf"); };
+  if(!m.terms.length){ clear($("#labSpam")).append(h("p",{class:"hint"},"No words left.")); clear($("#labHam")); return; }
+  render("#labSpam",top("spam")); render("#labHam",top("ham"));
+}
+renderLab();
+const RUNGS=[
+ ["Look at the data first","Read fifty real examples and check the class balance before touching a setting.","Skipping this is how a train and test mismatch goes unnoticed."],
+ ["Lowercase and tokenise consistently","The cheapest baseline. Use it to get a first score.","Capitalisation sometimes carries signal. Measure."],
+ ["Remove stop words, carefully","Shrinks the vocabulary and focuses on topic words.","Negations and short function words can decide meaning."],
+ ["Prune with min_df and max_df","Drops typos and one-offs (too rare) and filler (in nearly every document).","Set min_df too high and rare but telling words vanish."],
+ ["Cap with max_features","Bounds the matrix size. The notebook keeps the 2,000 most frequent words.","Ties at the cut-off, and rare words that matter get cut."],
+ ["Add n-grams","Word pairs like “not good” or “claim prize” bring back some order.","The vocabulary explodes. Pair with min_df."],
+ ["Use TF-IDF, then try sublinear TF","Down-weights common words and repeated words.","Gains can be small on very short messages."],
+ ["Stem or lemmatize","Merges “claim, claimed, claiming” into one feature.","Slower. Stems can over-merge unrelated words."],
+ ["Try character n-grams","Robust to typos and SMS shorthand like “u” and “2nite”.","Much larger matrices."],
+ ["Handle class imbalance and pick the right metric","Class weights, resampling, and F1 or recall instead of accuracy alone.","A high accuracy can hide a weak minority class."],
+ ["Tune with cross-validation","Put the vectorizer and the model in one pipeline so each fold re-fits the vocabulary.","Tuning on the test set quietly overfits."]];
+RUNGS.forEach((r,i)=>$("#ladder").append(h("div",{class:"rung"},h("h5",{},`${i+1}. ${r[0]}`),h("div",{},r[1]),h("div",{class:"risk"},"Watch out: "+r[2]))));
+
+/* ================= CH7 ================= */
+const QS=[
+ {q:"Why can’t we feed raw text straight into most machine-learning models?",o:["Text files are too large","Models do arithmetic, so they need numbers of a fixed shape","Models only understand English","Raw text cannot be stored in memory"],a:1,e:"Models compute with numbers. Vectorisation turns each document into a fixed-length row of numbers."},
+ {q:"In CountVectorizer’s output, what does each column stand for?",o:["One document","One character","One word (or n-gram) in the vocabulary","One sentence"],a:2,e:"Rows are documents and columns are vocabulary terms. The cell holds the count."},
+ {q:"“I love the coding in Python.” produces no column for “I” with default settings. Why?",o:["“I” is on the default stop-word list","The default token pattern skips one-character tokens","Capital letters are always dropped","“I” appears in every document"],a:1,e:"Stop-word removal is off by default. The default pattern needs at least two characters, so single-letter tokens never get counted."},
+ {q:"Which workflow avoids data leakage?",o:["Fit the vectorizer on all data, then split","Fit on the test set, then transform the training set","Fit on the training set, then transform both train and test","Fit a separate vectorizer for each set"],a:2,e:"The vocabulary and IDF values must come from the training data only. Test data is only transformed."},
+ {q:"With smoothing on, a word that appears in every document gets an IDF of…",o:["0","1","N (the number of documents)","It is undefined"],a:1,e:"ln((1+N)/(1+N)) + 1 = 0 + 1 = 1. The word is not erased, only given the lowest possible weight."},
+ {q:"Which word gets the highest TF-IDF weight in a document?",o:["The word that appears most often anywhere","A frequent word in this document that is rare in the others","The longest word","The word that appears in every document"],a:1,e:"TF rewards frequency in the document. IDF rewards rarity across the corpus. High weight needs both."},
+ {q:"What is the risk of removing stop words from “this film is not good”?",o:["The sentence becomes longer","The tokens are sorted differently","The “not” can be removed too, leaving “film good”","Nothing, stop words never matter"],a:2,e:"Many stop-word lists contain negations such as “not” and “never”. Removing them can flip the meaning."},
+ {q:"In the spam results, Spam recall is 0.72. What does that mean?",o:["72% of all messages were spam","72% of the messages flagged as spam were really spam","The model found about 72% of the real spam messages","The model is 72% accurate"],a:2,e:"Recall is found ÷ all real. 55 of the 76 spam messages were caught. Precision for Spam was 1.00."}];
+let answered=0,right=0;
+QS.forEach((x,qi)=>{
+  const card=h("div",{class:"q"},h("p",{class:"qt"},`${qi+1}. ${x.q}`));
+  const opts=h("div",{class:"opts"});
+  x.o.forEach((t,oi)=>{
+    const b=h("button",{class:"opt",onclick:()=>{
+      if(card.classList.contains("done")) return;
+      card.classList.add("done"); answered++;
+      $$(".opt",card).forEach((bb,k)=>{bb.disabled=true; if(k===x.a)bb.classList.add("ok"); else if(k===oi)bb.classList.add("no");});
+      if(oi===x.a) right++;
+      $("#score").textContent=`${right} of ${answered} correct${answered===QS.length?(right===QS.length?". Full marks!":". Review the explanations above and retry any you missed."):""}`;
+    }},t);
+    opts.append(b);
+  });
+  card.append(opts,h("div",{class:"exp"},h("b",{},"Why: "),x.e));
+  $("#quiz").append(card);
+});
+const GL=[["Corpus","The full collection of documents you are working with."],["Document","One item of text: a message, a review, a sentence."],["Token","A unit of text after splitting, usually a word."],["Vocabulary","The set of distinct tokens found in the training corpus."],["Document-term matrix","A table with one row per document and one column per vocabulary term."],["Sparse","Mostly zeros. Most documents use only a tiny part of the vocabulary."],["Stop word","A very common word such as “the” or “is”, often removed."],["Stemming","Chopping word endings by rule, so “claiming” becomes “claim”."],["Lemmatization","Replacing a word with its dictionary form using a lookup."],["N-gram","A run of N consecutive words. Bigrams are word pairs."],["Document frequency (df)","How many documents contain a word."],["IDF","A rarity score based on df. Rare words score higher."],["L2 normalisation","Scaling each row so its length is 1."],["Out-of-vocabulary (OOV)","A word not seen during fit, ignored at transform time."],["Data leakage","Information from the test set influencing training."],["Precision and recall","Of those flagged, how many were right. Of all real ones, how many were found."]];
+GL.forEach(([t,d])=>$("#gloss").append(h("div",{},h("dt",{},t),h("dd",{},d))));
+onScroll();
+window.__app={renderClean,renderBow,renderTf,renderLab};
+})();
+
+</script>
+<nav class="bk-pager" id="bk-pager" aria-label="Previous and next week"></nav>
+</body>
+</html>

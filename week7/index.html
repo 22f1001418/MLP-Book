@@ -1,0 +1,2061 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week 7: Model evaluation · MLP book</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('mlp-theme')==='dark'?'dark':'light'}catch(e){}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/book.css">
+<style>
+:root{
+  --page:var(--bg); --surface:var(--raised); --soft:var(--tint); --ink-2:var(--muted); --grid:var(--line-soft); --axis:#9aa3bb;
+  --bag:#ffc531; --bag-ink:#14233b;
+  --ontime:#257de0; --late:#e86420;
+  --prec:#6a4ce2; --rec:#00896d; --f1:#a86f00;
+  --good:#0b7d1d; --good-bg:#e3f4e5; --bad:#c42f31; --bad-bg:#fdeaea;
+  --btn:var(--blue); --btn-ink:var(--on-blue);
+  --body:var(--f-body); --head:var(--f-display); --mono:var(--f-mono);
+}
+:root[data-theme="dark"]{
+  --axis:#56608f;
+  --ontime:#3f95ee; --late:#f0732f;
+  --prec:#a292f5; --rec:#22b899; --f1:#e0a52c;
+  --good:#55cc68; --good-bg:#17361f; --bad:#ff7b7d; --bad-bg:#40202a;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{font:16px/1.6 var(--body)}
+[hidden]{display:none!important}
+h1,h2,h3{font-family:var(--head);line-height:1.18;margin:0;text-wrap:balance}
+h1{font-size:clamp(27px,3.2vw,36px);font-weight:750;letter-spacing:-.015em}
+h2{font-size:22px;font-weight:700;margin:0 0 10px}
+h3{font-size:17px;font-weight:700;margin:0 0 8px}
+p{margin:0 0 12px;max-width:76ch}
+small,.small{font-size:14px;color:var(--ink-2)}
+code{font-family:var(--mono);font-size:.88em;background:var(--soft);padding:1px 5px;border-radius:4px}
+
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 13px;line-height:1.3;transition:background .15s,border-color .15s}
+button:hover{border-color:var(--ink-2)}
+button.primary{background:var(--btn);color:var(--btn-ink);border-color:var(--btn);font-weight:700}
+button[aria-pressed="true"]{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--bag);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--ontime);cursor:pointer;margin:4px 0}
+
+/* ---------- header and route ---------- */
+.top{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap;padding:8px clamp(12px,3vw,32px)}
+.brand{font-family:var(--head);font-size:19px;font-weight:750;display:flex;align-items:center;gap:10px}
+.brand .bag{width:22px;height:22px;background:var(--bag);border-radius:5px 5px 7px 7px;position:relative;flex:none}
+.brand .bag::before{content:"";position:absolute;left:6px;right:6px;top:-4px;height:7px;border:2.5px solid var(--ink);border-bottom:0;border-radius:6px 6px 0 0}
+.brand span.sub{font-family:var(--body);font-weight:400;font-size:15px;color:var(--ink-2)}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tools button{padding:5px 11px;font-size:14px}
+.clock{font-family:var(--mono);font-size:19px;font-weight:700;min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
+.pace{font-size:14px;color:var(--ink-2);min-width:128px}
+.pace.late{color:var(--bad);font-weight:700}
+.route{display:flex;padding:0 clamp(6px,2vw,24px) 0;overflow-x:auto;scrollbar-width:thin}
+.stopbtn{flex:1 0 96px;border:0;background:none;border-radius:0;padding:22px 4px 8px;position:relative;font-size:13.5px;line-height:1.25;color:var(--ink-2);display:flex;flex-direction:column;align-items:center;gap:1px}
+.stopbtn::before{content:"";position:absolute;top:9px;left:0;right:0;height:4px;background:var(--grid)}
+.stopbtn:first-child::before{left:50%}
+.stopbtn:last-child::before{right:50%}
+.stopbtn.done::before{background:var(--bag)}
+.stopbtn.here::before{background:linear-gradient(90deg,var(--bag) 50%,var(--grid) 50%)}
+.stopbtn::after{content:"";position:absolute;top:4px;left:calc(50% - 7px);width:14px;height:14px;border-radius:50%;background:var(--surface);border:3px solid var(--axis);box-sizing:border-box}
+.stopbtn.done::after{border-color:var(--bag);background:var(--bag)}
+.stopbtn.here::after{width:22px;height:18px;top:2px;left:calc(50% - 11px);border-radius:4px 4px 6px 6px;background:var(--bag);border:2px solid var(--ink)}
+.stopbtn.here{color:var(--ink);font-weight:700}
+.stopbtn .min{font-size:12px;font-weight:400;color:var(--ink-2)}
+.timeline{height:3px;background:transparent}
+.timeline i{display:block;height:100%;width:0;background:var(--ink)}
+
+/* ---------- page ---------- */
+main{max-width:1240px;margin:0 auto;padding:18px clamp(12px,3vw,32px) 10px}
+.stop > header{margin-bottom:14px}
+.stop > header p{font-size:17.5px;color:var(--ink-2);margin:6px 0 0;max-width:100ch}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px;min-width:0}
+.cols{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.cols.wide-left{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.cols.wide-right{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
+.cols > .panel{margin-bottom:18px}
+@media (max-width:880px){.cols,.cols.wide-left,.cols.wide-right{grid-template-columns:minmax(0,1fr);gap:0}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row.spaced{margin:10px 0}
+.ctl{margin-bottom:10px}
+.ctl label{display:flex;justify-content:space-between;gap:12px;font-weight:700}
+.ctl output{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin-bottom:14px}
+.tabs button{border:0;border-bottom:4px solid transparent;border-radius:0;background:none;padding:8px 14px;margin-bottom:-2px;color:var(--ink-2)}
+.tabs button[aria-selected="true"]{border-bottom-color:var(--bag);color:var(--ink);font-weight:700}
+.chart{width:100%;display:block;overflow:visible;touch-action:pan-y}
+.chart text{font-family:var(--body);font-size:12.5px;fill:var(--ink-2)}
+.chart text.strong{fill:var(--ink);font-weight:700}
+.chart .grab{cursor:ns-resize;touch-action:none}
+.chart.drag-x{cursor:ew-resize;touch-action:none}
+.chart.drag-y{touch-action:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--ink-2);margin:6px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:50%;display:inline-block;background:var(--c);flex:none}
+.sw.ln{height:3px;width:20px;border-radius:2px}
+.sw.dash{height:0;width:20px;border-radius:0;background:none;border-top:3px dashed var(--c)}
+.sw.sq{border-radius:3px}
+.sw.hollow{background:var(--surface);border:3px solid var(--c)}
+.sw.dia{border-radius:1px;transform:rotate(45deg);width:10px;height:10px}
+#tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--surface);font-size:13.5px;line-height:1.4;padding:7px 10px;border-radius:7px;max-width:260px}
+
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:6px 9px;text-align:right;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--ink-2);font-weight:700}
+th:first-child,td:first-child{text-align:left}
+.scroll{overflow-x:auto}
+td.target,th.target{background:color-mix(in srgb,var(--bag) 28%,transparent);font-weight:700}
+table.text td,table.text th{text-align:left;vertical-align:top}
+
+/* predict / questions */
+.ask{border-left:5px solid var(--bag);background:var(--surface);padding:12px 16px;border-radius:0 12px 12px 0;margin-bottom:18px}
+.ask > p{margin-bottom:8px}
+.ask .answer{margin-top:10px;max-width:80ch}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button.right{background:var(--good-bg);border-color:var(--good);color:var(--ink)}
+.opts button.right::after{content:" ✓";color:var(--good);font-weight:700}
+.opts button.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--ink)}
+.opts button.wrong::after{content:" ✗";color:var(--bad);font-weight:700}
+.feedback{margin-top:10px;min-height:1.4em}
+.ok{color:var(--good);font-weight:700}
+.no{color:var(--bad);font-weight:700}
+
+.formula{font-family:var(--mono);font-size:15px;background:var(--soft);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:nowrap}
+.formula + .formula{margin-top:6px}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px}
+.stat{background:var(--soft);border-radius:10px;padding:9px 12px;text-align:left;border:2px solid transparent}
+button.stat[aria-pressed="true"]{background:var(--soft);color:var(--ink);border-color:var(--ink)}
+.stat b{display:block;font-family:var(--head);font-size:27px;line-height:1.15;font-variant-numeric:tabular-nums}
+.stat span{display:block;font-size:13.5px;color:var(--ink-2)}
+
+.meter{margin-bottom:11px}
+.meter .head{display:flex;justify-content:space-between;gap:10px}
+.meter .head b{font-variant-numeric:tabular-nums;font-family:var(--mono)}
+.meter .track{height:11px;background:var(--grid);border-radius:6px;overflow:hidden}
+.meter .track i{display:block;height:100%;background:var(--c);border-radius:0 5px 5px 0}
+.meter > small{display:block;font-family:var(--mono);font-size:12.5px}
+
+/* confusion matrix */
+.cm{display:grid;grid-template-columns:auto repeat(var(--n,2),minmax(0,1fr));gap:4px;align-items:stretch}
+.cm .colh,.cm .rowh{font-size:13.5px;color:var(--ink-2);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4px 6px;line-height:1.25}
+.cm .colh br,.cm .rowh br{display:none}
+.cm .rowh{align-items:flex-end;text-align:right}
+.cm .cell{border-radius:10px;background:var(--soft);padding:10px 6px;text-align:center;border:3px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:84px;line-height:1.2}
+.cm button.cell:hover{border-color:var(--ink-2)}
+.cm .cell b{font-family:var(--head);font-size:30px;font-variant-numeric:tabular-nums}
+.cm .cell span{font-size:13px}
+.cm .cell.good{background:var(--good-bg)}
+.cm .cell.bad{background:var(--bad-bg)}
+.cm .cell.num{border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--bag)}
+.cm .cell.den{border-color:var(--ink);border-style:dashed}
+.cm .cell.dim{opacity:.32}
+.cm .tot{background:none;color:var(--ink-2);font-size:15px;display:flex;align-items:center;justify-content:center}
+.axis-note{font-size:14px;color:var(--ink-2);text-align:center;margin-bottom:6px}
+.cm.mini .cell{min-height:60px;padding:5px}
+.cm.mini .cell b{font-size:22px}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+.ticket{background:var(--soft);border-radius:4px;padding:14px 16px;border-top:3px dashed var(--axis);border-bottom:3px dashed var(--axis);margin-bottom:12px}
+.ticket dl{display:grid;grid-template-columns:auto 1fr;gap:3px 16px;margin:0}
+.ticket dt{color:var(--ink-2)}
+.ticket dd{margin:0;font-weight:700}
+.tag{display:inline-flex;align-items:center;gap:6px}
+
+.dots{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px;margin:10px 0}
+.dots i{aspect-ratio:1;border-radius:50%;background:var(--c);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:700;line-height:1}
+.dots i.miss{background:var(--surface);box-shadow:inset 0 0 0 3px var(--c);color:var(--ink)}
+.dots i.miss::after{content:"×";font-size:13px}
+.big{font-family:var(--head);font-size:46px;font-weight:750;line-height:1;font-variant-numeric:tabular-nums}
+
+.missions button{text-align:left;display:flex;gap:10px;width:100%;margin-bottom:6px;align-items:flex-start}
+.missions .tick{width:20px;height:20px;border:2px solid var(--axis);border-radius:5px;flex:none;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.missions button.done{border-color:var(--good);background:var(--good-bg)}
+.missions button.done .tick{border-color:var(--good);color:var(--good);font-weight:700}
+.missions button[aria-pressed="true"]{color:var(--ink);background:var(--soft);border-color:var(--ink)}
+.missions button.done[aria-pressed="true"]{background:var(--good-bg);border-color:var(--good)}
+
+/* multiclass */
+.cm input{width:100%;max-width:74px;text-align:center;font-family:var(--head);font-size:24px;font-weight:700;border:1.5px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:7px;background:transparent;color:inherit;padding:2px}
+.cm .cell.heat{background:color-mix(in srgb,var(--ontime) var(--h),var(--soft))}
+.cm .cell.hot{color:#fff}
+table.report{font-family:var(--mono);font-size:15px;min-width:500px}
+table.report td,table.report th{border:0;padding:3px 6px;font-family:var(--mono)}
+table.report tr.gap td{height:14px}
+table.report button{font-family:var(--mono);border:1.5px solid transparent;padding:1px 8px;border-radius:5px;background:var(--soft)}
+table.report button:hover{border-color:var(--ink-2)}
+table.report button[aria-pressed="true"]{background:var(--bag);color:var(--bag-ink);border-color:var(--bag-ink)}
+.wbar{display:flex;height:34px;gap:2px;margin:4px 0 12px}
+.wbar div{display:flex;align-items:center;justify-content:center;font-size:12.5px;background:var(--c);color:#fff;overflow:hidden;white-space:nowrap;min-width:0}
+.wbar div:first-child{border-radius:6px 0 0 6px}.wbar div:last-child{border-radius:0 6px 6px 0}
+
+details.fold{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:14px}
+details.fold > summary{cursor:pointer;padding:11px 16px;font-weight:700}
+details.fold > .in{padding:0 16px 14px}
+.codebox{position:relative}
+pre{background:var(--code-bg);color:var(--code-ink);border-radius:9px;padding:14px 16px;overflow-x:auto;font:13.5px/1.55 var(--mono);margin:0}
+.codebox button{position:absolute;right:8px;top:8px;font-size:13px;padding:3px 10px;background:var(--surface);color:var(--ink)}
+
+.notes{display:none;background:color-mix(in srgb,var(--bag) 20%,var(--surface));border:2px solid var(--bag);border-radius:12px;padding:14px 18px;margin-bottom:18px;font-size:15.5px}
+.notes ul{margin:6px 0 0;padding-left:20px}
+.notes li{margin-bottom:4px}
+body.teach .notes{display:block}
+
+.pager{max-width:1240px;margin:0 auto;padding:8px clamp(12px,3vw,32px) 40px;display:flex;justify-content:space-between;gap:12px}
+.pager button{padding:11px 18px}
+@media (max-width:620px){
+  body{font-size:16px}
+  .brand span.sub{display:none}
+  .dots{grid-template-columns:repeat(10,minmax(0,1fr))}
+  .top{position:static}
+  table.report{min-width:0;font-size:12.5px;width:100%}
+  table.report td,table.report th{padding:3px 2px;font-size:12px}
+  table.report button{padding:1px 4px;font-size:12.5px}
+  .panel{padding:13px}
+  .cm .cell b{font-size:23px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{
+  .top,.pager,.tabs{display:none!important}
+  .lab{display:block}
+  .stop{display:block!important}
+}
+
+
+/* ---------- book layout: the lesson route is a side rail while reading, a timed top bar in teacher mode ---------- */
+.lab{display:grid;grid-template-columns:230px minmax(0,1fr);column-gap:28px;max-width:1240px;margin:0 auto;padding:0 16px;align-items:start}
+.lab > main{padding:24px 0 10px;margin:0;width:100%;min-width:0}
+.stop{padding-bottom:28px}
+.stop > header h1,.stop > header h2{font-size:clamp(27px,3.2vw,36px);font-weight:600;letter-spacing:-.015em}
+body:not(.teach) .top{top:calc(var(--bk-h) + 20px);margin-top:24px;background:none;border:0;max-height:calc(100vh - var(--bk-h) - 40px);overflow:auto}
+body:not(.teach) .bar,body:not(.teach) .timeline,body:not(.teach) .pager{display:none}
+body:not(.teach) .route{flex-direction:column;padding:0;gap:2px;overflow:visible}
+body:not(.teach) .stopbtn{flex:none;align-items:flex-start;text-align:left;padding:7px 10px;border-radius:8px;font-size:14px}
+body:not(.teach) .stopbtn::before,body:not(.teach) .stopbtn::after,body:not(.teach) .stopbtn .min{display:none}
+body:not(.teach) .stopbtn.here{background:var(--raised);color:var(--ink);box-shadow:inset 3px 0 0 var(--blue)}
+body.teach .lab{display:block;max-width:none;padding:0}
+body.teach .lab > main{max-width:1240px;margin:0 auto;padding:18px clamp(12px,3vw,32px) 10px}
+.top{top:var(--bk-h)}
+@media (max-width:960px){
+  .lab{display:block;padding:0 12px}
+  body:not(.teach) .top{position:sticky;top:var(--bk-h);margin:0 -12px;background:var(--bg);border-bottom:1px solid var(--line);max-height:none}
+  body:not(.teach) .route{flex-direction:row;overflow-x:auto;padding:8px 12px;gap:4px}
+  body:not(.teach) .stopbtn{white-space:nowrap;border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:13px}
+  body:not(.teach) .stopbtn.here{background:var(--blue);color:var(--on-blue);box-shadow:none}
+  body:not(.teach){--w7-rail:52px}
+  html{scroll-padding-top:calc(var(--bk-h) + 64px)}
+  body.teach .top{position:static}
+}
+</style>
+</head>
+<body data-week="7" data-teacher>
+<header class="bk-bar" id="bk-bar"></header>
+<noscript><p style="padding:20px">These notes need JavaScript. Open them in Chrome, Edge, Firefox or Safari.</p></noscript>
+<div class="lab">
+<div class="top">
+  <div class="bar">
+    <div class="brand"><i class="bag" aria-hidden="true"></i>TiffinTrack <span class="sub">Teacher mode, 60 minutes</span></div>
+    <div class="tools">
+      <span class="clock" id="clock" aria-label="Class time elapsed">00:00</span>
+      <span class="pace" id="pace">Timer not started</span>
+      <button id="tStart">Start class</button>
+      <button id="tReset">Reset timer</button>
+    </div>
+  </div>
+  <nav class="route" id="route" aria-label="Lesson stops"></nav>
+  <div class="timeline" aria-hidden="true"><i id="timefill"></i></div>
+</div>
+
+<main>
+
+<!-- ================= 0 THE BRIEF ================= -->
+<section id="stop0" class="stop" data-short="The brief" data-start="0" data-end="3">
+  <header>
+    <h1>Same orders, three questions: how good is each model?</h1>
+    <p>You have just joined TiffinTrack, a fictional food delivery app. Three teams want predictions about the same orders. These notes are about judging those predictions, not building the models.</p>
+  </header>
+  <aside class="notes"><b>Minutes 0–3.</b>
+    <ul>
+      <li>Click the three questions one at a time. Ask students to name the problem type before the label appears.</li>
+      <li>Stress that the data is identical; only the target column changes, and the target decides the metrics.</li>
+      <li>Take the poll by show of hands. Leave it unresolved; the next stop answers it.</li>
+      <li>Keys: ← → or a presentation clicker move between stops, N shows or hides these notes.</li>
+    </ul>
+  </aside>
+  <div class="panel">
+    <div class="row" id="briefQs"></div>
+    <div class="scroll" style="margin-top:12px"><table id="briefTable"></table></div>
+    <p id="briefOut" style="margin:14px 0 0"></p>
+  </div>
+  <div class="ask quiz" data-answer="2">
+    <p><b>Quick check.</b> A colleague says: “My late-order model is 90% accurate.” Do you ship it?</p>
+    <div class="opts"><button>Yes, 90% is great</button><button>No, 90% is too low</button><button>I can’t tell yet</button></div>
+    <div class="answer" hidden>Right instinct: you can’t tell. You need to know how often orders are late in the first place, and which mistakes the model makes. The next section shows why.</div>
+  </div>
+</section>
+
+<!-- ================= 1 ACCURACY ================= -->
+<section id="stop1" class="stop" data-short="Accuracy trap" data-start="3" data-end="7">
+  <header>
+    <h2>The accuracy trap</h2>
+    <p>Accuracy is the share of predictions that are correct. It sounds like all you need. Make late orders rare and watch what happens.</p>
+  </header>
+  <aside class="notes"><b>Minutes 3–7.</b>
+    <ul>
+      <li>Start at 10 late orders. Ask: “Which model would you deploy?” The do-nothing model wins on accuracy, 90% to 88%.</li>
+      <li>Drag to 2, then to 40. Find the crossover (about 12–13% late) on the chart.</li>
+      <li>Reveal balanced accuracy only after students propose a fix.</li>
+      <li>Take-away: always compare against a dummy baseline.</li>
+    </ul>
+  </aside>
+  <div class="panel">
+    <div class="ctl"><label for="accL"><span>Orders that are really late, out of 100</span><output id="accLOut">10</output></label>
+      <input type="range" id="accL" min="1" max="50" value="10"></div>
+    <div class="legend">
+      <span><i class="sw" style="--c:var(--late)"></i>Late order</span>
+      <span><i class="sw" style="--c:var(--ontime)"></i>On-time order</span>
+      <span><i class="sw hollow" style="--c:var(--ink-2)"></i>Ringed with ×: the model got it wrong</span>
+    </div>
+  </div>
+  <div class="cols">
+    <div class="panel">
+      <h2>Do-nothing model</h2>
+      <p class="small">Says “on time” for every order. It has learned nothing.</p>
+      <div class="dots" id="dotsLazy"></div>
+      <div id="outLazy"></div>
+    </div>
+    <div class="panel">
+      <h2>TiffinTrack model</h2>
+      <p class="small">Catches about 70% of late orders and raises a false alarm on about 10% of on-time ones.</p>
+      <div class="dots" id="dotsReal"></div>
+      <div id="outReal"></div>
+    </div>
+  </div>
+  <p id="accVerdict" style="font-size:19px"></p>
+  <div class="cols wide-left">
+    <div class="panel">
+      <h3>Accuracy of both models as late orders become more common</h3>
+      <div class="legend"><span><i class="sw dash" style="--c:var(--ink-2)"></i>Do-nothing</span><span><i class="sw ln" style="--c:var(--prec)"></i>TiffinTrack</span></div>
+      <svg class="chart" id="accChart" role="img" aria-label="Accuracy against share of late orders"></svg>
+    </div>
+    <div>
+      <div class="formula">Accuracy = correct ÷ all predictions</div>
+      <div class="ask" style="margin-top:14px">
+        <p>Can you invent a score that the do-nothing model cannot cheat?</p>
+        <button class="reveal">Reveal one answer</button>
+        <div class="answer" hidden><b>Balanced accuracy</b> averages the share caught in each class. Do-nothing model: (0% of late + 100% of on time) ÷ 2 = <b>50%</b>. TiffinTrack model: about (70% + 90%) ÷ 2 = <b>80%</b>, however rare late orders are.</div>
+      </div>
+    </div>
+  </div>
+  <details class="fold"><summary>The same check in scikit-learn</summary><div class="in"><div class="codebox"><pre>from sklearn.dummy import DummyClassifier
+from sklearn.metrics import accuracy_score, balanced_accuracy_score
+
+dummy = DummyClassifier(strategy="most_frequent").fit(X_train, y_train)
+
+for name, m in [("dummy", dummy), ("ours", model)]:
+    pred = m.predict(X_test)
+    print(name, accuracy_score(y_test, pred), balanced_accuracy_score(y_test, pred))</pre></div></div></details>
+</section>
+
+<!-- ================= 2 CONFUSION MATRIX ================= -->
+<section id="stop2" class="stop" data-short="Confusion matrix" data-start="7" data-end="15">
+  <header>
+    <h2>The confusion matrix: four things that can happen</h2>
+    <p>“Late” is the positive class, the thing we are trying to catch. Every prediction lands in exactly one of four boxes.</p>
+  </header>
+  <aside class="notes"><b>Minutes 7–15.</b>
+    <ul>
+      <li>Sorting game (3 min): let students call out the box. Teach the two-word trick: the second word is what the model said, the first word is whether it was right.</li>
+      <li>Read the matrix (5 min): for each metric ask “which cells go on top, which on the bottom?” before clicking it.</li>
+      <li>Switch to the scikit-learn layout and ask where TP went. This is the most common mistake in assignments.</li>
+      <li>Business link: FN = angry customer with no warning; FP = coupon wasted on an on-time order.</li>
+    </ul>
+  </aside>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="sort">Sort the orders</button>
+    <button role="tab" data-tab="read">Read the matrix</button>
+  </div>
+
+  <div data-pane="sort">
+    <div class="cols wide-right">
+      <div class="panel">
+        <div class="ticket" id="ticket"></div>
+        <p>Which box does this order belong in? Click it in the matrix.</p>
+        <div class="feedback" id="sortMsg" aria-live="polite"></div>
+        <div class="row spaced"><button id="sortAuto">Place this one for me</button><button id="sortReset">Start over</button></div>
+      </div>
+      <div class="panel">
+        <div class="axis-note">Columns: what the model predicted. Rows: what actually happened.</div>
+        <div class="cm" id="sortCM"></div>
+        <p class="small" style="margin:12px 0 0">Reading the names: the <b>second word</b> (positive or negative) is the model’s prediction. The <b>first word</b> (true or false) says whether that prediction was right.</p>
+      </div>
+    </div>
+  </div>
+
+  <div data-pane="read">
+    <p>Now 100 orders from the test set: 20 were late, 80 on time. Pick a metric and see which cells it uses.</p>
+    <div class="cols">
+      <div class="panel">
+        <div class="row" style="margin-bottom:12px">
+          <button data-layout="book">Textbook layout</button>
+          <button data-layout="skl">scikit-learn layout</button>
+        </div>
+        <div class="axis-note" id="readNote"></div>
+        <div class="cm" id="readCM"></div>
+        <div class="legend"><span><i class="sw sq" style="--c:var(--bag)"></i>Yellow inner ring: numerator</span><span><i class="sw dash" style="--c:var(--ink)"></i>Dashed border: only in the denominator</span></div>
+        <p id="cellInfo" class="small" style="margin:8px 0 0">Click any cell to see what it costs the business.</p>
+      </div>
+      <div class="panel">
+        <div class="row" id="metricChips"></div>
+        <div id="metricInfo" style="margin-top:14px" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <details class="fold"><summary>The same matrix in scikit-learn</summary><div class="in"><div class="codebox"><pre>from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay
+
+y_true = [1]*20 + [0]*80                      # 1 = late, 0 = on time
+y_pred = [1]*14 + [0]*6 + [1]*8 + [0]*72
+
+cm = confusion_matrix(y_true, y_pred)
+print(cm)
+# [[72  8]      row 0: actually on time  -> TN, FP
+#  [ 6 14]]     row 1: actually late     -> FN, TP
+
+tn, fp, fn, tp = cm.ravel()
+ConfusionMatrixDisplay(cm, display_labels=["On time", "Late"]).plot()</pre></div></div></details>
+</section>
+
+<!-- ================= 3 THRESHOLD ================= -->
+<section id="stop3" class="stop" data-short="Precision, recall, F1" data-start="15" data-end="26">
+  <header>
+    <h2>Precision, recall and the threshold you choose</h2>
+    <p>The model does not really say “late”. It gives each order a score from 0 to 1. You decide the cut-off, and every metric moves with it.</p>
+  </header>
+  <aside class="notes"><b>Minutes 15–26.</b>
+    <ul>
+      <li>Threshold (6 min): before dragging, ask students to predict what happens to precision and recall as the line moves right. Then run the three missions with volunteers.</li>
+      <li>Harmonic mean (2 min): press “Flag every order”. Plain average says 0.60, F1 says 0.33.</li>
+      <li>Cost (3 min): ask the class to price a missed late order. Their answer moves the best threshold, which shows that 0.5 is not special.</li>
+      <li>Say clearly: tune the threshold on validation data, report on untouched test data.</li>
+    </ul>
+  </aside>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="thr">Move the threshold</button>
+    <button role="tab" data-tab="fb">Why F1, not a plain average</button>
+    <button role="tab" data-tab="cost">Choose by cost</button>
+  </div>
+
+  <div data-pane="thr">
+    <div class="cols wide-left">
+      <div class="panel">
+        <div class="ctl"><label for="thr"><span>Threshold: flag as late when score is at least</span><output id="thrOut">0.50</output></label>
+          <input type="range" id="thr" min="0" max="1" step="0.01" value="0.5" class="thrSlider"></div>
+        <div class="legend">
+          <span><i class="sw" style="--c:var(--late)"></i>Actually late</span><span><i class="sw" style="--c:var(--ontime)"></i>Actually on time</span>
+          <span><i class="sw hollow" style="--c:var(--ink-2)"></i>Ringed: wrong at this threshold</span><span>You can also drag on the plot.</span>
+        </div>
+        <svg class="chart drag-x" id="strip" role="img" aria-label="Model scores for 100 orders with the threshold line"></svg>
+      </div>
+      <div>
+        <div class="panel"><div class="axis-note">Columns: predicted. Rows: actual.</div><div class="cm mini" id="thrCM"></div></div>
+        <div class="panel" id="thrMeters"></div>
+      </div>
+    </div>
+    <div class="cols wide-left">
+      <div class="panel">
+        <h3>Every threshold at once</h3>
+        <div class="legend"><span><i class="sw ln" style="--c:var(--prec)"></i>Precision</span><span><i class="sw ln" style="--c:var(--rec)"></i>Recall</span><span><i class="sw ln" style="--c:var(--f1)"></i>F1</span><span><i class="sw dash" style="--c:var(--ink-2)"></i>Accuracy</span></div>
+        <svg class="chart" id="thrChart" role="img" aria-label="Precision, recall, F1 and accuracy across thresholds"></svg>
+      </div>
+      <div class="panel missions">
+        <h3>Missions</h3>
+        <div id="missions"></div>
+        <div class="feedback small" id="missionMsg" aria-live="polite">Pick a mission, then move the threshold.</div>
+      </div>
+    </div>
+    <div class="ask">
+      <p>You raise the threshold. Can recall go up? Must precision go up?</p>
+      <button class="reveal">Reveal answer</button>
+      <div class="answer" hidden><b>Recall can never go up</b>: a stricter rule cannot catch more late orders. <b>Precision usually rises but is not guaranteed to</b>: if the step removes a true positive and no false positive, precision dips. Look for the saw-tooth in the violet line.</div>
+    </div>
+  </div>
+
+  <div data-pane="fb">
+    <div class="cols">
+      <div class="panel">
+        <div class="ctl"><label for="fP"><span>Precision</span><output id="fPOut"></output></label><input type="range" id="fP" min="0" max="1" step="0.01" value="0.64"></div>
+        <div class="ctl"><label for="fR"><span>Recall</span><output id="fROut"></output></label><input type="range" id="fR" min="0" max="1" step="0.01" value="0.70"></div>
+        <div class="row spaced"><button data-pr="0.20,1.00">Flag every order</button><button data-pr="1.00,0.05">Flag only the surest one</button><button data-pr="0.64,0.70">Our model at 0.50</button></div>
+        <div id="meanBars" style="margin-top:14px"></div>
+        <div class="formula" id="f1Formula"></div>
+      </div>
+      <div class="panel">
+        <h2>F-beta: lean towards one side</h2>
+        <div class="ctl"><label for="beta"><span>β (how many times more recall matters)</span><output id="betaOut"></output></label><input type="range" id="beta" min="-2" max="2" step="0.25" value="1"></div>
+        <div class="row spaced"><button data-beta="-1">F0.5</button><button data-beta="0">F1</button><button data-beta="1">F2</button></div>
+        <div class="big" id="fbVal"></div>
+        <p id="fbText" style="margin-top:8px"></p>
+        <div class="formula" id="fbFormula"></div>
+      </div>
+    </div>
+    <div class="ask">
+      <p>Why does a plain average mislead here?</p>
+      <button class="reveal">Reveal answer</button>
+      <div class="answer" hidden>The harmonic mean is pulled towards the <b>smaller</b> number. A model cannot buy a good F1 by being excellent at one of precision or recall and useless at the other. Note that F1 ignores true negatives completely.</div>
+    </div>
+  </div>
+
+  <div data-pane="cost">
+    <div class="cols wide-right">
+      <div class="panel">
+        <p>Put a price on each mistake.</p>
+        <div class="ctl"><label for="cFN"><span>Missed late order (FN)</span><output id="cFNOut"></output></label><input type="range" id="cFN" min="0" max="500" step="10" value="150"></div>
+        <div class="ctl"><label for="cFP"><span>False alarm (FP)</span><output id="cFPOut"></output></label><input type="range" id="cFP" min="0" max="500" step="10" value="40"></div>
+        <div id="costOut" style="margin:14px 0"></div>
+        <button class="primary" id="costJump">Move threshold to the cheapest point</button>
+      </div>
+      <div class="panel">
+        <h3>Total cost of mistakes on these 100 orders</h3>
+        <div class="ctl"><label for="thr2"><span>Threshold</span><output id="thr2Out"></output></label><input type="range" id="thr2" min="0" max="1" step="0.01" value="0.5" class="thrSlider"></div>
+        <svg class="chart" id="costChart" role="img" aria-label="Total cost against threshold"></svg>
+      </div>
+    </div>
+  </div>
+
+  <details class="fold"><summary>The same metrics in scikit-learn</summary><div class="in"><div class="codebox"><pre>from sklearn.metrics import precision_score, recall_score, f1_score, fbeta_score
+
+proba = model.predict_proba(X_val)[:, 1]        # score for "late"
+y_hat = (proba >= 0.35).astype(int)             # your threshold; predict() uses 0.5 here
+
+print(precision_score(y_val, y_hat))
+print(recall_score(y_val, y_hat))
+print(f1_score(y_val, y_hat))
+print(fbeta_score(y_val, y_hat, beta=2))        # recall-leaning</pre></div></div></details>
+</section>
+
+<!-- ================= 4 ROC PR ================= -->
+<section id="stop4" class="stop" data-short="ROC and PR curves" data-start="26" data-end="31">
+  <header>
+    <h2>Judging the scores before picking a threshold</h2>
+    <p>ROC and precision–recall curves sweep every threshold. Each point on a curve is one confusion matrix.</p>
+  </header>
+  <aside class="notes"><b>Minutes 26–31.</b>
+    <ul>
+      <li>Drag the threshold and let students watch one dot travel along both curves.</li>
+      <li>Switch between the three models. A coin toss hugs the diagonal on ROC and the 0.20 floor on PR.</li>
+      <li>Draw pairs one by one first, then 2,000 at once. The share settles close to ROC AUC (random draws wobble by about 0.01).</li>
+      <li>With rare positives, prefer PR: ROC can look comfortable while precision is poor.</li>
+      <li>Log loss is optional; skip it if you are behind.</li>
+    </ul>
+  </aside>
+  <div class="panel">
+    <div class="row" id="modelPick"></div>
+    <div class="ctl" style="margin-top:12px"><label for="thr3"><span>Threshold</span><output id="thr3Out"></output></label><input type="range" id="thr3" min="0" max="1" step="0.01" value="0.5" class="thrSlider"></div>
+  </div>
+  <div class="cols">
+    <div class="panel">
+      <h2>ROC curve</h2>
+      <p class="small">Recall (true positive rate) against false positive rate.</p>
+      <svg class="chart" id="roc" role="img" aria-label="ROC curve"></svg>
+      <div id="rocOut"></div>
+    </div>
+    <div class="panel">
+      <h2>Precision–recall curve</h2>
+      <p class="small">Precision against recall. The flat floor is the share of late orders, 0.20.</p>
+      <svg class="chart" id="prc" role="img" aria-label="Precision recall curve"></svg>
+      <div id="prOut"></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>What does AUC mean? Draw pairs and find out</h2>
+    <p>Pick one late order and one on-time order at random. Did the model give the late one the higher score?</p>
+    <div class="row"><button class="primary" id="pair1">Draw one pair</button><button id="pairMany">Draw 2,000 pairs</button><button id="pairReset">Clear</button></div>
+    <div class="feedback" id="pairMsg" aria-live="polite"></div>
+    <div class="stats" id="pairStats" style="margin-top:10px"></div>
+  </div>
+  <details class="fold"><summary>Optional: log loss, which punishes confident mistakes</summary><div class="in">
+    <div class="cols">
+      <div>
+        <div class="ctl"><label for="ll"><span>Score given to an order that was late</span><output id="llOut"></output></label><input type="range" id="ll" min="0.01" max="0.99" step="0.01" value="0.9"></div>
+        <div class="formula" id="llFormula"></div>
+        <p style="margin-top:10px">For an on-time order the penalty is −ln(1 − p). Log loss is the average penalty over all orders. Lower is better.</p>
+      </div>
+      <svg class="chart" id="llChart" role="img" aria-label="Log loss penalty curve"></svg>
+    </div>
+  </div></details>
+  <details class="fold"><summary>The same curves in scikit-learn</summary><div class="in"><div class="codebox"><pre>from sklearn.metrics import (roc_auc_score, average_precision_score, log_loss,
+                             RocCurveDisplay, PrecisionRecallDisplay)
+
+proba = model.predict_proba(X_test)[:, 1]
+print(roc_auc_score(y_test, proba))              # pass scores, not 0/1 predictions
+print(average_precision_score(y_test, proba))    # summary of the PR curve
+print(log_loss(y_test, proba))
+
+RocCurveDisplay.from_predictions(y_test, proba)
+PrecisionRecallDisplay.from_predictions(y_test, proba)</pre></div></div></details>
+</section>
+
+<!-- ================= 5 MULTICLASS ================= -->
+<section id="stop5" class="stop" data-short="Classification report" data-start="31" data-end="41">
+  <header>
+    <h2>Three classes and the classification report</h2>
+    <p>Support wants to know how late: on time, slightly late (up to 10 minutes) or very late. Edit the matrix and the whole report recalculates.</p>
+  </header>
+  <aside class="notes"><b>Minutes 31–41.</b>
+    <ul>
+      <li>Matrix (3 min): read along a row for recall, down a column for precision. Use the two percentage views to prove it. Then show one class against the rest.</li>
+      <li>Report (4 min): click several numbers; have students say the fraction before the panel shows it.</li>
+      <li>Averages (2 min): load “Never predicts very late”. Accuracy stays at 0.79 while macro F1 falls from 0.64 to 0.50 and one whole row of the report reads zero.</li>
+      <li>Questions (1 min): quick-fire. Reload “TiffinTrack model” first.</li>
+    </ul>
+  </aside>
+  <div class="row spaced" id="presets"><span>Load:</span></div>
+  <div class="cols">
+    <div class="panel">
+      <h2>Confusion matrix</h2>
+      <div class="row" id="mcView" style="margin-bottom:8px"></div>
+      <div class="axis-note" id="mcNote"></div>
+      <div class="cm" id="mcCM" style="--n:3"></div>
+      <div class="row spaced"><span class="small">One class against the rest:</span><span class="row" id="ovr"></span></div>
+      <p class="small" id="ovrOut" style="margin:0"></p>
+    </div>
+    <div class="panel">
+      <h2>Classification report</h2>
+      <p class="small">Click any number to see where it comes from.</p>
+      <div class="scroll"><table class="report" id="report"></table></div>
+      <div id="repInfo" style="margin-top:14px" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="cols">
+    <div class="panel">
+      <h2>Macro against weighted</h2>
+      <div id="classF1"></div>
+      <div id="avgBars"></div>
+    </div>
+    <div class="panel">
+      <h2>How to read a report, in order</h2>
+      <table class="text">
+        <tr><th>Look at</th><th>Ask</th></tr>
+        <tr><td><b>support</b></td><td>How many real examples does each class have? Is the data imbalanced?</td></tr>
+        <tr><td><b>recall</b> per class</td><td>Of the real ones, how many did we find? (along a row)</td></tr>
+        <tr><td><b>precision</b> per class</td><td>When we predict this class, how often are we right? (down a column)</td></tr>
+        <tr><td><b>f1-score</b></td><td>Which class is weakest overall?</td></tr>
+        <tr><td><b>macro avg</b></td><td>Every class counts equally. Rare classes matter as much as common ones.</td></tr>
+        <tr><td><b>weighted avg</b></td><td>Classes count by support. Dominated by the common class.</td></tr>
+        <tr><td><b>accuracy</b></td><td>Overall share correct. With one label per order, micro precision, recall and F1 all equal it.</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Read the report: three questions</h2>
+    <p class="small">The answers follow whatever matrix is loaded.</p>
+    <div id="mcQs"></div>
+  </div>
+  <details class="fold"><summary>Reproduce this report in scikit-learn</summary><div class="in"><div class="codebox"><pre id="mcCode"></pre></div></div></details>
+</section>
+
+<!-- ================= 6 REGRESSION ERRORS ================= -->
+<section id="stop6" class="stop" data-short="MAE, MSE, RMSE" data-start="41" data-end="50">
+  <header>
+    <h2>Regression: how wrong, in minutes?</h2>
+    <p>The app team predicts delivery time. A prediction is rarely exactly right, so we measure the size of the misses.</p>
+  </header>
+  <aside class="notes"><b>Minutes 41–50.</b>
+    <ul>
+      <li>Order by order (4 min): compute MAE together from the table. Turn on squares, then press “Rainstorm”. MAE goes from 3.25 to 7.6; RMSE from 3.5 to 14.5.</li>
+      <li>Fit the line (2 min): a volunteer drags the line. Then add the broken-down bike and compare how far each best line moves.</li>
+      <li>One guess (2 min): ask “mean or median?” before sliding.</li>
+      <li>Penalty shapes (1 min): connect squared against absolute penalty to everything above.</li>
+    </ul>
+  </aside>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="err">Order by order</button>
+    <button role="tab" data-tab="fit">Fit the line yourself</button>
+    <button role="tab" data-tab="const">One guess for everyone</button>
+    <button role="tab" data-tab="pen">Penalty shapes</button>
+  </div>
+
+  <div data-pane="err">
+    <div class="stats" id="regStats" style="margin-bottom:14px"></div>
+    <div class="panel">
+      <div class="row">
+        <button id="sqBtn" aria-pressed="false">Show squared errors</button>
+        <button data-reg="rain">Rainstorm hits order 8</button>
+        <button data-reg="even">Every miss is 4 min</button>
+        <button data-reg="spike">One big miss, same MAE</button>
+        <button data-reg="bias">Always 5 min too high</button>
+        <button data-reg="base">Reset</button>
+      </div>
+      <div class="legend"><span><i class="sw" style="--c:var(--ink)"></i>Actual minutes</span><span><i class="sw dia" style="--c:var(--prec)"></i>Predicted (drag up or down, or use arrow keys)</span><span><i class="sw ln" style="--c:var(--bad)"></i>Error</span></div>
+      <svg class="chart drag-y" id="regChart" aria-label="Actual and predicted delivery time for eight orders"></svg>
+    </div>
+    <div class="panel" id="regInfo" aria-live="polite"></div>
+    <div class="panel scroll"><table id="regTable"></table></div>
+    <div class="ask">
+      <p>Model A misses four orders by 5, 5, 5, 5 minutes. Model B misses by 0, 0, 0, 20. Compare their MAE and RMSE.</p>
+      <button class="reveal">Reveal answer</button>
+      <div class="answer" hidden>MAE is <b>5 for both</b>. RMSE is <b>5 for A</b> and <b>10 for B</b>, because squaring lets one big miss dominate. RMSE is never smaller than MAE; they are equal only when every miss has the same size.</div>
+    </div>
+  </div>
+
+  <div data-pane="fit">
+    <div class="panel">
+      <p>Drag the two square handles to fit delivery time from distance. Try to get each error as low as you can.</p>
+      <div class="row"><button id="fitOLS" aria-pressed="false">Show best squared-error line</button><button id="fitLAD" aria-pressed="false">Show best absolute-error line</button><button id="fitOut" aria-pressed="false">Add a broken-down bike</button></div>
+      <div class="legend"><span><i class="sw ln" style="--c:var(--ink)"></i>Your line</span><span><i class="sw dash" style="--c:var(--late)"></i>Best RMSE (least squares)</span><span><i class="sw dash" style="--c:var(--rec)"></i>Best MAE</span></div>
+      <svg class="chart drag-y" id="fitChart" aria-label="Delivery time against distance with an adjustable line"></svg>
+    </div>
+    <div class="panel scroll"><table id="fitTable"></table></div>
+  </div>
+
+  <div data-pane="const">
+    <div class="panel">
+      <p>Nine delivery times. You may quote <b>one number</b> for all of them. Which number is best?</p>
+      <svg class="chart" id="constDots" role="img" aria-label="Nine delivery times on a number line"></svg>
+      <div class="ctl"><label for="cst"><span>Your single guess (minutes)</span><output id="cstOut"></output></label><input type="range" id="cst" min="15" max="60" step="0.5" value="40"></div>
+      <div class="row"><button id="toMedian">Jump to the median</button><button id="toMean">Jump to the mean</button></div>
+    </div>
+    <div class="cols">
+      <div class="panel"><h3 id="cMaeH">MAE</h3><svg class="chart" id="cMae" role="img" aria-label="MAE for each guess"></svg></div>
+      <div class="panel"><h3 id="cMseH">MSE</h3><svg class="chart" id="cMse" role="img" aria-label="MSE for each guess"></svg></div>
+    </div>
+    <div class="ask">
+      <p>Where is each curve lowest?</p>
+      <button class="reveal">Reveal answer</button>
+      <div class="answer" hidden>MAE bottoms out at the <b>median, 27</b>. MSE bottoms out at the <b>mean, 30</b>, which the single 58-minute delivery drags upwards. Training with squared error aims at the mean; training with absolute error aims at the median.</div>
+    </div>
+  </div>
+
+  <div data-pane="pen">
+    <div class="panel">
+      <div class="ctl"><label for="pe"><span>Size of one miss (minutes)</span><output id="peOut"></output></label><input type="range" id="pe" min="-15" max="15" step="0.5" value="6"></div>
+      <div class="ctl"><label for="delta"><span>Huber δ: where it switches from squared to straight</span><output id="deltaOut"></output></label><input type="range" id="delta" min="1" max="10" step="0.5" value="4"></div>
+      <div class="legend"><span><i class="sw ln" style="--c:var(--prec)"></i>Absolute: |e|</span><span><i class="sw ln" style="--c:var(--late)"></i>Squared: e²</span><span><i class="sw ln" style="--c:var(--rec)"></i>Huber</span></div>
+      <svg class="chart" id="penChart" role="img" aria-label="Penalty as a function of error"></svg>
+      <div class="stats" id="penStats"></div>
+    </div>
+    <p>Huber behaves like half the squared error for small misses and grows in a straight line for large ones. It is used mostly as a training loss that resists outliers.</p>
+  </div>
+
+  <details class="fold"><summary>The same metrics in scikit-learn</summary><div class="in"><div class="codebox"><pre>from sklearn.metrics import (mean_absolute_error, mean_squared_error,
+    root_mean_squared_error,        # scikit-learn 1.4 or newer
+    median_absolute_error, mean_absolute_percentage_error, max_error)
+
+y_true = [22, 28, 35, 31, 45, 26, 39, 52]
+y_pred = [25, 26, 31, 33, 41, 27, 44, 47]
+
+mean_absolute_error(y_true, y_pred)              # 3.25
+mean_squared_error(y_true, y_pred)               # 12.5
+root_mean_squared_error(y_true, y_pred)          # 3.536
+median_absolute_error(y_true, y_pred)            # 3.5
+mean_absolute_percentage_error(y_true, y_pred)   # a fraction: multiply by 100
+max_error(y_true, y_pred)                        # 5</pre></div></div></details>
+</section>
+
+<!-- ================= 7 R2 RESIDUALS ================= -->
+<section id="stop7" class="stop" data-short="R² and residuals" data-start="50" data-end="55">
+  <header>
+    <h2>Is it better than guessing the average?</h2>
+    <p>An RMSE of 3.5 minutes is good or bad only compared with something. R² compares the model with always predicting the mean.</p>
+  </header>
+  <aside class="notes"><b>Minutes 50–55.</b>
+    <ul>
+      <li>R² (2 min): press “Always guess the average” (R² = 0), then drag until R² goes negative. Many students believe it cannot.</li>
+      <li>Adjusted R² (1 min): add junk features. R² never falls.</li>
+      <li>Residuals (2 min): the class votes on each pattern. A single score hides all four.</li>
+    </ul>
+  </aside>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="r2">R²</button>
+    <button role="tab" data-tab="adj">Adjusted R²</button>
+    <button role="tab" data-tab="res">Residual detective</button>
+  </div>
+
+  <div data-pane="r2">
+    <div class="panel">
+      <div class="ctl"><label for="lam"><span>How large the model’s misses are (1 = our model, 0 = perfect)</span><output id="lamOut"></output></label><input type="range" id="lam" min="0" max="4" step="0.05" value="1"></div>
+      <div class="row"><button id="meanGuess" aria-pressed="false">Always guess the average</button></div>
+    </div>
+    <div class="cols">
+      <div class="panel"><h3>Baseline: guess the average</h3><svg class="chart" id="r2Base" role="img" aria-label="Errors of the mean baseline"></svg></div>
+      <div class="panel"><h3>Your model</h3><svg class="chart" id="r2Model" role="img" aria-label="Errors of the model"></svg></div>
+    </div>
+    <div class="panel">
+      <div id="r2Bars"></div>
+      <div class="formula" id="r2Formula"></div>
+      <p id="r2Text" style="margin:12px 0 0;font-size:19px"></p>
+    </div>
+  </div>
+
+  <div data-pane="adj">
+    <div class="panel">
+      <p>A model uses 3 real features. Now keep adding columns of pure random noise, such as the rider’s lucky number.</p>
+      <div class="cols">
+        <div class="ctl"><label for="adjN"><span>Number of orders (n)</span><output id="adjNOut"></output></label><input type="range" id="adjN" min="20" max="120" value="30"></div>
+        <div class="ctl"><label for="adjK"><span>Random features added</span><output id="adjKOut"></output></label><input type="range" id="adjK" min="0" max="16" value="0"></div>
+      </div>
+      <div class="row"><button id="adjSeed">Draw new random data</button></div>
+      <div class="legend"><span><i class="sw ln" style="--c:var(--late)"></i>R² on training data</span><span><i class="sw ln" style="--c:var(--prec)"></i>Adjusted R²</span></div>
+      <svg class="chart" id="adjChart" role="img" aria-label="R squared and adjusted R squared as random features are added"></svg>
+      <div class="formula" id="adjFormula"></div>
+    </div>
+    <p>Training R² never falls when you add a feature, even a useless one. Adjusted R² charges for each feature (p), so it rises only when a feature helps more than a typical random column would. Neither replaces checking on unseen data.</p>
+  </div>
+
+  <div data-pane="res">
+    <div class="panel">
+      <p>A residual is actual minus predicted. A healthy residual plot is a shapeless band around zero. <b id="resCount"></b></p>
+      <svg class="chart" id="resChart" role="img" aria-label="Residuals against predicted values"></svg>
+      <p>What is going on in this model?</p>
+      <div class="opts" id="resOpts"></div>
+      <div class="feedback" id="resMsg" aria-live="polite"></div>
+      <div class="row spaced"><button id="resNext">Next plot</button></div>
+    </div>
+  </div>
+
+  <details class="fold"><summary>The same in scikit-learn</summary><div class="in"><div class="codebox"><pre>from sklearn.metrics import r2_score, PredictionErrorDisplay
+
+r2 = r2_score(y_test, y_pred)                    # order matters: (true, predicted)
+n, p = X_test.shape
+adj_r2 = 1 - (1 - r2) * (n - 1) / (n - p - 1)    # no built-in function for this
+
+PredictionErrorDisplay.from_predictions(y_test, y_pred, kind="residual_vs_predicted")</pre></div></div></details>
+</section>
+
+<!-- ================= 8 WRAP UP ================= -->
+<section id="stop8" class="stop" data-short="Choose and check" data-start="55" data-end="60">
+  <header>
+    <h2>Choose the metric, then check yourself</h2>
+    <p>Start from the cost of being wrong. The metric follows.</p>
+  </header>
+  <aside class="notes"><b>Minutes 55–60.</b>
+    <ul>
+      <li>Scenarios (2 min): students answer and justify; accept good arguments for other choices.</li>
+      <li>Quiz (2 min): run as a team contest.</li>
+      <li>Close (1 min): show the cheat sheet. Homework: take any model from an earlier class, add a dummy baseline, and write three sentences about its report.</li>
+      <li>If asked about next topics: train, validation and test splits, cross-validation, probability calibration, ranking metrics.</li>
+    </ul>
+  </aside>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="pick">Which metric?</button>
+    <button role="tab" data-tab="quiz">Final quiz</button>
+    <button role="tab" data-tab="sheet">Cheat sheet</button>
+  </div>
+  <div data-pane="pick"><div class="panel" id="scenario"></div></div>
+  <div data-pane="quiz"><div class="panel" id="quizBox"></div></div>
+  <div data-pane="sheet">
+    <div class="panel scroll">
+      <h2>Classification</h2>
+      <table class="text">
+        <tr><th>Metric</th><th>Formula</th><th>Use it when</th><th>Watch out</th></tr>
+        <tr><td>Accuracy</td><td>(TP + TN) ÷ all</td><td>Classes are balanced and mistakes cost the same</td><td>Misleading on imbalanced data</td></tr>
+        <tr><td>Precision</td><td>TP ÷ (TP + FP)</td><td>False alarms are expensive</td><td>Can be high while most positives are missed</td></tr>
+        <tr><td>Recall</td><td>TP ÷ (TP + FN)</td><td>Misses are expensive</td><td>Flagging everything gives 1.0</td></tr>
+        <tr><td>Specificity</td><td>TN ÷ (TN + FP)</td><td>You care about clearing negatives correctly</td><td>False positive rate = 1 − specificity</td></tr>
+        <tr><td>F1</td><td>2PR ÷ (P + R)</td><td>You need both precision and recall</td><td>Ignores true negatives</td></tr>
+        <tr><td>Macro F1</td><td>Plain mean of class F1s</td><td>Rare classes matter</td><td>Noisy when a class has few examples</td></tr>
+        <tr><td>Weighted F1</td><td>Support-weighted mean of class F1s</td><td>Performance in proportion to class frequency</td><td>Can hide a failing rare class</td></tr>
+        <tr><td>ROC AUC</td><td>Area under TPR against FPR</td><td>Comparing ranking ability across thresholds</td><td>Can look rosy with rare positives</td></tr>
+        <tr><td>Average precision</td><td>Summary of the PR curve</td><td>Positives are rare</td><td>Its baseline depends on the class mix</td></tr>
+        <tr><td>Log loss</td><td>Mean of −ln(score given to the truth)</td><td>The probabilities themselves matter</td><td>One confident mistake costs a lot</td></tr>
+      </table>
+      <h2 style="margin-top:22px">Regression (e = actual − predicted)</h2>
+      <table class="text">
+        <tr><th>Metric</th><th>Formula</th><th>Unit</th><th>Use it when</th><th>Watch out</th></tr>
+        <tr><td>MAE</td><td>mean |e|</td><td>minutes</td><td>You want the typical miss, robust to outliers</td><td>Treats one 20-minute miss like four 5-minute ones</td></tr>
+        <tr><td>MSE</td><td>mean e²</td><td>minutes²</td><td>As a training loss; big misses hurt more</td><td>Hard to explain in plain units</td></tr>
+        <tr><td>RMSE</td><td>√MSE</td><td>minutes</td><td>Big misses are costly and you want real units</td><td>Sensitive to outliers</td></tr>
+        <tr><td>Median AE</td><td>median |e|</td><td>minutes</td><td>Data has wild outliers</td><td>Blind to how bad the worst cases are</td></tr>
+        <tr><td>MAPE</td><td>mean |e ÷ actual|</td><td>%</td><td>Relative error matters</td><td>Blows up when actual values are near zero</td></tr>
+        <tr><td>R²</td><td>1 − SSres ÷ SStot</td><td>none</td><td>Comparing with the mean baseline</td><td>Can be negative; says nothing about units</td></tr>
+        <tr><td>Adjusted R²</td><td>1 − (1 − R²)(n − 1) ÷ (n − p − 1)</td><td>none</td><td>Comparing linear models with different feature counts</td><td>Still measured on the data you fit</td></tr>
+      </table>
+    </div>
+    <div class="ask"><p><b>Before you trust any number:</b> compute it on data the model has never seen, compare it with a dummy baseline, and use cross-validation when the dataset is small.</p></div>
+  </div>
+</section>
+</main>
+
+<div class="pager"><button id="prev">Previous stop</button><button id="next" class="primary">Next stop</button></div>
+</div>
+<div id="tip" hidden></div>
+
+<script src="../assets/book.js"></script>
+<script>
+(function () {
+"use strict";
+/* Pure data and metric functions (no DOM). */
+const sum = a => a.reduce((s, v) => s + v, 0);
+const mean = a => sum(a) / a.length;
+const median = a => { const b = [...a].sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+const div = (a, b) => b ? a / b : NaN;
+const zdiv = (a, b) => b ? a / b : 0;
+
+function rng(seed) {
+  return function () {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const gauss = r => Math.sqrt(-2 * Math.log(r() || 1e-9)) * Math.cos(2 * Math.PI * r());
+
+/* ---------- binary scores: 20 late, 80 on time ---------- */
+const POS = [.12,.23,.31,.38,.45,.48,.52,.55,.58,.61,.64,.67,.70,.73,.77,.81,.84,.88,.92,.96];
+const NEG = (() => {
+  const a = [];
+  for (let i = 0; i < 72; i++) a.push(Math.round((0.004 + 0.482 * Math.pow((i + .5) / 72, 1.55)) * 1000) / 1000);
+  return a.concat([.507,.537,.567,.623,.663,.713,.793,.863]);
+})();
+const ORDERS = POS.map(s => ({ y: 1, s })).concat(NEG.map(s => ({ y: 0, s })));
+
+function modelScores(kind) {
+  if (kind === 'strong') return ORDERS.map(o => ({ y: o.y, s: o.y ? 1 - (1 - o.s) * 0.62 : o.s * 0.85 }));
+  if (kind === 'coin') {
+    const r = rng(COIN_SEED), s = ORDERS.map(o => o.s);
+    for (let i = s.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [s[i], s[j]] = [s[j], s[i]]; }
+    return ORDERS.map((o, i) => ({ y: o.y, s: s[i] }));
+  }
+  return ORDERS;
+}
+const COIN_SEED = 8, ADJ_SEED = 41;
+
+function counts(data, t) {
+  let tp = 0, fp = 0, fn = 0, tn = 0;
+  for (const o of data) {
+    const p = o.s >= t - 1e-9;
+    if (o.y) p ? tp++ : fn++; else p ? fp++ : tn++;
+  }
+  return { tp, fp, fn, tn };
+}
+function binaryMetrics({ tp, fp, fn, tn }) {
+  const precision = div(tp, tp + fp), recall = div(tp, tp + fn);
+  return {
+    precision, recall,
+    f1: div(2 * tp, 2 * tp + fp + fn),
+    accuracy: div(tp + tn, tp + fp + fn + tn),
+    specificity: div(tn, tn + fp), fpr: div(fp, fp + tn), fnr: div(fn, fn + tp), npv: div(tn, tn + fn)
+  };
+}
+function fbeta(p, r, b) { const d = b * b * p + r; return d ? (1 + b * b) * p * r / d : 0; }
+
+/* curve points ordered from the strictest threshold to the loosest */
+function curve(data) {
+  const ths = [...new Set(data.map(o => o.s))].sort((a, b) => b - a);
+  const P = data.filter(o => o.y).length, N = data.length - P;
+  const pts = [{ t: Infinity, tpr: 0, fpr: 0, precision: 1 }];
+  for (const t of ths) {
+    const c = counts(data, t);
+    pts.push({ t, tpr: c.tp / P, fpr: c.fp / N, precision: div(c.tp, c.tp + c.fp) });
+  }
+  return pts;
+}
+function rocAuc(data) {
+  const p = curve(data); let a = 0;
+  for (let i = 1; i < p.length; i++) a += (p[i].fpr - p[i - 1].fpr) * (p[i].tpr + p[i - 1].tpr) / 2;
+  return a;
+}
+function avgPrecision(data) {
+  const p = curve(data); let a = 0;
+  for (let i = 1; i < p.length; i++) a += (p[i].tpr - p[i - 1].tpr) * p[i].precision;
+  return a;
+}
+
+/* ---------- multiclass ---------- */
+function report(m) {
+  const k = m.length, total = sum(m.map(sum));
+  const cls = m.map((row, i) => {
+    const tp = m[i][i], support = sum(row), predicted = sum(m.map(r => r[i]));
+    return {
+      tp, support, predicted, fp: predicted - tp, fn: support - tp, tn: total - support - predicted + tp,
+      precision: zdiv(tp, predicted), recall: zdiv(tp, support), f1: zdiv(2 * tp, support + predicted)
+    };
+  });
+  const keys = ['precision', 'recall', 'f1'], macro = {}, weighted = {};
+  for (const key of keys) {
+    macro[key] = sum(cls.map(c => c[key])) / k;
+    weighted[key] = zdiv(sum(cls.map(c => c[key] * c.support)), total);
+  }
+  const correct = sum(m.map((r, i) => r[i]));
+  return { cls, macro, weighted, total, correct, accuracy: zdiv(correct, total) };
+}
+/* two decimals the way Python prints them (exact ties go to the even digit) */
+function pyfix(x, d = 2) {
+  const f = 10 ** d, m = x * f;
+  if (Number.isInteger(x * 2 ** (d + 1)) && Math.abs(m - Math.floor(m) - .5) < 1e-9) {
+    const lo = Math.floor(m); return ((lo % 2 ? lo + 1 : lo) / f).toFixed(d);
+  }
+  return x.toFixed(d);
+}
+
+/* ---------- regression ---------- */
+function regMetrics(y, p) {
+  const e = y.map((v, i) => v - p[i]), ae = e.map(Math.abs), se = e.map(v => v * v);
+  const my = mean(y), sstot = sum(y.map(v => (v - my) ** 2)), ssres = sum(se);
+  return {
+    e, ae, se, mae: mean(ae), mse: mean(se), rmse: Math.sqrt(mean(se)), medae: median(ae),
+    mape: mean(ae.map((v, i) => v / Math.abs(y[i]))) * 100, max: Math.max(...ae), bias: mean(e),
+    ssres, sstot, r2: 1 - ssres / sstot, mean: my
+  };
+}
+function ols(pts) {
+  const mx = mean(pts.map(p => p[0])), my = mean(pts.map(p => p[1]));
+  const b = sum(pts.map(p => (p[0] - mx) * (p[1] - my))) / sum(pts.map(p => (p[0] - mx) ** 2));
+  return { a: my - b * mx, b };
+}
+/* least absolute deviations: an optimal line passes through two of the points */
+function lad(pts) {
+  let best = null;
+  for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+    if (pts[i][0] === pts[j][0]) continue;
+    const b = (pts[j][1] - pts[i][1]) / (pts[j][0] - pts[i][0]), a = pts[i][1] - b * pts[i][0];
+    const cost = sum(pts.map(p => Math.abs(p[1] - a - b * p[0])));
+    if (!best || cost < best.cost) best = { a, b, cost };
+  }
+  return best;
+}
+const adjustedR2 = (r2, n, p) => 1 - (1 - r2) * (n - 1) / (n - p - 1);
+
+/* training R² as columns are added one at a time (Gram-Schmidt) */
+function noiseExperiment(n, kMax, seed) {
+  const r = rng(seed), col = () => Array.from({ length: n }, () => gauss(r));
+  const real = [col(), col(), col()];
+  const y = Array.from({ length: n }, (_, i) => 3 * real[0][i] + 2 * real[1][i] + real[2][i] + 3.2 * gauss(r));
+  const junk = []; for (let k = 0; k < kMax; k++) junk.push(col());
+  const center = v => { const m = mean(v); return v.map(x => x - m); };
+  const dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0);
+  let res = center(y); const sstot = dot(res, res), basis = [], out = [];
+  real.concat(junk).forEach((c, idx) => {
+    let v = center(c);
+    for (const q of basis) { const d = dot(v, q); v = v.map((x, i) => x - d * q[i]); }
+    const nv = Math.sqrt(dot(v, v)), q = v.map(x => x / nv); basis.push(q);
+    const d = dot(res, q); res = res.map((x, i) => x - d * q[i]);
+    if (idx >= 2) { const p = idx + 1, r2 = 1 - dot(res, res) / sstot; out.push({ k: p - 3, p, r2, adj: adjustedR2(r2, n, p) }); }
+  });
+  return out;
+}
+
+/* DOM and chart helpers, navigation, timer. */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const fmt = (x, d = 2) => Number.isFinite(x) ? x.toFixed(d) : '–';
+const pct = (x, d = 0) => Number.isFinite(x) ? (100 * x).toFixed(d) + '%' : '–';
+const num = x => Number.isInteger(x) ? String(x) : x.toFixed(1);
+const signed = x => (x > 0 ? '+' : x < 0 ? '−' : '') + num(Math.abs(x));
+
+function el(tag, attrs = {}, html) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (html != null) n.innerHTML = html;
+  return n;
+}
+function S(parent, tag, attrs = {}, text) {
+  const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (typeof v === 'string' && v.startsWith('var(')) n.style[k] = v;
+    else n.setAttribute(k, v);
+  }
+  if (text != null) n.textContent = text;
+  parent.appendChild(n);
+  return n;
+}
+const scale = (d0, d1, r0, r1) => { const f = v => r0 + (v - d0) / (d1 - d0) * (r1 - r0); f.inv = p => d0 + (p - r0) / (r1 - r0) * (d1 - d0); return f; };
+
+/* Draws axes into an SVG sized to its container; returns scales. */
+function frame(svg, o) {
+  const W = Math.max(260, Math.round(svg.clientWidth || svg.parentNode.clientWidth || 600));
+  const H = o.h || 300, m = Object.assign({ l: 48, r: 16, t: 12, b: 40 }, o.m);
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.height = H + 'px'; svg.replaceChildren();
+  const x = scale(o.x[0], o.x[1], m.l, W - m.r), y = scale(o.y[0], o.y[1], H - m.b, m.t);
+  for (const v of o.yt || []) {
+    S(svg, 'line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: 'var(--grid)' });
+    S(svg, 'text', { x: m.l - 7, y: y(v) + 4, 'text-anchor': 'end' }, o.yf ? o.yf(v) : v);
+  }
+  for (const v of o.xt || []) S(svg, 'text', { x: x(v), y: H - m.b + 17, 'text-anchor': 'middle' }, o.xf ? o.xf(v) : v);
+  S(svg, 'line', { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: 'var(--axis)' });
+  if (o.xl) S(svg, 'text', { x: (m.l + W - m.r) / 2, y: H - 5, 'text-anchor': 'middle' }, o.xl);
+  if (o.yl) S(svg, 'text', { x: 12, y: (m.t + H - m.b) / 2, 'text-anchor': 'middle', transform: `rotate(-90 12 ${(m.t + H - m.b) / 2})` }, o.yl);
+  return { x, y, W, H, m };
+}
+function path(svg, pts, color, extra = {}) {
+  let d = '', pen = false;
+  for (const p of pts) {
+    if (!Number.isFinite(p[1])) { pen = false; continue; }
+    d += (pen ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); pen = true;
+  }
+  return S(svg, 'path', Object.assign({ d, fill: 'none', stroke: color, 'stroke-width': 2.4, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, extra));
+}
+const dot = (svg, cx, cy, color, r = 6) => S(svg, 'circle', { cx, cy, r, fill: color, stroke: 'var(--surface)', 'stroke-width': 2 });
+
+/* pointer position in viewBox units */
+function pointer(svg, ev) {
+  const b = svg.getBoundingClientRect(), v = svg.viewBox.baseVal;
+  return { x: (ev.clientX - b.left) * v.width / b.width, y: (ev.clientY - b.top) * v.height / b.height };
+}
+const tipEl = () => $('#tip');
+function tip(ev, html) {
+  const t = tipEl(); t.innerHTML = html; t.hidden = false;
+  const w = t.offsetWidth, h = t.offsetHeight;
+  t.style.left = Math.max(6, Math.min(innerWidth - w - 6, ev.clientX + 14)) + 'px';
+  t.style.top = Math.max(6, ev.clientY - h - 12) + 'px';
+}
+const hideTip = () => { tipEl().hidden = true; };
+function hover(node, html) {
+  node.addEventListener('pointermove', ev => tip(ev, html));
+  node.addEventListener('pointerleave', hideTip);
+}
+/* crosshair and tooltip across a line chart */
+function crosshair(svg, f, toHtml) {
+  let line = null;
+  svg.onpointermove = ev => {
+    const p = pointer(svg, ev);
+    if (p.x < f.m.l || p.x > f.W - f.m.r) { svg.onpointerleave(); return; }
+    if (!line || !line.isConnected) line = S(svg, 'line', { y1: f.m.t, y2: f.H - f.m.b, stroke: 'var(--ink-2)', 'stroke-width': 1, 'pointer-events': 'none' });
+    const r = toHtml(f.x.inv(p.x));
+    line.setAttribute('x1', f.x(r.x)); line.setAttribute('x2', f.x(r.x));
+    tip(ev, r.html);
+  };
+  svg.onpointerleave = () => { if (line) line.remove(); line = null; hideTip(); };
+}
+/* drag helper: onDown returns a key (or null), onMove receives key and position */
+function draggable(svg, onDown, onMove) {
+  let key = null;
+  svg.addEventListener('pointerdown', ev => {
+    key = onDown(pointer(svg, ev), ev);
+    if (key == null) return;
+    ev.preventDefault(); svg.setPointerCapture(ev.pointerId); onMove(key, pointer(svg, ev));
+  });
+  svg.addEventListener('pointermove', ev => { if (key != null) onMove(key, pointer(svg, ev)); });
+  const end = () => { key = null; };
+  svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+}
+function meter(name, value, color, detail, text) {
+  return `<div class="meter"><div class="head"><span>${name}</span><b>${text ?? fmt(value)}</b></div>
+  <div class="track"><i style="width:${Number.isFinite(value) ? Math.max(0, Math.min(1, value)) * 100 : 0}%;--c:${color}"></i></div>${detail ? `<small>${detail}</small>` : ''}</div>`;
+}
+const statTile = (label, value) => `<div class="stat"><span>${label}</span><b>${value}</b></div>`;
+
+/* ---------- app shell ---------- */
+const App = { cur: 0, renderers: {}, secs: [] };
+const teaching = () => document.body.classList.contains('teach');
+const onRender = (i, fn) => (App.renderers[i] ||= []).push(fn);
+function render() {
+  hideTip();
+  const shown = teaching() ? [App.renderers[App.cur] || []] : Object.values(App.renderers);
+  for (const list of shown) for (const fn of list) fn();
+}
+const visible = node => node && node.getClientRects().length > 0;
+
+function go(i, scroll = true) {
+  App.cur = Math.max(0, Math.min(App.secs.length - 1, i));
+  App.secs.forEach((s, j) => s.hidden = teaching() && j !== App.cur);
+  markStop();
+  $('#prev').disabled = App.cur === 0;
+  $('#next').disabled = App.cur === App.secs.length - 1;
+  $('#next').textContent = App.cur === App.secs.length - 1 ? 'End of the week' : 'Next stop: ' + App.secs[App.cur + 1].dataset.short;
+  try { if (scroll) history.replaceState(null, '', '#stop' + App.cur); } catch (e) { /* sandboxed preview */ }
+  if (scroll) teaching() ? window.scrollTo(0, 0) : App.secs[App.cur].scrollIntoView({ behavior: 'instant' });
+  render(); updateClock();
+}
+
+function markStop() {
+  $$('.stopbtn').forEach((b, j) => {
+    b.classList.toggle('here', j === App.cur); b.classList.toggle('done', j < App.cur);
+    j === App.cur ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current');
+  });
+  const here = $$('.stopbtn')[App.cur], route = $('#route');
+  route.scrollLeft = here.offsetLeft - route.offsetLeft - route.clientWidth / 2 + here.offsetWidth / 2;
+}
+addEventListener('scroll', () => {
+  if (teaching() || !App.secs.length) return;
+  let cur = 0;
+  App.secs.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * 0.35) cur = i; });
+  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = App.secs.length - 1;
+  if (cur !== App.cur) { App.cur = cur; markStop(); }
+}, { passive: true });
+
+const Timer = { elapsed: 0, since: null };
+const seconds = () => Timer.elapsed + (Timer.since ? (Date.now() - Timer.since) / 1000 : 0);
+function updateClock() {
+  const s = Math.floor(seconds()), sec = App.secs[App.cur];
+  $('#clock').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  $('#timefill').style.width = Math.min(100, s / 36) + '%';
+  const pace = $('#pace'), a = +sec.dataset.start * 60, b = +sec.dataset.end * 60;
+  pace.classList.remove('late');
+  if (!Timer.since && !Timer.elapsed) pace.textContent = 'Timer not started';
+  else if (s > b) { pace.textContent = `${Math.ceil((s - b) / 60)} min behind plan`; pace.classList.add('late'); }
+  else if (s < a) pace.textContent = `${Math.ceil((a - s) / 60)} min ahead of plan`;
+  else pace.textContent = `${Math.ceil((b - s) / 60)} min left here`;
+}
+
+function setupTabs() {
+  $$('.tabs').forEach(bar => {
+    const sec = bar.closest('.stop'), buttons = $$('[data-tab]', bar);
+    const pick = name => {
+      buttons.forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
+      $$('[data-pane]', sec).forEach(p => p.hidden = p.dataset.pane !== name);
+    };
+    buttons.forEach(b => b.onclick = () => { pick(b.dataset.tab); render(); });
+    pick(buttons[0].dataset.tab);
+  });
+}
+
+function setupShell() {
+  App.secs = $$('.stop');
+  App.secs.forEach((s, i) => {
+    const b = el('button', { class: 'stopbtn' }, `${s.dataset.short}<span class="min">${s.dataset.start}–${s.dataset.end} min</span>`);
+    b.onclick = () => go(i); $('#route').appendChild(b);
+  });
+  $('#prev').onclick = () => go(App.cur - 1);
+  $('#next').onclick = () => go(App.cur + 1);
+  $('#tStart').onclick = () => {
+    if (Timer.since) { Timer.elapsed = seconds(); Timer.since = null; $('#tStart').textContent = 'Resume'; }
+    else { Timer.since = Date.now(); $('#tStart').textContent = 'Pause'; }
+    updateClock();
+  };
+  $('#tReset').onclick = () => { Timer.elapsed = 0; Timer.since = null; $('#tStart').textContent = 'Start class'; updateClock(); };
+  setInterval(updateClock, 200);
+  document.addEventListener('bk:teach', () => go(App.cur, true));
+  document.addEventListener('keydown', ev => {
+    if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if ((ev.key === 'n' || ev.key === 'N') && !(ev.target.matches && ev.target.matches('input, select, textarea'))) return Book.toggleTeach();
+    if (!teaching()) return;
+    const t = ev.target, typing = t.matches && t.matches('input, select, textarea, [data-drag]');
+    if (ev.key === 'PageDown' || (ev.key === 'ArrowRight' && !typing)) { ev.preventDefault(); go(App.cur + 1); }
+    else if (ev.key === 'PageUp' || (ev.key === 'ArrowLeft' && !typing)) { ev.preventDefault(); go(App.cur - 1); }
+  });
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 120); });
+  addEventListener('hashchange', () => { const i = +(location.hash.match(/stop(\d)/) || [])[1]; if (Number.isInteger(i) && i !== App.cur) go(i); });
+
+  $$('.ask .reveal').forEach(b => b.onclick = () => {
+    const a = b.parentNode.querySelector('.answer'); a.hidden = !a.hidden;
+    b.textContent = a.hidden ? 'Reveal answer' : 'Hide answer';
+  });
+  $$('.ask.quiz').forEach(q => $$('.opts button', q).forEach((b, i, all) => b.onclick = () => {
+    all.forEach(o => o.classList.remove('right', 'wrong'));
+    b.classList.add(i === +q.dataset.answer ? 'right' : 'wrong');
+    $('.answer', q).hidden = i !== +q.dataset.answer;
+  }));
+  $$('.codebox').forEach(box => {
+    const btn = el('button', {}, 'Copy'); box.appendChild(btn);
+    btn.onclick = () => {
+      const pre = $('pre', box), done = () => { btn.textContent = 'Copied'; setTimeout(() => btn.textContent = 'Copy', 1500); };
+      const fallback = () => { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); try { document.execCommand('copy') ? done() : btn.textContent = 'Press Ctrl+C'; } catch (e) { btn.textContent = 'Press Ctrl+C'; } };
+      navigator.clipboard ? navigator.clipboard.writeText(pre.textContent).then(done, fallback) : fallback();
+    };
+  });
+  $$('details.fold').forEach(d => d.addEventListener('toggle', render));
+}
+
+/* Stops 0 to 5: the brief and classification. */
+
+/* ===== 0: the brief ===== */
+(function () {
+  const rows = [
+    ['#4811', 1.2, 'No', 6, 25, 22], ['#4812', 4.8, 'Yes', 2, 35, 49], ['#4813', 3.1, 'No', 4, 30, 33],
+    ['#4814', 6.0, 'No', 5, 40, 38], ['#4815', 2.4, 'Yes', 1, 28, 36], ['#4816', 5.5, 'Yes', 3, 38, 54]];
+  const status = (p, a) => a <= p ? 'On time' : a - p <= 10 ? 'Slightly late' : 'Very late';
+  const qs = [
+    { q: 'Operations: will it be late?', col: 'Late?', f: r => r[5] > r[4] ? 'Yes' : 'No', out: '<b>Binary classification.</b> Two possible answers. You will judge it with the confusion matrix, accuracy, precision, recall, F1 and curves.' },
+    { q: 'Support: how late?', col: 'Delay level', f: r => status(r[4], r[5]), out: '<b>Multi-class classification.</b> Three possible answers. You will judge it with a 3 × 3 matrix, the classification report, and macro and weighted averages.' },
+    { q: 'App team: how many minutes?', col: 'Actual minutes', f: r => r[5], out: '<b>Regression.</b> The answer is a number. You will judge it with MAE, MSE, RMSE, R² and residual plots.' }];
+  let cur = -1;
+  const draw = () => {
+    const target = cur >= 0 ? qs[cur] : null;
+    $('#briefTable').innerHTML = `<tr><th>Order</th><th>Distance (km)</th><th>Raining</th><th>Free riders</th><th>Promised (min)</th><th>Delivered in (min)</th>${target ? `<th class="target">Target: ${target.col}</th>` : ''}</tr>` +
+      rows.map(r => `<tr>${r.map(v => `<td>${v}</td>`).join('')}${target ? `<td class="target">${target.f(r)}</td>` : ''}</tr>`).join('');
+    $('#briefOut').innerHTML = target ? target.out : 'Pick a team’s question to see what the model has to predict.';
+    $$('#briefQs button').forEach((b, i) => b.setAttribute('aria-pressed', i === cur));
+  };
+  qs.forEach((q, i) => { const b = el('button', {}, q.q); b.onclick = () => { cur = i; draw(); }; $('#briefQs').appendChild(b); });
+  draw();
+})();
+
+/* ===== 1: accuracy trap ===== */
+(function () {
+  const slider = $('#accL');
+  function dots(node, L, tp, fp) {
+    let h = '';
+    for (let i = 0; i < 100; i++) {
+      const late = i < L, miss = late ? i >= tp : (i - L) < fp;
+      h += `<i class="${miss ? 'miss' : ''}" style="--c:var(--${late ? 'late' : 'ontime'})" title="${late ? 'Late' : 'On time'}, ${miss ? 'wrong' : 'correct'}"></i>`;
+    }
+    node.innerHTML = h;
+  }
+  function draw() {
+    const L = +slider.value, tp = Math.round(.7 * L), fp = Math.round(.1 * (100 - L));
+    $('#accLOut').textContent = L;
+    dots($('#dotsLazy'), L, 0, 0); dots($('#dotsReal'), L, tp, fp);
+    const lazy = (100 - L) / 100, real = (tp + 100 - L - fp) / 100;
+    const out = (acc, caught, fa) => `<div class="row" style="gap:28px;align-items:flex-end"><div><div class="big">${pct(acc)}</div><div class="small">accuracy</div></div>
+      <div><div class="big">${caught}/${L}</div><div class="small">late orders caught</div></div><div><div class="big">${fa}</div><div class="small">false alarms</div></div></div>`;
+    $('#outLazy').innerHTML = out(lazy, 0, 0); $('#outReal').innerHTML = out(real, tp, fp);
+    const gap = Math.round(Math.abs(lazy - real) * 100), pts = gap === 1 ? 'point' : 'points';
+    $('#accVerdict').innerHTML = lazy > real ? `The do-nothing model <b>wins on accuracy by ${gap} ${pts}</b> while catching <b>none</b> of the late orders.`
+      : lazy === real ? `A tie on accuracy, yet only one of these models catches any late orders.`
+        : `The TiffinTrack model now leads on accuracy by ${gap} ${pts}. It was just as useful when accuracy said otherwise.`;
+    const f = frame($('#accChart'), { h: 260, x: [0, 50], y: [.5, 1], xt: [0, 10, 20, 30, 40, 50], yt: [.5, .6, .7, .8, .9, 1], yf: v => pct(v), xf: v => v + '%', xl: 'Share of orders that are late', m: { r: 20 } });
+    const svg = $('#accChart');
+    path(svg, [[f.x(0), f.y(1)], [f.x(50), f.y(.5)]], 'var(--ink-2)', { 'stroke-dasharray': '7 5' });
+    path(svg, [[f.x(0), f.y(.9)], [f.x(50), f.y(.8)]], 'var(--prec)');
+    S(svg, 'line', { x1: f.x(L), x2: f.x(L), y1: f.m.t, y2: f.H - f.m.b, stroke: 'var(--bag)', 'stroke-width': 3 });
+    dot(svg, f.x(L), f.y(1 - L / 100), 'var(--ink-2)'); dot(svg, f.x(L), f.y(.9 - .2 * L / 100), 'var(--prec)');
+    crosshair(svg, f, v => { const x = Math.max(0, Math.min(50, Math.round(v))); return { x, html: `${x}% late<br>Do-nothing: ${100 - x}%<br>TiffinTrack: ${(90 - .2 * x).toFixed(1)}%` }; });
+  }
+  slider.oninput = draw; onRender(1, draw);
+})();
+
+/* ===== 2: confusion matrix ===== */
+const CELL = {
+  tp: ['True positive', 'We warned the customer, and the order really was late. The apology arrives before the complaint.'],
+  fn: ['False negative', 'We said “on time” but it was late. The customer waits with no warning. Also called a Type II error.'],
+  fp: ['False positive', 'We said “late” but it arrived on time. A coupon and some trust wasted. Also called a Type I error.'],
+  tn: ['True negative', 'We said “on time” and it was. Nothing to do.']
+};
+const isGood = k => k === 'tp' || k === 'tn';
+/* builds a 2x2 grid; layout 'book' puts the positive class first, 'skl' puts class 0 first */
+function matrix2(node, layout, cell, totals) {
+  const order = layout === 'skl' ? [['tn', 'fp'], ['fn', 'tp']] : [['tp', 'fn'], ['fp', 'tn']];
+  const names = layout === 'skl' ? ['On time (0)', 'Late (1)'] : ['Late', 'On time'];
+  node.replaceChildren();
+  node.style.gridTemplateColumns = totals ? 'auto minmax(0,1fr) minmax(0,1fr) 52px' : '';
+  node.appendChild(el('div'));
+  names.forEach(n => node.appendChild(el('div', { class: 'colh' }, `Predicted<br><b>${n}</b>`)));
+  if (totals) node.appendChild(el('div', { class: 'colh' }, 'Total'));
+  order.forEach((row, i) => {
+    node.appendChild(el('div', { class: 'rowh' }, `Actually<br><b>${names[i]}</b>`));
+    row.forEach(k => node.appendChild(cell(k)));
+    if (totals) node.appendChild(el('div', { class: 'tot' }, totals[row[0]] + totals[row[1]]));
+  });
+  if (totals) {
+    node.appendChild(el('div', { class: 'rowh' }, 'Total'));
+    [0, 1].forEach(j => node.appendChild(el('div', { class: 'tot' }, totals[order[0][j]] + totals[order[1][j]])));
+    node.appendChild(el('div', { class: 'tot' }, sum(Object.values(totals))));
+  }
+}
+
+(function () { /* sorting game */
+  const tickets = [[1, 1], [0, 1], [1, 0], [0, 0], [0, 0], [1, 1], [0, 1], [0, 0], [1, 0], [0, 0]]; /* [predicted, actual] */
+  const key = ([p, a]) => p ? (a ? 'tp' : 'fp') : (a ? 'fn' : 'tn');
+  let i = 0, n = { tp: 0, fp: 0, fn: 0, tn: 0 }, misses = 0;
+  const word = v => `<span class="tag"><i class="sw" style="--c:var(--${v ? 'late' : 'ontime'})"></i>${v ? 'Late' : 'On time'}</span>`;
+  function place(k) {
+    if (i >= tickets.length) return;
+    const right = key(tickets[i]);
+    if (k !== right) {
+      misses++; const [p, a] = tickets[i];
+      $('#sortMsg').innerHTML = `<span class="no">Not that box.</span> The model said “${p ? 'late' : 'on time'}”, so it is a ${p ? 'positive' : 'negative'}. Was that ${a === p ? 'right' : 'wrong'}?`;
+      const t = $('#ticket'); t.classList.remove('shake'); void t.offsetWidth; t.classList.add('shake'); return;
+    }
+    n[k]++; i++;
+    $('#sortMsg').innerHTML = `<span class="ok">Correct: ${CELL[k][0].toLowerCase()}.</span> ${CELL[k][1]}`;
+    draw();
+  }
+  function draw() {
+    matrix2($('#sortCM'), 'book', k => {
+      const b = el('button', { class: `cell ${isGood(k) ? 'good' : 'bad'}` }, `<b>${n[k]}</b><span>${CELL[k][0]} (${k.toUpperCase()})</span>`);
+      b.onclick = () => place(k); return b;
+    });
+    if (i < tickets.length) {
+      const [p, a] = tickets[i];
+      $('#ticket').innerHTML = `<h3>Order ${i + 1} of ${tickets.length}</h3><dl><dt>Model predicted</dt><dd>${word(p)}</dd><dt>What happened</dt><dd>${word(a)}</dd></dl>`;
+    } else {
+      const m = binaryMetrics(n);
+      $('#ticket').innerHTML = `<h3>All ${tickets.length} orders sorted</h3><dl><dt>Accuracy</dt><dd>${pct(m.accuracy)}</dd><dt>Precision</dt><dd>${n.tp} ÷ ${n.tp + n.fp} = ${fmt(m.precision)}</dd><dt>Recall</dt><dd>${n.tp} ÷ ${n.tp + n.fn} = ${fmt(m.recall)}</dd><dt>Wrong clicks</dt><dd>${misses}</dd></dl>`;
+    }
+    $('#sortAuto').disabled = i >= tickets.length;
+  }
+  $('#sortAuto').onclick = () => place(key(tickets[i]));
+  $('#sortReset').onclick = () => { i = 0; misses = 0; n = { tp: 0, fp: 0, fn: 0, tn: 0 }; $('#sortMsg').textContent = ''; draw(); };
+  draw();
+})();
+
+(function () { /* read the matrix */
+  const c = { tp: 14, fn: 6, fp: 8, tn: 72 };
+  const defs = [
+    ['Accuracy', 'Of all orders, how many did we get right?', ['tp', 'tn'], ['tp', 'tn', 'fp', 'fn']],
+    ['Precision', 'Of the orders we flagged as late, how many really were?', ['tp'], ['tp', 'fp']],
+    ['Recall', 'Of the orders that really were late, how many did we catch? Also called sensitivity or true positive rate.', ['tp'], ['tp', 'fn']],
+    ['Specificity', 'Of the on-time orders, how many did we leave alone? Also called true negative rate.', ['tn'], ['tn', 'fp']],
+    ['False positive rate', 'Of the on-time orders, how many did we wrongly flag? Equals 1 − specificity.', ['fp'], ['fp', 'tn']],
+    ['False negative rate', 'Of the late orders, how many did we miss? Equals 1 − recall.', ['fn'], ['fn', 'tp']],
+    ['Negative predictive value', 'Of the orders we called on time, how many really were?', ['tn'], ['tn', 'fn']]];
+  let layout = 'book', sel = 1;
+  function draw() {
+    const [name, q, top, bottom] = defs[sel];
+    matrix2($('#readCM'), layout, k => {
+      const cls = top.includes(k) ? 'num' : bottom.includes(k) ? 'den' : 'dim';
+      const b = el('button', { class: `cell ${isGood(k) ? 'good' : 'bad'} ${cls}` }, `<b>${c[k]}</b><span>${k.toUpperCase()}</span>`);
+      b.onclick = () => $('#cellInfo').innerHTML = `<b>${CELL[k][0]}.</b> ${CELL[k][1]}`;
+      return b;
+    }, c);
+    $('#readNote').innerHTML = layout === 'skl' ? 'scikit-learn sorts labels, so class 0 comes first: <b>[[TN, FP], [FN, TP]]</b>' : 'Positive class first: <b>TP sits top left</b>';
+    $$('[data-layout]').forEach(b => b.setAttribute('aria-pressed', b.dataset.layout === layout));
+    $$('#metricChips button').forEach((b, j) => b.setAttribute('aria-pressed', j === sel));
+    const T = a => a.map(k => k.toUpperCase()).join(' + '), V = a => a.map(k => c[k]).join(' + ');
+    const val = sum(top.map(k => c[k])) / sum(bottom.map(k => c[k]));
+    $('#metricInfo').innerHTML = `<h2>${name}</h2><p>${q}</p><div class="formula">(${T(top)}) ÷ (${T(bottom)})</div><div class="formula">(${V(top)}) ÷ (${V(bottom)}) = <b>${fmt(val, 3)}</b></div><div class="big" style="margin-top:14px">${pct(val, 1)}</div>`;
+  }
+  defs.forEach((d, j) => { const b = el('button', {}, d[0]); b.onclick = () => { sel = j; draw(); }; $('#metricChips').appendChild(b); });
+  $$('[data-layout]').forEach(b => b.onclick = () => { layout = b.dataset.layout; draw(); });
+  draw();
+})();
+
+/* ===== 3: threshold, F-beta, cost ===== */
+let TH = 0.5;
+const setTH = t => { TH = Math.round(Math.max(0, Math.min(1, t)) * 100) / 100; render(); };
+const syncSliders = () => {
+  $$('.thrSlider').forEach(s => s.value = TH);
+  $$('#thrOut,#thr2Out,#thr3Out').forEach(o => o.textContent = TH.toFixed(2));
+};
+$$('.thrSlider').forEach(s => s.oninput = () => setTH(+s.value));
+const GRID = Array.from({ length: 101 }, (_, i) => i / 100);
+
+(function () {
+  const strip = $('#strip'); let sf = null;
+  /* stack dots so they do not overlap */
+  function swarm(list, x, r) {
+    const placed = [];
+    return [...list].sort((a, b) => a.s - b.s).map(o => {
+      const px = x(o.s); let k = 0, off = 0;
+      for (; k < 60; k++) {
+        off = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (r * 1.45);
+        if (!placed.some(q => (q.px - px) ** 2 + (q.off - off) ** 2 < (2 * r + .6) ** 2)) break;
+      }
+      const d = { o, px, off }; placed.push(d); return d;
+    });
+  }
+  function drawStrip() {
+    const narrow = (strip.clientWidth || 600) < 520, H = narrow ? 340 : 300, r = narrow ? 3.6 : 5;
+    const f = sf = frame(strip, { h: H, x: [0, 1], y: [0, 1], xt: [0, .2, .4, .6, .8, 1], xf: v => v.toFixed(1), xl: 'Model score for “late”', m: { l: 14, r: 14, t: 24 } });
+    const split = 95;
+    S(strip, 'rect', { x: f.x(TH), y: f.m.t, width: Math.max(0, f.x(1) - f.x(TH)), height: H - f.m.t - f.m.b, fill: 'var(--bag)', opacity: .14 });
+    S(strip, 'text', { x: f.x(0), y: f.m.t + 12, class: 'strong' }, 'Actually late');
+    S(strip, 'text', { x: f.x(0), y: split + 20, class: 'strong' }, 'Actually on time');
+    S(strip, 'line', { x1: f.m.l, x2: f.W - f.m.r, y1: split, y2: split, stroke: 'var(--grid)' });
+    const lanes = [[ORDERS.filter(o => o.y), 62], [ORDERS.filter(o => !o.y), narrow ? 215 : 188]];
+    for (const [list, cy] of lanes) for (const d of swarm(list, f.x, r)) {
+      const flag = d.o.s >= TH - 1e-9, wrong = flag !== !!d.o.y, col = d.o.y ? 'var(--late)' : 'var(--ontime)';
+      const g = S(strip, 'g');
+      S(g, 'circle', { cx: d.px, cy: cy + d.off, r: wrong ? r - 1 : r, fill: wrong ? 'var(--surface)' : col, stroke: wrong ? col : 'var(--surface)', 'stroke-width': wrong ? 2.4 : 1 });
+      if (wrong) S(g, 'circle', { cx: d.px, cy: cy + d.off, r: 1.3, fill: 'var(--ink)' });
+      hover(g, `Score ${d.o.s.toFixed(2)}<br>${d.o.y ? 'Actually late' : 'Actually on time'}, flagged ${flag ? 'late' : 'on time'}<br><b>${flag ? (d.o.y ? 'True positive' : 'False positive') : (d.o.y ? 'False negative' : 'True negative')}</b>`);
+    }
+    S(strip, 'line', { x1: f.x(TH), x2: f.x(TH), y1: f.m.t - 8, y2: H - f.m.b, stroke: 'var(--ink)', 'stroke-width': 3 });
+    S(strip, 'rect', { x: f.x(TH) - 9, y: f.m.t - 18, width: 18, height: 14, rx: 4, fill: 'var(--bag)', stroke: 'var(--ink)', 'stroke-width': 1.5 });
+    const right = TH < .72;
+    S(strip, 'text', { x: f.x(TH) + (right ? 14 : -14), y: f.m.t - 7, class: 'strong', 'text-anchor': right ? 'start' : 'end' }, 'Flagged late →');
+  }
+  draggable(strip, () => 'th', (_, p) => { if (sf) setTH(sf.x.inv(p.x)); });
+
+  const series = GRID.map(t => ({ t, ...binaryMetrics(counts(ORDERS, t)) }));
+  const missions = [
+    { text: 'Catch at least 90% of late orders with the best precision you can.', ok: m => m.recall >= .9 - 1e-9, key: m => m.precision, name: 'precision' },
+    { text: 'Raise no more than 2 false alarms, and catch as many late orders as you can.', ok: (m, c) => c.fp <= 2, key: m => m.recall, name: 'recall' },
+    { text: 'Find the threshold with the highest F1.', ok: () => true, key: m => m.f1, name: 'F1' }];
+  missions.forEach(ms => ms.best = Math.max(...GRID.map(t => { const c = counts(ORDERS, t), m = binaryMetrics(c); return ms.ok(m, c) && Number.isFinite(ms.key(m)) ? ms.key(m) : -1; })));
+  let active = 0; const solved = [false, false, false];
+  missions.forEach((ms, i) => {
+    const b = el('button', {}, `<span class="tick"></span><span>${ms.text}</span>`);
+    b.onclick = () => { active = i; draw(); }; $('#missions').appendChild(b);
+  });
+
+  function draw() {
+    if (!visible(strip)) return;
+    drawStrip();
+    const c = counts(ORDERS, TH), m = binaryMetrics(c);
+    matrix2($('#thrCM'), 'book', k => el('div', { class: `cell ${isGood(k) ? 'good' : 'bad'}` }, `<b>${c[k]}</b><span>${k.toUpperCase()}</span>`));
+    $('#thrMeters').innerHTML =
+      meter('Precision', m.precision, 'var(--prec)', c.tp + c.fp ? `${c.tp} ÷ (${c.tp} + ${c.fp})` : 'Nothing flagged, so precision is undefined') +
+      meter('Recall', m.recall, 'var(--rec)', `${c.tp} ÷ (${c.tp} + ${c.fn})`) +
+      meter('F1', m.f1, 'var(--f1)', `2×${c.tp} ÷ (2×${c.tp} + ${c.fp} + ${c.fn})`) +
+      meter('Accuracy', m.accuracy, 'var(--ink-2)', `(${c.tp} + ${c.tn}) ÷ 100`);
+    const svg = $('#thrChart');
+    const f = frame(svg, { h: 290, x: [0, 1], y: [0, 1], xt: [0, .2, .4, .6, .8, 1], xf: v => v.toFixed(1), yt: [0, .25, .5, .75, 1], xl: 'Threshold' });
+    const line = (k, col, extra) => path(svg, series.map(s => [f.x(s.t), f.y(s[k])]), col, extra);
+    line('accuracy', 'var(--ink-2)', { 'stroke-dasharray': '6 5', 'stroke-width': 2 });
+    line('precision', 'var(--prec)'); line('recall', 'var(--rec)'); line('f1', 'var(--f1)');
+    S(svg, 'line', { x1: f.x(TH), x2: f.x(TH), y1: f.m.t, y2: f.H - f.m.b, stroke: 'var(--ink)', 'stroke-width': 2 });
+    [['precision', 'var(--prec)'], ['recall', 'var(--rec)'], ['f1', 'var(--f1)']].forEach(([k, col]) => { if (Number.isFinite(m[k])) dot(svg, f.x(TH), f.y(m[k]), col, 5.5); });
+    crosshair(svg, f, v => { const s = series[Math.max(0, Math.min(100, Math.round(v * 100)))]; return { x: s.t, html: `Threshold ${s.t.toFixed(2)}<br>Precision ${fmt(s.precision)}<br>Recall ${fmt(s.recall)}<br>F1 ${fmt(s.f1)}<br>Accuracy ${fmt(s.accuracy)}` }; });
+    svg.onclick = ev => setTH(f.x.inv(pointer(svg, ev).x));
+
+    const ms = missions[active], ok = ms.ok(m, c), val = ms.key(m), win = ok && val >= ms.best - 1e-9;
+    if (win) solved[active] = true;
+    $$('#missions button').forEach((b, i) => { b.setAttribute('aria-pressed', i === active); b.classList.toggle('done', solved[i]); $('.tick', b).textContent = solved[i] ? '✓' : ''; });
+    $('#missionMsg').innerHTML = win ? `<span class="ok">Solved.</span> Best possible ${ms.name} here is ${fmt(ms.best)}, at threshold ${TH.toFixed(2)}.`
+      : !ok ? `Condition not met yet: ${active === 0 ? 'recall is ' + fmt(m.recall) : c.fp + ' false alarms'}.`
+        : `Condition met. ${ms.name} is ${fmt(val)}; you can do better.`;
+  }
+  onRender(3, syncSliders); onRender(3, draw);
+
+  /* harmonic mean and F-beta */
+  const fP = $('#fP'), fR = $('#fR'), beta = $('#beta');
+  function drawF() {
+    const p = +fP.value, r = +fR.value, b = 2 ** +beta.value, f1 = fbeta(p, r, 1), am = (p + r) / 2, fb = fbeta(p, r, b);
+    const bs = String(+b.toFixed(2));
+    $('#fPOut').textContent = p.toFixed(2); $('#fROut').textContent = r.toFixed(2); $('#betaOut').textContent = bs;
+    $('#meanBars').innerHTML = meter('Plain (arithmetic) average', am, 'var(--ink-2)') + meter('F1 (harmonic mean)', f1, 'var(--f1)');
+    $('#f1Formula').textContent = `F1 = 2 × ${p.toFixed(2)} × ${r.toFixed(2)} ÷ (${p.toFixed(2)} + ${r.toFixed(2)}) = ${f1.toFixed(3)}`;
+    $('#fbVal').textContent = fb.toFixed(3);
+    $('#fbText').innerHTML = b > 1 ? `F${bs} leans towards <b>recall</b>. Use it when misses hurt more than false alarms.` : b < 1 ? `F${bs} leans towards <b>precision</b>. Use it when false alarms hurt more than misses.` : 'F1 treats precision and recall as equally important.';
+    $('#fbFormula').textContent = 'Fβ = (1 + β²) × P × R ÷ (β² × P + R)';
+  }
+  [fP, fR, beta].forEach(s => s.oninput = drawF);
+  $$('[data-pr]').forEach(b => b.onclick = () => { const [p, r] = b.dataset.pr.split(','); fP.value = p; fR.value = r; drawF(); });
+  $$('[data-beta]').forEach(b => b.onclick = () => { beta.value = b.dataset.beta; drawF(); });
+  drawF();
+
+  /* cost */
+  const cFN = $('#cFN'), cFP = $('#cFP');
+  const costAt = t => { const c = counts(ORDERS, t); return c.fn * +cFN.value + c.fp * +cFP.value; };
+  const cheapest = () => { const costs = GRID.map(costAt), min = Math.min(...costs); const idx = costs.map((v, i) => v === min ? i : -1).filter(i => i >= 0); return { t: GRID[idx[idx.length >> 1]], min, costs }; };
+  function drawCost() {
+    const a = +cFN.value, b = +cFP.value, best = cheapest(), c = counts(ORDERS, TH), now = costAt(TH);
+    $('#cFNOut').textContent = '₹' + a; $('#cFPOut').textContent = '₹' + b;
+    $('#costOut').innerHTML = `<div class="formula">${c.fn} × ₹${a} + ${c.fp} × ₹${b} = <b>₹${now.toLocaleString('en-IN')}</b></div>
+      <p style="margin-top:10px">Cheapest: <b>₹${best.min.toLocaleString('en-IN')}</b> near threshold <b>${best.t.toFixed(2)}</b>.</p>`;
+    const svg = $('#costChart'); if (!visible(svg)) return;
+    const top = Math.max(...best.costs, 100), step = Math.pow(10, Math.floor(Math.log10(top))), nice = Math.ceil(top / step) * step;
+    const f = frame(svg, { h: 280, x: [0, 1], y: [0, nice], xt: [0, .2, .4, .6, .8, 1], xf: v => v.toFixed(1), yt: [0, nice / 4, nice / 2, nice * 3 / 4, nice], yf: v => '₹' + Math.round(v).toLocaleString('en-IN'), xl: 'Threshold', m: { l: 66 } });
+    const pts = []; GRID.forEach((t, i) => { if (i) pts.push([f.x(t), f.y(best.costs[i - 1])]); pts.push([f.x(t), f.y(best.costs[i])]); });
+    path(svg, pts, 'var(--ontime)');
+    S(svg, 'line', { x1: f.x(TH), x2: f.x(TH), y1: f.m.t, y2: f.H - f.m.b, stroke: 'var(--ink)', 'stroke-width': 2 });
+    dot(svg, f.x(TH), f.y(now), 'var(--ink)');
+    S(svg, 'circle', { cx: f.x(best.t), cy: f.y(best.min), r: 9, fill: 'none', stroke: 'var(--good)', 'stroke-width': 3 });
+    S(svg, 'text', { x: f.x(best.t), y: f.y(best.min) - 15, 'text-anchor': 'middle', class: 'strong' }, 'cheapest');
+    crosshair(svg, f, v => { const i = Math.max(0, Math.min(100, Math.round(v * 100))); return { x: GRID[i], html: `Threshold ${GRID[i].toFixed(2)}<br>Cost ₹${best.costs[i].toLocaleString('en-IN')}` }; });
+    svg.onclick = ev => setTH(f.x.inv(pointer(svg, ev).x));
+  }
+  [cFN, cFP].forEach(s => s.oninput = drawCost);
+  $('#costJump').onclick = () => setTH(cheapest().t);
+  onRender(3, drawCost);
+})();
+
+/* ===== 4: ROC, PR, pairs, log loss ===== */
+(function () {
+  const models = { coin: 'Coin toss', ours: 'TiffinTrack model', strong: 'A stronger model' };
+  let kind = 'ours', data = modelScores(kind), drawn = 0, wins = 0;
+  const r = rng(99);
+  Object.entries(models).forEach(([k, name]) => {
+    const b = el('button', { 'data-model': k }, name);
+    b.onclick = () => { kind = k; data = modelScores(k); drawn = wins = 0; $('#pairMsg').textContent = ''; render(); };
+    $('#modelPick').appendChild(b);
+  });
+  function square(svg, xl, yl) {
+    const w = Math.min(430, svg.parentNode.clientWidth - 36);
+    return frame(svg, { h: Math.max(250, Math.min(360, w)), x: [0, 1], y: [0, 1.02], xt: [0, .25, .5, .75, 1], yt: [0, .25, .5, .75, 1], xl, yl, m: { l: 54 } });
+  }
+  function pairStats() {
+    $('#pairStats').innerHTML = statTile('Pairs drawn', drawn) + statTile('Late order scored higher', wins) +
+      statTile('Share of pairs', drawn ? fmt(wins / drawn, 3) : '–') + statTile('ROC AUC', fmt(rocAuc(data), 3));
+  }
+  function draw() {
+    $$('[data-model]').forEach(b => b.setAttribute('aria-pressed', b.dataset.model === kind));
+    const pts = curve(data), c = counts(data, TH), m = binaryMetrics(c);
+    let svg = $('#roc'), f = square(svg, 'False positive rate', 'Recall (true positive rate)');
+    S(svg, 'path', { d: 'M' + f.x(0) + ' ' + f.y(0) + pts.map(p => `L${f.x(p.fpr)} ${f.y(p.tpr)}`).join('') + `L${f.x(1)} ${f.y(0)}Z`, fill: 'var(--ontime)', opacity: .1 });
+    path(svg, [[f.x(0), f.y(0)], [f.x(1), f.y(1)]], 'var(--ink-2)', { 'stroke-dasharray': '6 5', 'stroke-width': 1.5 });
+    path(svg, pts.map(p => [f.x(p.fpr), f.y(p.tpr)]), 'var(--ontime)');
+    dot(svg, f.x(m.fpr), f.y(m.recall), 'var(--bag)', 8).style.stroke = 'var(--ink)';
+    $('#rocOut').innerHTML = `<div class="stats">${statTile('ROC AUC', fmt(rocAuc(data), 3))}${statTile('False positive rate here', fmt(m.fpr))}${statTile('Recall here', fmt(m.recall))}</div>`;
+    svg = $('#prc'); f = square(svg, 'Recall', 'Precision');
+    path(svg, [[f.x(0), f.y(.2)], [f.x(1), f.y(.2)]], 'var(--ink-2)', { 'stroke-dasharray': '6 5', 'stroke-width': 1.5 });
+    const step = [];
+    for (let i = 1; i < pts.length; i++) { step.push([f.x(pts[i - 1].tpr), f.y(pts[i].precision)], [f.x(pts[i].tpr), f.y(pts[i].precision)]); }
+    path(svg, step, 'var(--prec)');
+    if (Number.isFinite(m.precision)) dot(svg, f.x(m.recall), f.y(m.precision), 'var(--bag)', 8).style.stroke = 'var(--ink)';
+    $('#prOut').innerHTML = `<div class="stats">${statTile('Average precision', fmt(avgPrecision(data), 3))}${statTile('Precision here', fmt(m.precision))}${statTile('Recall here', fmt(m.recall))}</div>`;
+    pairStats();
+  }
+  function pick() {
+    const pos = data.filter(o => o.y), neg = data.filter(o => !o.y);
+    const a = pos[Math.floor(r() * pos.length)], b = neg[Math.floor(r() * neg.length)];
+    drawn++; wins += a.s > b.s ? 1 : a.s === b.s ? .5 : 0; return [a, b];
+  }
+  $('#pair1').onclick = () => {
+    const [a, b] = pick();
+    $('#pairMsg').innerHTML = `Late order scored <b>${a.s.toFixed(2)}</b>, on-time order scored <b>${b.s.toFixed(2)}</b>. ${a.s > b.s ? '<span class="ok">Ranked correctly.</span>' : '<span class="no">Ranked the wrong way round.</span>'}`;
+    pairStats();
+  };
+  $('#pairMany').onclick = () => { for (let i = 0; i < 2000; i++) pick(); $('#pairMsg').innerHTML = 'The share of correctly ranked pairs settles close to the ROC AUC. That is what AUC means.'; pairStats(); };
+  $('#pairReset').onclick = () => { drawn = wins = 0; $('#pairMsg').textContent = ''; pairStats(); };
+  const ll = $('#ll');
+  function drawLL() {
+    const p = +ll.value, L = -Math.log(p);
+    $('#llOut').textContent = p.toFixed(2); $('#llFormula').textContent = `penalty = −ln(${p.toFixed(2)}) = ${L.toFixed(3)}`;
+    const svg = $('#llChart'); if (!visible(svg)) return;
+    const f = frame(svg, { h: 230, x: [0, 1], y: [0, 5], xt: [0, .25, .5, .75, 1], yt: [0, 1, 2, 3, 4, 5], xl: 'Score given to the late order', yl: 'Penalty' });
+    path(svg, Array.from({ length: 99 }, (_, i) => (i + 1) / 100).map(v => [f.x(v), f.y(-Math.log(v))]), 'var(--late)');
+    dot(svg, f.x(p), f.y(L), 'var(--ink)');
+  }
+  ll.oninput = drawLL;
+  onRender(4, syncSliders); onRender(4, draw); onRender(4, drawLL);
+})();
+
+/* ===== 5: multiclass and classification report ===== */
+(function () {
+  const names = ['On time', 'Slightly late', 'Very late'];
+  const presets = [
+    ['TiffinTrack model', [[63, 5, 2], [6, 12, 2], [2, 4, 4]]],
+    ['Never predicts very late', [[67, 3, 0], [8, 12, 0], [6, 4, 0]]],
+    ['Balanced classes', [[27, 4, 2], [5, 24, 4], [2, 5, 27]]],
+    ['Strong on rare classes', [[52, 12, 6], [1, 18, 1], [0, 1, 9]]],
+    ['Perfect model', [[70, 0, 0], [0, 20, 0], [0, 0, 10]]]];
+  let m, view = 'n', focus = -1, sel = { r: 'mac', k: 'f1' }, preset = 0;
+  const load = i => { preset = i; m = presets[i][1].map(r => [...r]); answered = [null, null, null]; buildMatrix(); draw(); };
+  presets.forEach((p, i) => { const b = el('button', { 'data-preset': i }, p[0]); b.onclick = () => load(i); $('#presets').appendChild(b); });
+  [['n', 'Counts'], ['row', '% of each row (recall)'], ['col', '% of each column (precision)']].forEach(([k, t]) => {
+    const b = el('button', { 'data-view': k }, t); b.onclick = () => { view = k; buildMatrix(); draw(); }; $('#mcView').appendChild(b);
+  });
+  names.forEach((n, i) => { const b = el('button', { 'data-ovr': i }, n); b.onclick = () => { focus = focus === i ? -1 : i; draw(); }; $('#ovr').appendChild(b); });
+
+  let cells = [];
+  function buildMatrix() {
+    const g = $('#mcCM'); g.replaceChildren(); cells = [];
+    g.appendChild(el('div'));
+    names.forEach(n => g.appendChild(el('div', { class: 'colh' }, `Predicted<br><b>${n}</b>`)));
+    names.forEach((n, i) => {
+      g.appendChild(el('div', { class: 'rowh' }, `Actually<br><b>${n}</b>`));
+      cells.push(names.map((c, j) => {
+        const d = el('div', { class: 'cell heat' });
+        if (view === 'n') {
+          const inp = el('input', { type: 'number', min: 0, max: 999, inputmode: 'numeric', 'aria-label': `Actually ${n}, predicted ${c}` });
+          inp.value = m[i][j];
+          inp.oninput = () => { m[i][j] = Math.max(0, Math.min(999, Math.round(+inp.value || 0))); preset = -1; answered = [null, null, null]; draw(); };
+          inp.onblur = () => inp.value = m[i][j];
+          d.appendChild(inp);
+        } else d.appendChild(el('b'));
+        d.appendChild(el('span'));
+        g.appendChild(d); return d;
+      }));
+    });
+  }
+  const sel_ = (r, k) => sel.r === r && sel.k === k;
+  function info(R) {
+    const { r, k } = sel; let title, text, lines = [], hi = () => '';
+    const nm = { precision: 'precision', recall: 'recall', f1: 'F1', support: 'support' }[k];
+    if (typeof r === 'number') {
+      const c = R.cls[r], n = names[r];
+      title = `${n}: ${nm}`;
+      if (k === 'precision') { text = `Of ${c.predicted} orders predicted “${n}”, ${c.tp} really were. Read down the column.`; lines = [c.predicted ? `${c.tp} ÷ ${c.predicted} = ${fmt(c.precision, 3)}` : 'Nothing predicted as this class: scikit-learn reports 0 and warns you']; hi = (i, j) => j === r ? (i === r ? 'num' : 'den') : 'dim'; }
+      else if (k === 'recall') { text = `Of ${c.support} orders that really were “${n}”, the model found ${c.tp}. Read along the row.`; lines = [c.support ? `${c.tp} ÷ ${c.support} = ${fmt(c.recall, 3)}` : 'No real examples: reported as 0']; hi = (i, j) => i === r ? (j === r ? 'num' : 'den') : 'dim'; }
+      else if (k === 'f1') { text = 'Harmonic mean of this row’s precision and recall.'; lines = [`2 × ${fmt(c.precision, 3)} × ${fmt(c.recall, 3)} ÷ (${fmt(c.precision, 3)} + ${fmt(c.recall, 3)}) = ${fmt(c.f1, 3)}`]; hi = (i, j) => i === r && j === r ? 'num' : (i === r || j === r) ? 'den' : 'dim'; }
+      else { text = `The number of orders that really were “${n}”: the row total. It does not depend on the model’s predictions.`; lines = [`${m[r].join(' + ')} = ${c.support}`]; hi = i => i === r ? 'num' : 'dim'; }
+    } else if (r === 'acc') {
+      title = k === 'support' ? 'Total support' : 'Accuracy';
+      if (k === 'support') { text = 'All orders in the test set.'; lines = [`${R.cls.map(c => c.support).join(' + ')} = ${R.total}`]; }
+      else { text = 'The diagonal divided by everything. Micro precision, recall and F1 are this same number here.'; lines = [`(${m.map((x, i) => x[i]).join(' + ')}) ÷ ${R.total} = ${fmt(R.accuracy, 3)}`]; hi = (i, j) => i === j ? 'num' : 'den'; }
+    } else {
+      const w = r === 'wei'; title = `${w ? 'Weighted' : 'Macro'} average ${nm}`;
+      if (k === 'support') { title = 'Support'; text = 'The total number of orders. Averages are not applied to support.'; lines = [`${R.total}`]; }
+      else if (w) { text = 'Each class’s score counts in proportion to its support.'; lines = [`(${R.cls.map(c => `${fmt(c[k], 3)}×${c.support}`).join(' + ')}) ÷ ${R.total}`, `= ${fmt(R.weighted[k], 3)}`]; }
+      else { text = `A plain mean of the three class values. Every class counts equally.${k === 'f1' ? ' It is the mean of the F1 scores, not the F1 of the average precision and recall.' : ''}`; lines = [`(${R.cls.map(c => fmt(c[k], 3)).join(' + ')}) ÷ 3 = ${fmt(R.macro[k], 3)}`]; }
+    }
+    return { html: `<h3>${title}</h3><p>${text}</p>${lines.map(l => `<div class="formula">${l}</div>`).join('')}`, hi };
+  }
+  function draw() {
+    const R = report(m), I = info(R);
+    $$('[data-preset]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.preset === preset));
+    $$('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view));
+    $$('[data-ovr]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.ovr === focus));
+    $('#mcNote').textContent = view === 'n' ? 'Rows: actual. Columns: predicted. Edit any count.' : view === 'row' ? 'Each row adds to 100%. The diagonal is each class’s recall.' : 'Each column adds to 100%. The diagonal is each class’s precision.';
+    cells.forEach((row, i) => row.forEach((d, j) => {
+      const share = view === 'col' ? zdiv(m[i][j], R.cls[j].predicted) : zdiv(m[i][j], R.cls[i].support);
+      const label = $('span', d), strong = $('b', d);
+      let cls = 'cell';
+      if (focus >= 0) {
+        const t = i === focus ? (j === focus ? 'TP' : 'FN') : (j === focus ? 'FP' : 'TN');
+        cls += t === 'TP' || t === 'TN' ? ' good' : ' bad'; label.textContent = t; d.style.removeProperty('--h');
+      } else {
+        cls += ' heat' + (share > .72 ? ' hot' : ''); d.style.setProperty('--h', Math.round(share * 92) + '%');
+        label.textContent = i === j ? 'correct' : '';
+        const h = I.hi(i, j); if (h) cls += ' ' + h;
+      }
+      d.className = cls;
+      if (strong) strong.textContent = pct(share);
+    }));
+    if (focus >= 0) { const c = R.cls[focus]; $('#ovrOut').innerHTML = `<b>${names[focus]}</b> against the rest: TP ${c.tp}, FP ${c.fp}, FN ${c.fn}, TN ${c.tn}. Click the class again to return.`; }
+    else $('#ovrOut').textContent = '';
+
+    const btn = (r, k, text) => `<td><button data-r="${r}" data-k="${k}" aria-pressed="${sel_(r, k)}">${text}</button></td>`;
+    const row = (label, r, o, support) => `<tr><td>${label}</td>${['precision', 'recall', 'f1'].map(k => btn(r, k, pyfix(o[k]))).join('')}${btn(r, 'support', support)}</tr>`;
+    $('#report').innerHTML = `<tr><th></th><th>precision</th><th>recall</th><th>f1-score</th><th>support</th></tr>
+      ${R.cls.map((c, i) => row(names[i], i, c, c.support)).join('')}<tr class="gap"><td colspan="5"></td></tr>
+      <tr><td>accuracy</td><td></td><td></td>${btn('acc', 'f1', pyfix(R.accuracy))}${btn('acc', 'support', R.total)}</tr>
+      ${row('macro avg', 'mac', R.macro, R.total)}${row('weighted avg', 'wei', R.weighted, R.total)}`;
+    $$('#report button').forEach(b => b.onclick = () => {
+      sel = { r: isNaN(+b.dataset.r) ? b.dataset.r : +b.dataset.r, k: b.dataset.k }; focus = -1; draw();
+      $(`#report button[data-r="${sel.r}"][data-k="${sel.k}"]`).focus({ preventScroll: true });
+    });
+    $('#repInfo').innerHTML = I.html;
+
+    const cols = ['var(--ontime)', 'var(--f1)', 'var(--prec)'];
+    $('#classF1').innerHTML = R.cls.map((c, i) => meter(`${names[i]} F1 <small>(support ${c.support})</small>`, c.f1, cols[i])).join('');
+    const bar = (title, weights, value) => `<div style="display:flex;justify-content:space-between"><b>${title}</b><b>${pyfix(value)}</b></div><div class="wbar" role="img" aria-label="${title} weights">${weights.map((w, i) => w > 0 ? `<div style="flex:${w} 1 0;--c:${['#1d5fa8', '#8a5c00', '#5338b5'][i]}" title="${names[i]}: weight ${pct(w)}">${w > .12 ? pct(w) : ''}</div>` : '').join('')}</div>`;
+    $('#avgBars').innerHTML = `<p class="small" style="margin-top:14px">How much each class counts (left to right: on time, slightly late, very late)</p>` +
+      bar('Macro F1', [1 / 3, 1 / 3, 1 / 3], R.macro.f1) + bar('Weighted F1', R.cls.map(c => zdiv(c.support, R.total)), R.weighted.f1) +
+      `<p class="small" style="margin:0">Accuracy ${pyfix(R.accuracy)}. Gap between weighted and macro F1: ${fmt(Math.abs(R.weighted.f1 - R.macro.f1))}.</p>`;
+    drawQs(R);
+    $('#mcCode').textContent = `import numpy as np
+from sklearn.metrics import classification_report, confusion_matrix, f1_score
+
+names = ["On time", "Slightly late", "Very late"]
+cm = np.array(${JSON.stringify(m).replace(/\],\[/g, '], [')})
+
+# rebuild one label per order from the matrix
+y_true = np.repeat([0, 0, 0, 1, 1, 1, 2, 2, 2], cm.ravel())
+y_pred = np.repeat([0, 1, 2, 0, 1, 2, 0, 1, 2], cm.ravel())
+
+print(confusion_matrix(y_true, y_pred))
+print(classification_report(y_true, y_pred, target_names=names, zero_division=0))
+
+for avg in ["macro", "weighted", "micro"]:
+    print(avg, f1_score(y_true, y_pred, average=avg, zero_division=0))`;
+  }
+  let answered = [null, null, null];
+  function drawQs(R) {
+    const argbest = (key, sign) => { const v = R.cls.map(c => c[key]), t = sign > 0 ? Math.max(...v) : Math.min(...v); return v.map(x => Math.abs(x - t) < 1e-9); };
+    const gap = R.weighted.f1 - R.macro.f1, sup = R.cls.map(c => c.support);
+    let why = Math.abs(gap) < .005 ? 2 : gap > 0 ? 0 : 1;
+    const qs = [
+      { q: 'Which class does the model miss most often (lowest recall)?', o: names, a: argbest('recall', -1), why: `Recalls: ${R.cls.map((c, i) => names[i] + ' ' + fmt(c.recall)).join(', ')}.` },
+      { q: 'When the model names a class, for which one can you trust it most?', o: names, a: argbest('precision', 1), why: `Precisions: ${R.cls.map((c, i) => names[i] + ' ' + fmt(c.precision)).join(', ')}.` },
+      { q: 'What explains the difference between weighted F1 and macro F1 here?', o: ['Classes with more support score higher', 'Classes with less support score higher', 'There is practically no difference'], a: [0, 1, 2].map(i => i === why), why: `Macro ${fmt(R.macro.f1, 3)}, weighted ${fmt(R.weighted.f1, 3)}. Support: ${sup.join(', ')}.` }];
+    const box = $('#mcQs'); box.replaceChildren();
+    qs.forEach((q, n) => {
+      const d = el('div', { style: 'margin-bottom:12px' }, `<p style="margin-bottom:6px"><b>${q.q}</b></p><div class="opts"></div><div class="feedback" aria-live="polite"></div>`);
+      q.o.forEach((o, i) => {
+        const b = el('button', {}, o);
+        if (answered[n] === i) { b.classList.add(q.a[i] ? 'right' : 'wrong'); $('.feedback', d).innerHTML = q.a[i] ? q.why : 'Check the report again.'; }
+        b.onclick = () => { answered[n] = i; drawQs(R); }; $('.opts', d).appendChild(b);
+      });
+      box.appendChild(d);
+    });
+  }
+  load(0);
+})();
+
+/* Stops 6 to 8: regression and wrap-up. */
+const ACT = [22, 28, 35, 31, 45, 26, 39, 52], PRED = [25, 26, 31, 33, 41, 27, 44, 47];
+const diamond = (svg, x, y, r, color) => S(svg, 'path', { d: `M${x} ${y - r}L${x + r} ${y}L${x} ${y + r}L${x - r} ${y}Z`, fill: color, stroke: 'var(--surface)', 'stroke-width': 2 });
+
+/* ===== 6a: order by order ===== */
+(function () {
+  const svg = $('#regChart'), LOW = 10;
+  let act, pred, top, squares = false, sel = 'mae', preset = 'base', f = null;
+  function load(name) {
+    preset = name; act = [...ACT]; pred = [...PRED]; top = 70;
+    if (name === 'rain') { act[7] += 35; top = 100; }
+    if (name === 'even') pred = act.map((a, i) => a + (i % 2 ? -4 : 4));
+    if (name === 'spike') { pred = [...act]; pred[7] = act[7] - 32; }
+    if (name === 'bias') pred = act.map(a => a + 5);
+    draw();
+  }
+  const metrics = {
+    mae: ['MAE', m => fmt(m.mae), 'Mean absolute error', 'The average size of a miss, in minutes.', m => [`(${m.ae.map(num).join(' + ')}) ÷ ${m.ae.length} = ${fmt(m.mae)} min`]],
+    mse: ['MSE', m => fmt(m.mse, 1), 'Mean squared error', 'Square each miss, then average. Big misses count far more. The unit is minutes².', m => [`(${m.se.map(num).join(' + ')}) ÷ ${m.se.length} = ${fmt(m.mse)} min²`]],
+    rmse: ['RMSE', m => fmt(m.rmse), 'Root mean squared error', 'The square root of MSE, back in minutes. Read it as a typical miss that gives extra weight to large ones.', m => [`√${fmt(m.mse)} = ${fmt(m.rmse)} min`, `RMSE ÷ MAE = ${fmt(m.rmse / m.mae)}  (1.00 means every miss is the same size)`]],
+    medae: ['Median AE', m => fmt(m.medae), 'Median absolute error', 'The middle miss. Half are smaller. Outliers barely move it.', m => [`middle of [${[...m.ae].sort((a, b) => a - b).map(num).join(', ')}] = ${fmt(m.medae)} min`]],
+    mape: ['MAPE', m => fmt(m.mape, 1) + '%', 'Mean absolute percentage error', 'Each miss as a share of the actual time. A 5 minute miss is 25% of a 20 minute order but 10% of a 50 minute one. Undefined when an actual value is zero.', (m) => [`mean of |error| ÷ actual = (${m.ae.map((v, i) => pct(v / act[i])).join(' + ')}) ÷ 8`, `= ${fmt(m.mape, 1)}%`]],
+    max: ['Max error', m => num(m.max), 'Max error', 'The single worst miss. Useful when a promise must never be broken badly.', m => [`largest of [${m.ae.map(num).join(', ')}] = ${num(m.max)} min`]],
+    bias: ['Mean error', m => signed(+m.bias.toFixed(2)), 'Mean error (bias)', 'Keeps the sign, so misses cancel. Positive: we predict too low on average. Negative: too high. It is a check for bias, never a measure of accuracy.', m => [`(${m.e.map(signed).join(', ')}) averaged = ${signed(+m.bias.toFixed(2))} min`]]
+  };
+  function draw() {
+    const m = regMetrics(act, pred);
+    $$('[data-reg]').forEach(b => b.setAttribute('aria-pressed', b.dataset.reg === preset));
+    $('#sqBtn').setAttribute('aria-pressed', squares);
+    const box = $('#regStats'); box.replaceChildren();
+    Object.entries(metrics).forEach(([k, d]) => {
+      const b = el('button', { class: 'stat', 'aria-pressed': k === sel, 'data-metric': k }, `<span>${d[0]}</span><b>${d[1](m)}</b>`);
+      b.onclick = () => { sel = k; draw(); $(`[data-metric="${k}"]`).focus({ preventScroll: true }); }; box.appendChild(b);
+    });
+    const d = metrics[sel];
+    $('#regInfo').innerHTML = `<h3>${d[2]}</h3><p>${d[3]}</p>${d[4](m).map(l => `<div class="formula">${l}</div>`).join('')}`;
+    $('#regTable').innerHTML = `<tr><th>Order</th><th>Actual</th><th>Predicted</th><th>Error (actual − predicted)</th><th>|error|</th><th>error²</th><th>Share of total error²</th></tr>` +
+      act.map((a, i) => `<tr><td>${i + 1}</td><td>${num(a)}</td><td>${num(pred[i])}</td><td>${signed(m.e[i])}</td><td>${num(m.ae[i])}</td><td>${num(m.se[i])}</td><td>${m.ssres ? pct(m.se[i] / m.ssres) : '–'}</td></tr>`).join('') +
+      `<tr><th>Total</th><th></th><th></th><th>${signed(sum(m.e))}</th><th>${num(sum(m.ae))}</th><th>${num(m.ssres)}</th><th></th></tr>`;
+    if (!visible(svg)) return;
+    const focused = document.activeElement && document.activeElement.getAttribute && svg.contains(document.activeElement) ? document.activeElement.getAttribute('data-i') : null;
+    const yt = []; for (let v = LOW; v <= top; v += 10) yt.push(v);
+    f = frame(svg, { h: 340, x: [.4, 8.8], y: [LOW, top], xt: [1, 2, 3, 4, 5, 6, 7, 8], yt, xl: 'Order', yl: 'Delivery time (min)', m: { l: 52 } });
+    act.forEach((a, i) => {
+      const x = f.x(i + 1), ya = f.y(a), yp = f.y(pred[i]), side = Math.abs(ya - yp);
+      if (squares && side > 0) {
+        const left = x + side > f.W - 2;
+        S(svg, 'rect', { x: left ? x - side : x, y: Math.min(ya, yp), width: side, height: side, fill: 'var(--bad)', 'fill-opacity': .14, stroke: 'var(--bad)', 'stroke-width': 1.2 });
+      }
+      S(svg, 'line', { x1: x, x2: x, y1: ya, y2: yp, stroke: 'var(--bad)', 'stroke-width': 3 });
+    });
+    act.forEach((a, i) => {
+      const x = f.x(i + 1), ya = f.y(a), yp = f.y(pred[i]);
+      dot(svg, x, ya, 'var(--ink)', 6.5);
+      const g = S(svg, 'g', { class: 'grab', tabindex: 0, 'data-drag': 1, 'data-i': i, role: 'slider', 'aria-label': `Prediction for order ${i + 1}`, 'aria-valuemin': LOW, 'aria-valuemax': top, 'aria-valuenow': pred[i] });
+      S(g, 'circle', { cx: x, cy: yp, r: 15, fill: 'transparent' });
+      diamond(g, x, yp, 9, 'var(--prec)');
+      hover(g, `Order ${i + 1}<br>Actual ${num(a)} min<br>Predicted ${num(pred[i])} min<br>Error ${signed(a - pred[i])}`);
+      g.onkeydown = ev => {
+        const step = ev.key === 'ArrowUp' ? 1 : ev.key === 'ArrowDown' ? -1 : 0;
+        if (!step) return; ev.preventDefault(); pred[i] = Math.max(LOW, Math.min(top, pred[i] + step)); preset = ''; draw();
+      };
+      if (focused === String(i)) g.focus({ preventScroll: true });
+    });
+  }
+  draggable(svg, p => {
+    if (!f) return null;
+    let best = null, bd = 24;
+    pred.forEach((v, i) => { const d = Math.hypot(p.x - f.x(i + 1), p.y - f.y(v)); if (d < bd) { bd = d; best = i; } });
+    return best;
+  }, (i, p) => { hideTip(); pred[i] = Math.round(Math.max(LOW, Math.min(top, f.y.inv(p.y)))); preset = ''; draw(); });
+  $$('[data-reg]').forEach(b => b.onclick = () => load(b.dataset.reg));
+  $('#sqBtn').onclick = () => { squares = !squares; draw(); };
+  onRender(6, draw); load('base');
+})();
+
+/* ===== 6b: fit a line ===== */
+(function () {
+  const base = [[.8, 17], [1.5, 18], [2.1, 23], [2.8, 22], [3.4, 29], [4, 28], [4.6, 35], [5.2, 34], [6.1, 41], [6.8, 40], [7.5, 47], [8.4, 50]];
+  const bike = [7.8, 88], X1 = 1, X2 = 8.5, svg = $('#fitChart');
+  let h = [35, 30], showO = false, showL = false, out = false, f = null;
+  const line = () => { const b = (h[1] - h[0]) / (X2 - X1); return { a: h[0] - b * X1, b }; };
+  function draw() {
+    $('#fitOLS').setAttribute('aria-pressed', showO); $('#fitLAD').setAttribute('aria-pressed', showL); $('#fitOut').setAttribute('aria-pressed', out);
+    const pts = out ? base.concat([bike]) : base, y = pts.map(p => p[1]), top = out ? 100 : 70;
+    h = h.map(v => Math.min(v, top));
+    const score = l => regMetrics(y, pts.map(p => l.a + l.b * p[0]));
+    const O = ols(pts), L = lad(pts), mine = line(), bestO = score(O), bestL = score(L), me = score(mine);
+    const eq = l => `${fmt(l.a, 1)} ${l.b < 0 ? '−' : '+'} ${fmt(Math.abs(l.b), 2)} × km`;
+    const row = (name, l, s, shown) => `<tr><td>${name}</td><td>${shown ? eq(l) : 'hidden'}</td><td>${shown ? fmt(s.mae) : '–'}</td><td>${shown ? fmt(s.rmse) : '–'}</td></tr>`;
+    $('#fitTable').innerHTML = '<tr><th>Line</th><th>Minutes =</th><th>MAE</th><th>RMSE</th></tr>' + row('Yours', mine, me, true) + row('Best RMSE', O, bestO, showO) + row('Best MAE', L, bestL, showL);
+    if (!visible(svg)) return;
+    const focused = svg.contains(document.activeElement) ? document.activeElement.getAttribute('data-i') : null;
+    const yt = []; for (let v = 0; v <= top; v += out ? 20 : 10) yt.push(v);
+    f = frame(svg, { h: 360, x: [0, 9.4], y: [0, top], xt: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], yt, xl: 'Distance (km)', yl: 'Delivery time (min)', m: { l: 52 } });
+    const clip = S(S(svg, 'defs'), 'clipPath', { id: 'fitClip' }); S(clip, 'rect', { x: f.m.l, y: f.m.t, width: f.W - f.m.l - f.m.r, height: f.H - f.m.t - f.m.b });
+    const g = S(svg, 'g', { 'clip-path': 'url(#fitClip)' });
+    pts.forEach(p => S(g, 'line', { x1: f.x(p[0]), x2: f.x(p[0]), y1: f.y(p[1]), y2: f.y(mine.a + mine.b * p[0]), stroke: 'var(--bad)', 'stroke-width': 1.5, opacity: .75 }));
+    const draw1 = (l, col, extra) => path(g, [[f.x(0), f.y(l.a)], [f.x(9.4), f.y(l.a + l.b * 9.4)]], col, extra);
+    if (showO) draw1(O, 'var(--late)', { 'stroke-dasharray': '10 6', 'stroke-width': 3 });
+    if (showL) draw1(L, 'var(--rec)', { 'stroke-dasharray': '3 6', 'stroke-width': 3.5 });
+    draw1(mine, 'var(--ink)', { 'stroke-width': 2.5 });
+    pts.forEach((p, i) => { const c = dot(svg, f.x(p[0]), f.y(p[1]), i >= base.length ? 'var(--bad)' : 'var(--ontime)', i >= base.length ? 8 : 6); hover(c, `${p[0]} km, ${p[1]} min${i >= base.length ? '<br>Broken-down bike' : ''}`); });
+    [X1, X2].forEach((xv, i) => {
+      const k = S(svg, 'g', { class: 'grab', tabindex: 0, 'data-drag': 1, 'data-i': i, role: 'slider', 'aria-label': `${i ? 'Right' : 'Left'} end of your line`, 'aria-valuemin': 0, 'aria-valuemax': top, 'aria-valuenow': h[i] });
+      S(k, 'circle', { cx: f.x(xv), cy: f.y(h[i]), r: 17, fill: 'transparent' });
+      S(k, 'rect', { x: f.x(xv) - 9, y: f.y(h[i]) - 9, width: 18, height: 18, rx: 4, fill: 'var(--bag)', stroke: 'var(--ink)', 'stroke-width': 2 });
+      k.onkeydown = ev => { const s = ev.key === 'ArrowUp' ? 1 : ev.key === 'ArrowDown' ? -1 : 0; if (!s) return; ev.preventDefault(); h[i] = Math.max(0, Math.min(top, h[i] + s)); draw(); };
+      if (focused === String(i)) k.focus({ preventScroll: true });
+    });
+  }
+  draggable(svg, p => { if (!f) return null; const d = [X1, X2].map((xv, i) => Math.hypot(p.x - f.x(xv), p.y - f.y(h[i]))); const i = d[0] < d[1] ? 0 : 1; return d[i] < 30 ? i : null; },
+    (i, p) => { h[i] = Math.round(Math.max(0, Math.min(f.y.inv(f.m.t), f.y.inv(p.y))) * 2) / 2; draw(); });
+  $('#fitOLS').onclick = () => { showO = !showO; draw(); };
+  $('#fitLAD').onclick = () => { showL = !showL; draw(); };
+  $('#fitOut').onclick = () => { out = !out; draw(); };
+  onRender(6, draw);
+})();
+
+/* ===== 6c: one guess, 6d: penalties ===== */
+(function () {
+  const times = [18, 22, 24, 25, 27, 29, 31, 36, 58], slider = $('#cst');
+  const maeAt = c => mean(times.map(t => Math.abs(t - c))), mseAt = c => mean(times.map(t => (t - c) ** 2));
+  const grid = Array.from({ length: 91 }, (_, i) => 15 + i / 2);
+  let seen = { med: false, mean: false };
+  function draw() {
+    const c = +slider.value; $('#cstOut').textContent = c.toFixed(1);
+    $('#cMaeH').textContent = `MAE at your guess: ${fmt(maeAt(c))} min`;
+    $('#cMseH').textContent = `MSE at your guess: ${fmt(mseAt(c), 1)} min²`;
+    let svg = $('#constDots'); if (!visible(svg)) return;
+    let f = frame(svg, { h: 120, x: [15, 60], y: [0, 1], xt: [15, 20, 25, 30, 35, 40, 45, 50, 55, 60], m: { l: 18, r: 18, b: 28 } });
+    times.forEach(t => hover(dot(svg, f.x(t), f.y(.12), 'var(--ontime)', 7), `${t} min`));
+    const flag = (v, y, text, col) => { S(svg, 'line', { x1: f.x(v), x2: f.x(v), y1: f.y(y), y2: f.y(0), stroke: col, 'stroke-width': 2.5 }); S(svg, 'text', { x: f.x(v), y: f.y(y) - 4, 'text-anchor': 'middle', class: 'strong' }, text); };
+    if (seen.med) flag(27, .4, 'median 27', 'var(--prec)');
+    if (seen.mean) flag(30, .65, 'mean 30', 'var(--late)');
+    flag(c, .86, 'your guess', 'var(--ink)');
+    const plot = (node, fn, ymax, col) => {
+      const s = $(node), g = frame(s, { h: 240, x: [15, 60], y: [0, ymax], xt: [20, 30, 40, 50, 60], yt: [0, ymax / 4, ymax / 2, ymax * 3 / 4, ymax], xl: 'Your guess (min)' });
+      path(s, grid.map(v => [g.x(v), g.y(fn(v))]), col);
+      dot(s, g.x(c), g.y(fn(c)), 'var(--ink)', 6.5);
+      crosshair(s, g, v => { const x = Math.max(15, Math.min(60, Math.round(v * 2) / 2)); return { x, html: `Guess ${x}<br>${node === '#cMae' ? 'MAE' : 'MSE'} ${fmt(fn(x))}` }; });
+      s.onclick = ev => { slider.value = g.x.inv(pointer(s, ev).x); draw(); };
+    };
+    plot('#cMae', maeAt, 32, 'var(--prec)'); plot('#cMse', mseAt, 1200, 'var(--late)');
+  }
+  slider.oninput = draw;
+  $('#toMedian').onclick = () => { slider.value = 27; seen.med = true; draw(); };
+  $('#toMean').onclick = () => { slider.value = 30; seen.mean = true; draw(); };
+  onRender(6, draw);
+
+  const pe = $('#pe'), delta = $('#delta');
+  const huber = (e, d) => Math.abs(e) <= d ? .5 * e * e : d * (Math.abs(e) - .5 * d);
+  function drawP() {
+    const e = +pe.value, d = +delta.value;
+    $('#peOut').textContent = signed(e); $('#deltaOut').textContent = d;
+    $('#penStats').innerHTML = statTile('Absolute penalty', num(Math.abs(e))) + statTile('Squared penalty', fmt(e * e, e * e % 1 ? 2 : 0)) + statTile('Huber penalty', fmt(huber(e, d), huber(e, d) % 1 ? 2 : 0));
+    const svg = $('#penChart'); if (!visible(svg)) return;
+    const f = frame(svg, { h: 320, x: [-15, 15], y: [0, 100], xt: [-15, -10, -5, 0, 5, 10, 15], yt: [0, 20, 40, 60, 80, 100], xl: 'Error (min)', yl: 'Penalty' });
+    const clip = S(S(svg, 'defs'), 'clipPath', { id: 'penClip' }); S(clip, 'rect', { x: f.m.l, y: f.m.t, width: f.W - f.m.l - f.m.r, height: f.H - f.m.t - f.m.b });
+    const g = S(svg, 'g', { 'clip-path': 'url(#penClip)' }), xs = Array.from({ length: 121 }, (_, i) => -15 + i / 4);
+    [[Math.abs, 'var(--prec)'], [v => v * v, 'var(--late)'], [v => huber(v, d), 'var(--rec)']].forEach(([fn, col]) => {
+      path(g, xs.map(v => [f.x(v), f.y(fn(v))]), col); dot(g, f.x(e), f.y(fn(e)), col);
+    });
+    S(svg, 'line', { x1: f.x(e), x2: f.x(e), y1: f.m.t, y2: f.H - f.m.b, stroke: 'var(--ink-2)', 'stroke-width': 1 });
+    if (e * e > 100) S(svg, 'text', { x: f.x(0), y: f.m.t + 12, 'text-anchor': 'middle', class: 'strong' }, 'Squared penalty is off the chart');
+  }
+  pe.oninput = delta.oninput = drawP; onRender(6, drawP);
+})();
+
+/* ===== 7: R², adjusted R², residuals ===== */
+(function () {
+  const lam = $('#lam'); let base = false;
+  function draw() {
+    const k = +lam.value, my = mean(ACT);
+    const pred = base ? ACT.map(() => my) : ACT.map((a, i) => a - k * (a - PRED[i]));
+    const m = regMetrics(ACT, pred);
+    $('#lamOut').textContent = base ? 'mean only' : k.toFixed(2);
+    $('#meanGuess').setAttribute('aria-pressed', base);
+    const r2 = Math.abs(m.r2) < 5e-10 ? 0 : m.r2, big = Math.max(m.sstot, m.ssres);
+    $('#r2Bars').innerHTML = meter('Squared error when guessing the average (SStot)', m.sstot / big, 'var(--ink-2)', '', fmt(m.sstot, 1)) + meter('Squared error of your model (SSres)', m.ssres / big, 'var(--late)', '', fmt(m.ssres, 1));
+    $('#r2Formula').textContent = `R² = 1 − SSres ÷ SStot = 1 − ${fmt(m.ssres, 1)} ÷ ${fmt(m.sstot, 1)} = ${fmt(r2, 3)}`;
+    $('#r2Text').innerHTML = Math.abs(r2) < .005 ? '<b>R² = 0:</b> no better than always saying the average.'
+      : r2 >= .999 ? '<b>R² = 1:</b> every prediction is exact.'
+        : r2 > 0 ? `The model removes <b>${pct(r2)}</b> of the squared error left by guessing the average.`
+          : `<b class="no">Negative R²:</b> the model is worse than guessing the average.`;
+    if (!visible($('#r2Base'))) return;
+    const plot = (node, preds, isBase) => {
+      const svg = $(node), f = frame(svg, { h: 250, x: [.4, 8.6], y: [10, 70], xt: [1, 2, 3, 4, 5, 6, 7, 8], yt: [10, 30, 50, 70], xl: 'Order', m: { l: 36 } });
+      if (isBase) { S(svg, 'line', { x1: f.x(.5), x2: f.x(8.5), y1: f.y(my), y2: f.y(my), stroke: 'var(--ink-2)', 'stroke-width': 2, 'stroke-dasharray': '6 5' }); S(svg, 'text', { x: f.x(.55), y: f.y(66), class: 'strong' }, `Dashed line: average = ${my.toFixed(2)} min`); }
+      ACT.forEach((a, i) => {
+        const x = f.x(i + 1);
+        S(svg, 'line', { x1: x, x2: x, y1: f.y(a), y2: f.y(preds[i]), stroke: isBase ? 'var(--ink-2)' : 'var(--late)', 'stroke-width': 3.5 });
+        dot(svg, x, f.y(a), 'var(--ink)', 5.5);
+        if (!isBase) diamond(svg, x, f.y(preds[i]), 7, 'var(--prec)');
+      });
+    };
+    plot('#r2Base', ACT.map(() => my), true); plot('#r2Model', pred, false);
+  }
+  lam.oninput = () => { base = false; draw(); };
+  $('#meanGuess').onclick = () => { base = !base; draw(); };
+  onRender(7, draw);
+
+  const adjN = $('#adjN'), adjK = $('#adjK'); let seed = ADJ_SEED;
+  function drawA() {
+    const n = +adjN.value, kMax = Math.min(16, n - 6);
+    adjK.max = kMax; const k = Math.min(+adjK.value, kMax);
+    const all = noiseExperiment(n, 16, seed).slice(0, kMax + 1), cur = all[k];
+    $('#adjNOut').textContent = n; $('#adjKOut').textContent = k;
+    $('#adjFormula').textContent = `Adjusted R² = 1 − (1 − ${fmt(cur.r2, 3)}) × (${n} − 1) ÷ (${n} − ${cur.p} − 1) = ${fmt(cur.adj, 3)}`;
+    const svg = $('#adjChart'); if (!visible(svg)) return;
+    const vals = all.flatMap(d => [d.r2, d.adj]), lo = Math.max(-.4, Math.floor(Math.min(...vals) * 10 - .5) / 10), hi = Math.min(1, Math.ceil(Math.max(...vals) * 10 + .5) / 10);
+    const yt = []; const st = hi - lo > .55 ? .2 : .1; for (let v = lo; v <= hi + 1e-9; v += st) yt.push(+v.toFixed(1));
+    const f = frame(svg, { h: 290, x: [0, 16], y: [lo, hi], xt: [0, 2, 4, 6, 8, 10, 12, 14, 16], yt, yf: v => v.toFixed(1), xl: 'Random features added' });
+    path(svg, all.map(d => [f.x(d.k), f.y(d.r2)]), 'var(--late)'); path(svg, all.map(d => [f.x(d.k), f.y(d.adj)]), 'var(--prec)');
+    S(svg, 'line', { x1: f.x(k), x2: f.x(k), y1: f.m.t, y2: f.H - f.m.b, stroke: 'var(--ink-2)', 'stroke-width': 1 });
+    dot(svg, f.x(k), f.y(cur.r2), 'var(--late)'); dot(svg, f.x(k), f.y(cur.adj), 'var(--prec)');
+    crosshair(svg, f, v => { const i = Math.max(0, Math.min(kMax, Math.round(v))); return { x: i, html: `${i} random features<br>R² ${fmt(all[i].r2, 3)}<br>Adjusted ${fmt(all[i].adj, 3)}` }; });
+    svg.onclick = ev => { adjK.value = Math.round(f.x.inv(pointer(svg, ev).x)); drawA(); };
+  }
+  adjN.oninput = adjK.oninput = drawA;
+  $('#adjSeed').onclick = () => { seed++; drawA(); };
+  onRender(7, drawA);
+
+  const kinds = [
+    { name: 'Nothing left: errors look random', why: 'A shapeless band around zero. The model has captured the pattern it can.', fn: (p, g) => 3 * g },
+    { name: 'It misses a curved relationship', why: 'The U shape says the truth bends. Add a squared or interaction term, or use a more flexible model.', fn: (p, g) => .028 * (p - 40) ** 2 - 3.6 + 1.1 * g },
+    { name: 'Errors grow as predictions grow', why: 'A funnel: long deliveries are far less predictable (heteroscedasticity). Consider a log target or prediction intervals.', fn: (p, g) => (.4 + (p - 18) * .17) * g },
+    { name: 'It predicts too low across the board', why: 'Residuals sit above zero, so actual times exceed predictions. The model is biased.', fn: (p, g) => 6.5 + 2.2 * g }];
+  const order = [1, 0, 2, 3]; let at = 0, chosen = null;
+  function drawR() {
+    const k = order[at], r = rng(40 + k);
+    $('#resCount').textContent = `Plot ${at + 1} of 4.`;
+    const box = $('#resOpts'); box.replaceChildren();
+    kinds.forEach((o, i) => {
+      const b = el('button', {}, o.name);
+      if (chosen === i) b.classList.add(i === k ? 'right' : 'wrong');
+      b.onclick = () => { chosen = i; drawR(); }; box.appendChild(b);
+    });
+    $('#resMsg').innerHTML = chosen == null ? '' : chosen === k ? kinds[k].why : 'Look again at the centre and the spread from left to right.';
+    const svg = $('#resChart'); if (!visible(svg)) return;
+    const f = frame(svg, { h: 300, x: [15, 65], y: [-18, 18], xt: [20, 30, 40, 50, 60], yt: [-15, -10, -5, 0, 5, 10, 15], xl: 'Predicted delivery time (min)', yl: 'Residual (min)', m: { l: 52 } });
+    S(svg, 'line', { x1: f.m.l, x2: f.W - f.m.r, y1: f.y(0), y2: f.y(0), stroke: 'var(--ink)', 'stroke-width': 2 });
+    for (let i = 0; i < 90; i++) {
+      const p = 18 + 44 * (i + r()) / 90, res = Math.max(-17.5, Math.min(17.5, kinds[k].fn(p, gauss(r))));
+      dot(svg, f.x(p), f.y(res), 'var(--ontime)', 4.8);
+    }
+  }
+  $('#resNext').onclick = () => { at = (at + 1) % 4; chosen = null; drawR(); };
+  onRender(7, drawR);
+})();
+
+/* ===== 8: scenarios and quiz ===== */
+(function () {
+  const sc = [
+    ['A screening model flags patients who may have a serious disease. A follow-up test is cheap and safe.', ['Accuracy', 'Precision', 'Recall'], 2, 'A miss is far worse than a false alarm. Keep recall high, and watch precision so the follow-up queue stays manageable.'],
+    ['A spam filter. Sending a real job offer to the spam folder is the worst outcome.', ['Precision of the spam class', 'Recall of the spam class', 'Accuracy'], 0, 'False positives are the costly mistake, so what you call spam had better be spam.'],
+    ['Delay levels: “very late” is rare but matters most. You want one number for comparing models.', ['Accuracy', 'Weighted F1', 'Macro F1'], 2, 'Macro F1 gives the rare class an equal say. Report the recall of “very late” next to it.'],
+    ['Fraud detection with 2 frauds in every 1,000 payments. You want to compare how well models rank them.', ['Accuracy', 'Average precision (PR curve)', 'R²'], 1, 'With positives this rare, a PR curve shows how clean the flagged list really is.'],
+    ['Delivery estimates: missing by 30 minutes once is much worse than missing by 5 minutes six times.', ['MAE', 'RMSE', 'Median absolute error'], 1, 'Squaring puts extra weight on large misses, which matches this cost.'],
+    ['A weekly report to operations: “how far off are we, typically?” The logs contain a few broken timestamps.', ['MSE', 'MAE or median absolute error', 'R²'], 1, 'Both read in minutes and resist outliers far better than squared measures. Fix the broken logs as well.']];
+  let i = 0, pickd = null;
+  function drawS() {
+    const [q, o, a, why] = sc[i], box = $('#scenario');
+    box.innerHTML = `<p class="small">Situation ${i + 1} of ${sc.length}</p><p style="font-size:21px">${q}</p><div class="opts"></div><div class="feedback" aria-live="polite"></div><div class="row spaced"><button class="primary">Next situation</button></div>`;
+    o.forEach((t, j) => {
+      const b = el('button', {}, t); if (pickd === j) b.classList.add(j === a ? 'right' : 'wrong');
+      b.onclick = () => { pickd = j; drawS(); }; $('.opts', box).appendChild(b);
+    });
+    if (pickd != null) $('.feedback', box).innerHTML = pickd === a ? why : 'Which mistake costs the most here?';
+    $('button.primary', box).onclick = () => { i = (i + 1) % sc.length; pickd = null; drawS(); };
+  }
+  drawS();
+
+  const Q = [
+    ['1% of payments are fraud. A model predicts “not fraud” every time. What are its accuracy and recall?', ['99% and 0', '99% and 0.99', '1% and 1'], 0, 'It gets every genuine payment right and catches no fraud.'],
+    ['TP = 30, FP = 10, FN = 20. What is precision?', ['0.60', '0.75', '0.67'], 1, '30 ÷ (30 + 10) = 0.75. Recall would be 0.60.'],
+    ['scikit-learn prints [[50, 5], [10, 35]] for labels 0 and 1. How many false negatives?', ['5', '35', '10'], 2, 'The layout is [[TN, FP], [FN, TP]].'],
+    ['You raise the decision threshold. Which statement is always true?', ['Precision rises', 'Recall does not rise', 'F1 rises'], 1, 'A stricter rule can never catch more positives.'],
+    ['Weighted F1 is 0.90 and macro F1 is 0.55. What is the likeliest story?', ['Some smaller class is doing badly', 'The classes are perfectly balanced', 'The model is excellent everywhere'], 0, 'Macro F1 exposes weak classes that support weighting hides.'],
+    ['A model has ROC AUC 0.50. What does that mean?', ['It is right half the time', 'It ranks positives no better than chance', 'Its recall is 0.50'], 1, 'AUC is the chance that a random positive outranks a random negative.'],
+    ['MAE is 4 minutes but RMSE is 15 minutes. What should you suspect?', ['A few very large misses', 'Every miss is about 15 minutes', 'A calculation error, since RMSE must be smaller'], 0, 'A wide gap between them points to a few large errors.'],
+    ['On test data R² is −0.2. What does that say?', ['It is impossible', '20% of predictions are wrong', 'Predicting the test mean would have had less squared error'], 2, 'R² goes negative when SSres is larger than SStot.']];
+  let q = 0, score = 0, done = null;
+  function drawQ() {
+    const box = $('#quizBox');
+    if (q >= Q.length) {
+      box.innerHTML = `<div class="big">${score} / ${Q.length}</div><p style="margin-top:10px">${score === Q.length ? 'A clean sweep.' : score >= 6 ? 'Strong. Revisit the ones you missed in the cheat sheet.' : 'Walk back through the stops for the questions that tripped you up.'}</p><button class="primary">Play again</button>`;
+      $('button', box).onclick = () => { q = 0; score = 0; done = null; drawQ(); }; return;
+    }
+    const [t, o, a, why] = Q[q];
+    box.innerHTML = `<p class="small">Question ${q + 1} of ${Q.length}. Score ${score}.</p><p style="font-size:21px">${t}</p><div class="opts"></div><div class="feedback" aria-live="polite"></div><div class="row spaced"><button class="primary" ${done == null ? 'disabled' : ''}>${q === Q.length - 1 ? 'See the score' : 'Next question'}</button></div>`;
+    o.forEach((x, j) => {
+      const b = el('button', {}, x);
+      if (done != null) { b.disabled = true; if (j === a) b.classList.add('right'); else if (j === done) b.classList.add('wrong'); }
+      b.onclick = () => { done = j; if (j === a) score++; drawQ(); }; $('.opts', box).appendChild(b);
+    });
+    if (done != null) $('.feedback', box).innerHTML = `${done === a ? '<span class="ok">Correct.</span>' : '<span class="no">Not quite.</span>'} ${why}`;
+    $('button.primary', box).onclick = () => { q++; done = null; drawQ(); };
+  }
+  drawQ();
+})();
+
+/* ===== start ===== */
+setupShell();
+setupTabs();
+go(+((location.hash.match(/stop(\d)/) || [])[1] || 0), false);
+// sections above grow once their charts are drawn, so jump again after rendering
+if (location.hash && !teaching()) App.secs[App.cur].scrollIntoView({ behavior: 'instant' });
+
+})();
+</script>
+<nav class="bk-pager" id="bk-pager" aria-label="Previous and next week"></nav>
+</body>
+</html>
