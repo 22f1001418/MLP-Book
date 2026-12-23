@@ -3,6 +3,7 @@
 (function () {
   'use strict';
   var WEEKS = [
+    { id: 'week1', n: 1, title: 'Pandas Visualizer ↗', url: 'https://pandas-vision.vercel.app/' },
     { id: 'week2', n: 2, title: 'Getting data ready for models' },
     { id: 'week3', n: 3, title: 'Chaining transformers' },
     { id: 'week7', n: 7, title: 'Model evaluation' },
@@ -13,7 +14,7 @@
   var root = document.documentElement, body = document.body;
   var page = body.dataset.week || '';                      // folder name, empty on the cover
   var base = page ? '../' : '';
-  var href = function (w) { return base + w.id + '/index.html'; };
+  var href = function (w) { return w.url || base + w.id + '/index.html';   // url = hosted elsewhere };
   var i = WEEKS.findIndex(function (w) { return w.id === page; });
   var prev = WEEKS[i - 1], next = page ? WEEKS[i + 1] : WEEKS[0];
   if (!page) prev = null;
