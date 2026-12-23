@@ -134,6 +134,28 @@
       label(svg, 20, 18, 'fitted line', 'fade');
     },
 
+    // a handwritten digit lights up, then the model's ten scores rise and the 7 wins
+    week6: function (svg) {
+      var seven = ['..........', '.########.', '........#.', '.......#..', '......#...', '.....#....', '....#.....', '....#.....', '...#......', '..........'];
+      var cell = 11, gx = 24, gy = 18, n = 0;
+      seven.forEach(function (row, y) {
+        row.split('').forEach(function (ch, x) {
+          var r = el('rect', { x: gx + x * cell, y: gy + y * cell, width: cell - 1.5, height: cell - 1.5, rx: 1.5, fill: 'rgba(230,234,255,.07)' }, svg);
+          if (ch === '#') css(el('rect', { x: gx + x * cell, y: gy + y * cell, width: cell - 1.5, height: cell - 1.5, rx: 1.5, fill: C.ink, 'class': 'ink' }, svg), { 'transition-delay': (n++ * 35) + 'ms' });
+        });
+      });
+      // illustrative scores, not a model's output
+      var score = [0.04, 0.10, 0.12, 0.08, 0.15, 0.05, 0.03, 0.92, 0.09, 0.22];
+      el('line', { x1: 160, y1: 124, x2: 304, y2: 124, stroke: C.line }, svg);
+      score.forEach(function (v, i) {
+        var x = 162 + i * 14.4, h = v * 96;
+        css(el('rect', { x: x, y: 124 - h, width: 10, height: h, rx: 2, fill: i === 7 ? C.yel : C.sky, 'class': 'grow' }, svg),
+            { 'transform-origin': x + 'px 124px', 'transition-delay': (480 + i * 40) + 'ms' });
+        label(svg, x + 5, 138, String(i), i === 7 ? 'in' : 'small', 'middle');
+      });
+      label(svg, 160, 22, 'predicted: 7', 'fade');
+    },
+
     // the confusion matrix fills in and the ROC curve draws
     week7: function (svg) {
       [['TP', 0, 0, C.grn], ['FN', 1, 0, C.cor], ['FP', 0, 1, C.cor], ['TN', 1, 1, C.grn]].forEach(function (c, i) {

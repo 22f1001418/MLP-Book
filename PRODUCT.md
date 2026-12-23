@@ -15,7 +15,7 @@ The MLP book collects each week's interactive study notes in one site: a cover w
 ## Capabilities and Constraints
 - Static HTML on GitHub Pages, with no build step in the repo. Relative paths, so it works under any base path.
 - Shared header (week switcher, previous/next, light/dark toggle) and shared tokens in `assets/book.css` and `assets/book.js`. Each week page keeps its own CSS and JS, so one week cannot break another.
-- Weeks with pages: 2, 3, 4, 5, 7, 8 (text classification and image classification), 9. Week 1 is the Pandas Visualizer, hosted at https://pandas-vision.vercel.app/. Week 6 has no notes yet.
+- Weeks with pages: 2 to 9, with two pages for week 8 (text classification and image classification). Week 1 is the Pandas Visualizer, hosted at https://pandas-vision.vercel.app/.
 - Never invent topics that are not in the course. Every topic named on the cover must come from a week page.
 - Teacher notes, timers and class prompts stay hidden behind the Teacher toggle on week pages.
 

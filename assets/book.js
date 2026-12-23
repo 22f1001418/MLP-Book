@@ -8,6 +8,7 @@
     { id: 'week3', n: 3, title: 'Chaining transformers' },
     { id: 'week4', n: 4, title: 'Thirteen ways to learn' },
     { id: 'week5', n: 5, title: 'Regression on California Housing' },
+    { id: 'week6', n: 6, title: 'Classification with scikit-learn' },
     { id: 'week7', n: 7, title: 'Model evaluation' },
     { id: 'week8', n: 8, title: 'Text classification' },
     { id: 'week8-images', n: 8, title: 'Image classification' },

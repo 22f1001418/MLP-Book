@@ -79,6 +79,8 @@ a{text-underline-offset:3px}
 .plate.play .out-first{opacity:0}
 .plate .grow{transform:scaleY(.08)}
 .plate.play .grow{transform:none}
+.plate .ink{opacity:.08}
+.plate.play .ink{opacity:.95}
 .plate .stem{opacity:0}
 .plate.play .stem{opacity:.55}
 .plate .turn{transform:rotate(0)}
