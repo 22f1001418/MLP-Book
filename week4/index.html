@@ -1,0 +1,1656 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week 4: Thirteen ways to learn · MLP book</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('mlp-theme')==='dark'?'dark':'light'}catch(e){}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/book.css">
+<style>
+:root{
+  --purple:var(--band); --amber:#FFC973;
+  --card:var(--raised); --accent:var(--blue-ink); --soft:var(--blue-wash); --warm:var(--warn-soft);
+  --code:var(--code-bg); --codeink:var(--code-ink); --good:var(--ok); --bad:#b4293f;
+  --pa:var(--blue); --pb:#d9870f;
+}
+:root[data-theme="dark"]{ --pb:#FFC973; --bad:#ff8ba0; }
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font:16px/1.6 var(--f-body)}
+h1,h2,h3,h4{font-family:var(--f-display);font-weight:600;line-height:1.15;margin:0}
+p{margin:0 0 12px}
+code,pre{font-family:var(--f-mono)}
+a{color:var(--accent)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pb);outline-offset:2px}
+
+.progress{position:fixed;left:0;right:0;top:var(--bk-h);height:3px;z-index:99;pointer-events:none}
+.progress i{display:block;height:100%;width:0;background:var(--blue)}
+.wrap{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:44px;padding:0 16px}
+nav.side{position:sticky;top:calc(var(--bk-h) + 4px);align-self:start;max-height:calc(100vh - var(--bk-h) - 12px);overflow:auto;padding:22px 0;font-size:14px}
+nav.side a{display:flex;gap:9px;padding:6px 10px;border-radius:9px;color:var(--muted);text-decoration:none;border-left:3px solid transparent}
+nav.side a span{font-variant-numeric:tabular-nums;min-width:28px}
+nav.side a.on{background:var(--soft);color:var(--ink);border-left-color:var(--pb);font-weight:600}
+nav.side h4{font:700 12px/1 var(--f-body);color:var(--accent);margin:16px 10px 6px}
+main{padding-bottom:80px;min-width:0}
+
+.hero{background:var(--band);color:#fff;border-radius:22px;margin:24px 0;padding:34px 30px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(32px,5vw,54px);max-width:15ch;position:relative}
+.hero h1 em{font-style:normal;color:var(--amber)}
+.hero p{max-width:52ch;margin-top:14px;position:relative;color:#e6eaff}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.5;pointer-events:none}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px;position:relative}
+.flow button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:14px;padding:12px;text-align:left;cursor:pointer;transition:transform .25s,background .25s}
+.flow button b{display:block;font-family:var(--f-display);font-size:19px}
+.flow button small{display:block;font-size:12.5px;line-height:1.4;opacity:.85}
+.flow button.on{background:var(--amber);color:#121731;transform:translateY(-5px)}
+#flowText{min-height:52px;margin-top:14px;font-weight:500}
+
+.map{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 34px}
+.map div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.map h3{font-size:17px;margin-bottom:8px}
+.map a{display:block;font-size:14px;text-decoration:none;color:var(--ink);padding:3px 0}
+.map a:hover{color:var(--accent)}
+
+section.topic{margin:0 0 56px;opacity:0;transform:translateY(26px);transition:opacity .6s,transform .6s}
+section.topic.in{opacity:1;transform:none}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:10px}
+.num{background:var(--amber);color:#24102e;border-radius:10px;padding:3px 10px;font-weight:700}
+.head h2{font-size:clamp(25px,3.4vw,34px)}
+.badge{font-size:12.5px;border:1px solid var(--accent);color:var(--accent);border-radius:20px;padding:2px 10px}
+.big{font-size:19px;font-weight:600;max-width:62ch}
+.analogy{color:var(--muted);max-width:68ch}
+
+.lab{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:16px 0;box-shadow:var(--shadow)}
+.lab canvas{display:block;width:100%;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:12px}
+.controls label{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600}
+input[type=range]{accent-color:var(--accent);width:150px}
+input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px}
+output{font-variant-numeric:tabular-nums;min-width:38px;color:var(--accent)}
+.btn{background:var(--purple);color:#fff;border:0;border-radius:10px;padding:8px 15px;font-weight:600;cursor:pointer;transition:transform .12s}
+.btn:active{transform:scale(.95)}
+.btn.alt{background:var(--warm);color:var(--ink)}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--soft);border-radius:11px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;border-radius:9px;padding:5px 12px;cursor:pointer;font-size:14px;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--purple);color:#fff}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.stat{background:var(--soft);border-radius:12px;padding:8px 14px;min-width:120px}
+.stat small{display:block;font-size:12px;color:var(--muted)}
+.stat b{font-size:21px;font-variant-numeric:tabular-nums}
+.stat.wide{flex:1;min-width:220px}
+.stat.wide b{font-size:16px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.note{font-size:13.5px;color:var(--muted);margin:10px 0 0}
+.try{background:var(--warm);border-radius:12px;padding:11px 15px;margin:0 0 14px}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+.keys div{border-top:4px solid var(--accent);background:var(--card);border-radius:4px 4px 12px 12px;padding:12px 14px;font-size:14.5px}
+.keys div:nth-child(2){border-color:var(--pb)}
+.keys h4{font-size:15px;margin-bottom:4px}
+.keys p{margin:0}
+details.code{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+details.code summary{cursor:pointer;font-weight:600;color:var(--accent)}
+pre{background:var(--code);color:var(--codeink);border-radius:10px;padding:14px;overflow:auto;font-size:13px;line-height:1.6;margin:10px 0 2px}
+
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:11px;height:11px;margin-right:6px;background:var(--pa);border-radius:50%}
+.legend i.b{background:var(--pb);border-radius:2px}
+
+.folds{display:grid;gap:6px}
+.fold{display:grid;grid-template-columns:52px repeat(5,1fr) 62px;gap:5px;align-items:center;font-size:13px}
+.fold i{height:24px;border-radius:6px;background:var(--pa);opacity:.3;transition:all .35s}
+.fold i.test{background:var(--pb);opacity:1;transform:scaleY(1.12)}
+.fold.live i:not(.test){opacity:.85}
+.fold b{text-align:right;font-variant-numeric:tabular-nums}
+.line01{position:relative;height:46px;margin:8px 6px 0;border-bottom:2px solid var(--line)}
+.line01 i{position:absolute;bottom:-7px;width:12px;height:12px;border-radius:50%;background:var(--pb);margin-left:-6px;opacity:.8;animation:drop .5s}
+.line01 span{position:absolute;bottom:-24px;font-size:11px;color:var(--muted);transform:translateX(-50%)}
+@keyframes drop{from{transform:translateY(-30px);opacity:0}}
+.piles{display:flex;gap:5px;margin-bottom:6px}
+.piles div{border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.35}
+.piles div:nth-child(1){flex:3;background:var(--soft)}
+.piles div:nth-child(2){flex:1.2;background:var(--warm)}
+.piles div:nth-child(3){flex:1.2;border:2px dashed var(--accent)}
+
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{background:var(--soft);border:1px solid transparent;border-radius:20px;padding:4px 12px;font-size:13.5px;animation:pop .35s both}
+button.chip{cursor:pointer;animation:none}
+.chip[aria-pressed="true"]{background:var(--purple);color:#fff}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.weights{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;height:130px;margin-top:14px}
+.weights div{position:relative;background:var(--soft);border-radius:6px}
+.weights i{position:absolute;left:18%;right:18%;top:50%;height:0;background:var(--pa);border-radius:3px;transition:all .3s}
+.weights span{position:absolute;bottom:2px;width:100%;text-align:center;font-size:10px;color:var(--muted)}
+.weights div.off{background:transparent;border:1px dashed var(--line)}
+
+.row{display:grid;grid-template-columns:110px 1fr 56px;gap:10px;align-items:center;font-size:14px;margin:8px 0}
+.track{height:16px;background:var(--soft);border-radius:9px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--pa);border-radius:9px;transition:width .7s cubic-bezier(.3,1.3,.5,1)}
+.row.win .track i{background:var(--pb)}
+.row b{text-align:right;font-variant-numeric:tabular-nums}
+.models{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 14px;min-height:28px}
+.models span{font-size:12px;background:var(--warm);border-radius:7px;padding:2px 8px;animation:pop .35s both}
+
+.gauge{height:30px;border-radius:16px;background:var(--soft);position:relative;overflow:hidden;margin:10px 0 4px}
+.gauge i{position:absolute;inset:0 auto 0 0;background:var(--purple);transition:width .7s cubic-bezier(.3,1.3,.5,1)}
+.evi{display:grid;grid-template-columns:90px 1fr;gap:8px;align-items:center;font-size:13px;margin:5px 0;animation:pop .35s both}
+.evi div{position:relative;height:14px}
+.evi div:before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--line)}
+.evi i{position:absolute;top:0;height:14px;border-radius:4px}
+
+.voters{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.voter{background:var(--soft);border-radius:14px;padding:12px;text-align:center}
+.voter input{width:100%}
+.voter b{font-size:26px;display:block}
+.bags{display:grid;gap:8px}
+.bag{display:flex;flex-wrap:wrap;gap:5px;align-items:center;min-height:34px}
+.bag>span:first-child{min-width:66px;font-size:13px;font-weight:600}
+.ball{width:28px;height:28px;border-radius:50%;background:var(--purple);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;animation:pop .35s both}
+.ball.again{background:var(--amber);color:#24102e}
+.ball.out{background:transparent;color:var(--muted);border:2px dashed var(--line)}
+
+.treebox{overflow:auto;margin-top:12px}
+.treebox svg{display:block;margin:0 auto;font-size:11px}
+.treebox .edge{stroke:var(--line);stroke-width:2;fill:none;transition:stroke .3s}
+.treebox .edge.hit{stroke:var(--pb);stroke-width:4}
+
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--accent)}
+td code{font-size:12.5px}
+.scroll{overflow-x:auto}
+.rank{display:grid;gap:6px;margin-top:14px}
+.quiz .q{margin:0 0 18px}
+.quiz .q p{font-weight:600;margin-bottom:8px}
+.quiz .opts{display:grid;gap:6px}
+.quiz .opts button{text-align:left;background:var(--soft);border:2px solid transparent;border-radius:10px;padding:8px 13px;cursor:pointer}
+.quiz .opts button.right{border-color:var(--good)}
+.quiz .opts button.wrong{border-color:var(--bad)}
+.why{font-size:14px;color:var(--muted);margin-top:6px}
+footer{border-top:1px solid var(--line);padding:20px 0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:14px}
+
+@media (max-width:980px){
+  .wrap{grid-template-columns:minmax(0,1fr);gap:0;padding:0 14px}
+  nav.side{top:var(--bk-h);max-height:none;z-index:10;display:flex;gap:4px;overflow-x:auto;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
+  nav.side a{white-space:nowrap;border-left:0;flex:none}
+  nav.side h4{display:none}
+  html{scroll-padding-top:calc(var(--bk-h) + 64px)}
+}
+@media (max-width:760px){
+  .flow,.map{grid-template-columns:1fr 1fr}
+  .keys,.cols,.voters{grid-template-columns:1fr}
+  .hero{padding:26px 18px}
+  .lab{padding:12px}
+  .weights{gap:2px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  section.topic{opacity:1;transform:none}
+}
+@media print{section.topic{opacity:1;transform:none}nav.side,.progress{display:none}}
+</style>
+</head>
+<body data-week="week4">
+<header class="bk-bar" id="bk-bar"></header>
+<div class="progress" aria-hidden="true"><i id="prog"></i></div>
+<div class="wrap">
+<nav class="side" aria-label="Topics"><h4>Fit and judge</h4><a href="#linear"><span>4.1</span>Linear models</a><a href="#eval"><span>4.2</span>Model evaluation</a><a href="#poly"><span>4.3</span>Polynomial features</a><a href="#regul"><span>4.4</span>Regularization</a><a href="#tune"><span>4.5</span>Hyperparameter tuning</a><h4>Shape of the answer</h4><a href="#multi"><span>4.6</span>Multi-learning</a><h4>Ways of thinking</h4><a href="#nb"><span>4.7</span>Naive Bayes</a><a href="#knn"><span>4.8</span>K nearest neighbours</a><a href="#svm"><span>4.9</span>Support vector machines</a><a href="#tree"><span>4.10</span>Decision trees</a><h4>Teams and layers</h4><a href="#bag"><span>4.11</span>Voting, bagging, forests</a><a href="#boost"><span>4.12</span>Boosting</a><a href="#mlp"><span>4.13</span>Neural networks (MLP)</a><h4>Wrap-up</h4><a href="#pick"><span>★</span>Which one?</a><a href="#quiz"><span>✓</span>Check yourself</a></nav>
+<main>
+<div class="hero"><canvas id="heroC" aria-hidden="true"></canvas>
+<h1>Thirteen ideas, <em>one habit</em></h1>
+<p>Fit a model, check it on data it has not seen, improve it. This week is about the idea behind each method. The same ideas serve both number and group answers, except where a label says otherwise.</p>
+<div class="flow" id="flow">
+<button type="button"><b>1. Data</b><small>examples with known answers</small></button>
+<button type="button"><b>2. Fit</b><small>the model learns a pattern</small></button>
+<button type="button"><b>3. Predict</b><small>answers for new examples</small></button>
+<button type="button"><b>4. Score</b><small>how good were they?</small></button></div>
+<p id="flowText" aria-live="polite"></p></div>
+<div class="map"><div><h3>Fit and judge</h3><a href="#linear">4.1 Linear models</a><a href="#eval">4.2 Model evaluation</a><a href="#poly">4.3 Polynomial features</a><a href="#regul">4.4 Regularization</a><a href="#tune">4.5 Hyperparameter tuning</a></div><div><h3>Shape of the answer</h3><a href="#multi">4.6 Multi-learning</a></div><div><h3>Ways of thinking</h3><a href="#nb">4.7 Naive Bayes</a><a href="#knn">4.8 K nearest neighbours</a><a href="#svm">4.9 Support vector machines</a><a href="#tree">4.10 Decision trees</a></div><div><h3>Teams and layers</h3><a href="#bag">4.11 Voting, bagging, forests</a><a href="#boost">4.12 Boosting</a><a href="#mlp">4.13 Neural networks (MLP)</a></div></div>
+<details class="code" style="margin-bottom:40px"><summary>Setup for every scikit-learn example on this page (run this first)</summary><pre><code>from sklearn.datasets import make_classification
+from sklearn.model_selection import train_test_split
+from sklearn.feature_extraction.text import CountVectorizer
+import numpy as np
+
+X, y = make_classification(n_samples=300, n_features=5, n_informative=3,
+                           n_redundant=0, random_state=0)
+X_train, X_test, y_train, y_test = train_test_split(X, y, random_state=0)
+
+rng = np.random.default_rng(0)
+y_train_num = X_train @ [2.0, -1.0, 0.5, 0.0, 0.0] + rng.normal(0, 0.3, len(X_train))
+y_train_multi = np.digitize(y_train_num, [-1, 1])                  # 3 groups
+Y_train_tags = (X_train[:, :3] &gt; 0).astype(int)                    # 3 yes/no tags
+X_train_counts = CountVectorizer().fit_transform(
+    np.where(y_train == 1, &quot;free offer now&quot;, &quot;meeting at lunch&quot;))</code></pre></details>
+<noscript><p>The interactive parts of this page need JavaScript.</p></noscript>
+<section class="topic" id="linear">
+<div class="head"><span class="num">4.1</span><h2>Linear models</h2><span class="badge">numbers and groups</span></div>
+<p class="big">Give every input a weight, add them up, and you have a prediction.</p><p class="analogy">Think of a mixing desk. Each input has its own slider, and learning means moving the sliders until the output sounds right. For a number, the sum <em>is</em> the answer. For a group, the sum decides which side of a line you are on.</p>
+<div class="lab"><div class="controls"><div class="seg" id="linTask" role="group" aria-label="Kind of answer"><button type="button" data-v="num" aria-pressed="true">Answer is a number</button><button type="button" data-v="grp" aria-pressed="false">Answer is a group</button></div></div>
+ <div class="controls"><label>Tilt <input type="range" id="linA" min="-180" max="180" value="0" step="1"><output id="linAo"></output></label><label>Shift <input type="range" id="linB" min="-100" max="100" value="0" step="1"><output id="linBo"></output></label><button class="btn" id="linGo">Let it learn</button><button class="btn alt" id="linReset">Spoil it</button></div>
+ <canvas id="linC" data-ratio="1.6" role="img" aria-label="Points with an adjustable straight line"></canvas>
+ <div class="stats"><div class="stat"><small>How wrong right now</small><b id="linScore">–</b></div><div class="stat wide"><small>What you are seeing</small><b id="linHint">–</b></div></div></div>
+<p class="try"><b>Try this.</b> Move <b>Tilt</b> and <b>Shift</b> yourself and get the error as low as you can. Then press <b>Spoil it</b> and <b>Let it learn</b> to see the machine do the same job.</p>
+<div class="keys"><div><h4>What it learns</h4><p>One weight per input, plus a starting value (the intercept).</p></div><div><h4>Knob to turn</h4><p>How it learns: solved in one go, or step by step with SGD, which suits very large data.</p></div><div><h4>Watch out</h4><p>It can only draw straight things. A large weight also means little unless inputs share a scale.</p></div></div>
+<details class="code"><summary>In scikit-learn</summary><pre><code>from sklearn.linear_model import LinearRegression, LogisticRegression
+
+# the answer is a number
+LinearRegression().fit(X_train, y_train_num)
+# the answer is a group (despite the name, this is a classifier)
+LogisticRegression().fit(X_train, y_train)</code></pre></details>
+</section><section class="topic" id="eval">
+<div class="head"><span class="num">4.2</span><h2>Model evaluation</h2><span class="badge">every model</span></div>
+<p class="big">Judge a model on examples it has never seen.</p><p class="analogy">A student who memorised last year's paper scores full marks on it and still may not understand the subject. A model is the same, so we hold some examples back and use them only for testing.</p>
+<div class="lab"><div class="piles"><div><b>Train</b><br>the model learns from these</div><div><b>Validation</b><br>you compare choices here</div><div><b>Test</b><br>locked until the very end</div></div>
+ <div class="controls" style="margin-top:14px"><button class="btn" id="evSplit">Try one random split</button><button class="btn" id="evCV">Run 5-fold cross-validation</button><button class="btn alt" id="evClear">Clear</button></div>
+ <div class="folds" id="folds"></div>
+ <p class="note">Each single split adds a dot below. See how far the dots wander with the same data and the same model.</p>
+ <div class="line01" id="evLine"><span style="left:0">0%</span><span style="left:50%">50%</span><span style="left:100%">100%</span></div>
+ <div class="stats" style="margin-top:34px"><div class="stat"><small>Last single split</small><b id="evOne">–</b></div><div class="stat"><small>Cross-validation average</small><b id="evMean">–</b></div><div class="stat"><small>Spread across folds</small><b id="evSpread">–</b></div></div>
+ <p class="note">The scores come from a real 3-nearest-neighbour model on 50 overlapping points, re-shuffled each time. Amber is the block being tested.</p></div>
+<p class="try"><b>Try this.</b> Press <b>Try one random split</b> ten times. Then run cross-validation a few times. Which number would you rather report?</p>
+<div class="keys"><div><h4>What it does</h4><p>Cross-validation lets every example be tested once, then averages the scores.</p></div><div><h4>Knob to turn</h4><p><code>cv</code>, the number of folds. 5 and 10 are common.</p></div><div><h4>Watch out</h4><p>Data leakage. Fit scalers and imputers inside a Pipeline, so they never see the held-out block.</p></div></div>
+<details class="code"><summary>In scikit-learn</summary><pre><code>from sklearn.model_selection import train_test_split, cross_val_score
+from sklearn.linear_model import LogisticRegression
+
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.2, random_state=0)
+scores = cross_val_score(LogisticRegression(), X_tr, y_tr, cv=5)
+print(scores.mean(), scores.std())</code></pre></details>
+</section><section class="topic" id="poly">
+<div class="head"><span class="num">4.3</span><h2>Polynomial regression</h2><span class="badge">numbers and groups</span></div>
+<p class="big">Keep the simple model, but hand it new columns such as x² and x³. Now it can bend.</p><p class="analogy">A straight ruler cannot trace a curve, but a flexible one can. Each higher power adds a little more flexibility. The same trick curves the boundary between groups.</p>
+<div class="lab"><div class="controls"><div class="seg" id="polyTask" role="group" aria-label="Kind of answer"><button type="button" data-v="num" aria-pressed="true">Answer is a number</button><button type="button" data-v="grp" aria-pressed="false">Answer is a group</button></div><label>Degree (flexibility) <input type="range" id="polyD" min="1" max="14" value="1" step="1"><output id="polyDo"></output></label><button class="btn" id="polyPlay">Play all degrees</button></div>
+ <div class="chips" id="polyChips" style="margin-bottom:12px"></div>
+ <canvas id="polyC" data-ratio="1.6" role="img" aria-label="Data with a curve or boundary that bends as the degree rises"></canvas>
+ <div id="polyErrBox"><p class="note"><b>Error as flexibility grows.</b> Blue: examples it learned from. Amber: new examples.</p><canvas id="polyE" data-ratio="3.6" role="img" aria-label="Training and unseen error for each degree"></canvas></div>
+ <div class="stats"><div class="stat"><small>On training data</small><b id="polyTr">–</b></div><div class="stat"><small>On new data</small><b id="polyTe">–</b></div><div class="stat wide"><small>Verdict</small><b id="polyVerdict">–</b></div></div></div>
+<p class="try"><b>Try this.</b> Slide from degree 1 to 14. Training error keeps falling. Find the point where the error on new data turns back up.</p>
+<div class="keys"><div><h4>Too simple</h4><p><b>Underfitting.</b> Poor on the training data and poor on new data.</p></div><div><h4>Too flexible</h4><p><b>Overfitting.</b> Great on the training data, poor on new data.</p></div><div><h4>Watch out</h4><p>The number of columns grows very fast with many inputs. Scale them, and consider a penalty (next topic).</p></div></div>
+<details class="code"><summary>In scikit-learn</summary><pre><code>from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+from sklearn.linear_model import LinearRegression
+
+model = make_pipeline(PolynomialFeatures(degree=3, include_bias=False),
+                      StandardScaler(), LinearRegression())
+model.fit(X_train, y_train_num)</code></pre></details>
+</section><section class="topic" id="regul">
+<div class="head"><span class="num">4.4</span><h2>Regularization</h2><span class="badge">numbers and groups</span></div>
+<p class="big">Charge the model a price for large weights, so it only bends when the data really insists.</p><p class="analogy">It is like packing with a luggage fee. <b>Ridge</b> (L2) makes you take a little less of everything. <b>Lasso</b> (L1) makes you leave some things at home entirely.</p>
+<div class="lab"><div class="controls"><div class="seg" id="regKind" role="group" aria-label="Penalty type"><button type="button" data-v="ridge" aria-pressed="true">Ridge (L2)</button><button type="button" data-v="lasso" aria-pressed="false">Lasso (L1)</button></div><label>Penalty strength <input type="range" id="regS" min="0" max="100" value="0" step="1"><output id="regSo"></output></label></div>
+ <canvas id="regC" data-ratio="2" role="img" aria-label="A very flexible curve that calms down as the penalty rises"></canvas>
+ <p class="note">The 12 weights of a degree-12 curve. Bars up are positive, bars down are negative, dashed boxes are switched off.</p>
+ <div class="weights" id="regW"></div>
+ <div class="stats"><div class="stat"><small>Weights switched off</small><b id="regOff">–</b></div><div class="stat"><small>Error on training data</small><b id="regTr">–</b></div><div class="stat"><small>Error on new data</small><b id="regTe">–</b></div></div></div>
+<p class="try"><b>Try this.</b> Raise the penalty slowly with <b>Ridge</b>, then repeat with <b>Lasso</b>. Which one drops weights to exactly zero?</p>
+<div class="keys"><div><h4>What it does</h4><p>Trades a little training accuracy for steadier behaviour on new data.</p></div><div><h4>Knob to turn</h4><p><code>alpha</code>: bigger means stronger. In LogisticRegression and SVM it is <code>C</code>, where <b>smaller</b> means stronger.</p></div><div><h4>Watch out</h4><p>Scale your inputs first, or the penalty treats them unfairly. <b>Elastic Net</b> mixes L1 and L2.</p></div></div>
+<details class="code"><summary>In scikit-learn</summary><pre><code>from sklearn.linear_model import Ridge, Lasso, ElasticNet
+
+Ridge(alpha=1.0).fit(X_train, y_train_num)
+Lasso(alpha=0.1).fit(X_train, y_train_num)          # can zero out weights
+ElasticNet(alpha=0.1, l1_ratio=0.5).fit(X_train, y_train_num)</code></pre></details>
+</section><section class="topic" id="tune">
+<div class="head"><span class="num">4.5</span><h2>Hyperparameter tuning</h2><span class="badge">every model</span></div>
+<p class="big">The model learns its parameters. You choose its hyperparameters, and tuning is how you choose well.</p><p class="analogy">An oven learns nothing about your cake. You pick the temperature and time, bake, taste and adjust. Tuning is that loop, with cross-validation doing the tasting.</p>
+<div class="lab"><div class="controls"><button class="btn" id="tuGrid">Grid search</button><button class="btn" id="tuRand">Random search</button><div class="seg" id="tuN" role="group" aria-label="Number of tries"><button type="button" data-v="9" aria-pressed="true">9 tries</button><button type="button" data-v="16" aria-pressed="false">16 tries</button><button type="button" data-v="25" aria-pressed="false">25 tries</button></div><label><input type="checkbox" id="tuAll"> Reveal the whole map</label></div>
+ <canvas id="tuC" data-ratio="1.6" role="img" aria-label="A hidden score map probed by grid or random search"></canvas>
+ <div class="stats"><div class="stat"><small>Best score found</small><b id="tuBest">–</b></div><div class="stat"><small>Values tried for the important knob</small><b id="tuDistinct">–</b></div><div class="stat"><small>Model fits with 5-fold CV</small><b id="tuFits">–</b></div></div>
+ <p class="note">The score map is made up to show the idea. Brighter amber is better. Left to right is a knob that matters a lot, bottom to top one that barely matters.</p></div>
+<p class="try"><b>Try this.</b> Run both searches with 9 tries. Count how many different values of the important knob each one tested.</p>
+<div class="keys"><div><h4>Grid search</h4><p>Tries every combination you list. Thorough, but the cost multiplies with each new knob.</p></div><div><h4>Random search</h4><p>Tries a fixed number of random combinations. Often a better use of the same budget.</p></div><div><h4>Watch out</h4><p>Tune on validation folds, never on the test set. In a Pipeline, name knobs as <code>step__name</code>.</p></div></div>
+<details class="code"><summary>In scikit-learn</summary><pre><code>from sklearn.model_selection import GridSearchCV, RandomizedSearchCV
+from sklearn.neighbors import KNeighborsClassifier
+
+grid = {&quot;n_neighbors&quot;: [3, 5, 9, 15], &quot;weights&quot;: [&quot;uniform&quot;, &quot;distance&quot;]}
+search = GridSearchCV(KNeighborsClassifier(), grid, cv=5).fit(X_train, y_train)
+print(search.best_params_, search.best_score_)
+
+RandomizedSearchCV(KNeighborsClassifier(), grid, n_iter=5, cv=5,
+                   random_state=0).fit(X_train, y_train)</code></pre></details>
+</section><section class="topic" id="multi">
+<div class="head"><span class="num">4.6</span><h2>Multi-learning: more than one answer</h2><span class="badge">shape of the answer</span></div>
+<p class="big">Sometimes there are many possible groups, many tags at once, or several things to predict together.</p><p class="analogy">Ask about one film. “Which language?” has exactly one answer. “Which genres?” can have several. “What rating, how long, which age band?” is several questions at once.</p>
+<div class="lab"><div class="controls"><div class="seg" id="mlKind" role="group" aria-label="Kind of multi-learning"><button type="button" data-v="class" aria-pressed="true">Multiclass</button><button type="button" data-v="label" aria-pressed="false">Multilabel</button><button type="button" data-v="output" aria-pressed="false">Multioutput</button></div><span id="mlThBox"><label>Say yes above <input type="range" id="mlTh" min="5" max="95" value="50" step="1"><output id="mlTho"></output></label></span></div>
+ <p id="mlQ" style="font-weight:600"></p><div id="mlRows"></div><p class="note" id="mlNote"></p>
+ <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+ <p style="font-weight:600">Using a two-way model for many groups</p>
+ <div class="controls"><label>Number of groups <input type="range" id="mlK" min="3" max="10" value="4" step="1"><output id="mlKo"></output></label></div>
+ <p class="note"><b>One-vs-Rest</b>: one model per group, “this one or anything else?” <span id="mlOvrN"></span></p><div class="models" id="mlOvr"></div>
+ <p class="note"><b>One-vs-One</b>: one model per pair of groups, then they vote. <span id="mlOvoN"></span></p><div class="models" id="mlOvo"></div></div>
+<p class="try"><b>Try this.</b> In <b>Multilabel</b>, move the threshold and watch tags switch on and off. Then raise the number of groups and compare how fast the two strategies grow.</p>
+<div class="keys"><div><h4>Built in</h4><p>Trees, forests, KNN and Naive Bayes handle many classes on their own.</p></div><div><h4>Wrappers</h4><p><code>OneVsRestClassifier</code>, <code>OneVsOneClassifier</code>, <code>MultiOutputClassifier</code>, <code>MultiOutputRegressor</code>.</p></div><div><h4>Linked answers</h4><p>A <b>chain</b> (<code>ClassifierChain</code>, <code>RegressorChain</code>) feeds earlier predictions into later ones.</p></div></div>
+<details class="code"><summary>In scikit-learn</summary><pre><code>from sklearn.multiclass import OneVsRestClassifier, OneVsOneClassifier
+from sklearn.multioutput import MultiOutputClassifier, ClassifierChain
+from sklearn.linear_model import LogisticRegression
+
+base = LogisticRegression()
+OneVsRestClassifier(base).fit(X_train, y_train_multi)
+OneVsOneClassifier(base).fit(X_train, y_train_multi)
+MultiOutputClassifier(base).fit(X_train, Y_train_tags)   # Y has several columns
+ClassifierChain(base).fit(X_train, Y_train_tags)</code></pre></details>
+</section><section class="topic" id="nb">
+<div class="head"><span class="num">4.7</span><h2>Naive Bayes</h2><span class="badge">groups only</span></div>
+<p class="big">Start with how common each group is, then let every clue push the odds one way or the other.</p><p class="analogy">A detective starts with a hunch and updates it with each clue. The detective is “naive” because every clue is treated as if it had nothing to do with the others.</p>
+<div class="lab"><div class="controls"><label>How common is spam to begin with <input type="range" id="nbP" min="5" max="80" value="30" step="1"><output id="nbPo"></output></label></div>
+ <p style="font-weight:600;margin-bottom:6px">Tap the words that appear in the message</p>
+ <div class="chips" id="nbWords"></div>
+ <div class="cols" style="margin-top:16px"><div><p class="note">Each clue pushes left (not spam) or right (spam)</p><div id="nbEvi"></div></div>
+ <div><p class="note">Chance this message is spam</p><div class="gauge"><i id="nbBar"></i></div><div class="stats"><div class="stat"><small>Spam chance</small><b id="nbOut">–</b></div><div class="stat"><small>Verdict</small><b id="nbSay">–</b></div></div></div></div>
+ <p class="note">Word frequencies here are invented for the demonstration, and only words that are present are counted.</p></div>
+<p class="try"><b>Try this.</b> Switch on <b>winner</b> and <b>won</b> together. They say almost the same thing, yet the model counts both as fresh evidence. That is the naive part.</p>
+<div class="keys"><div><h4>Pick by data</h4><p><code>MultinomialNB</code> for counts, <code>BernoulliNB</code> for yes/no, <code>GaussianNB</code> for measurements, <code>ComplementNB</code> for uneven groups.</p></div><div><h4>Why use it</h4><p>Very fast, works with little data, and is a strong first try for text.</p></div><div><h4>Watch out</h4><p>Its probabilities are often overconfident. <code>alpha</code> smoothing stops an unseen word from zeroing everything.</p></div></div>
+<details class="code"><summary>In scikit-learn</summary><pre><code>from sklearn.naive_bayes import GaussianNB, MultinomialNB
+
+GaussianNB().fit(X_train, y_train)
+MultinomialNB(alpha=1.0).fit(X_train_counts, y_train)</code></pre></details>
+</section><section class="topic" id="knn">
+<div class="head"><span class="num">4.8</span><h2>K nearest neighbours</h2><span class="badge">numbers and groups</span></div>
+<p class="big">To answer for a new point, look at the k most similar examples and copy them.</p><p class="analogy">New in town and choosing a restaurant? Ask the few neighbours whose taste is closest to yours. They vote on a choice, or you average their ratings.</p>
+<div class="lab"><div class="controls"><div class="seg" id="knnTask" role="group" aria-label="Kind of answer"><button type="button" data-v="grp" aria-pressed="true">Answer is a group</button><button type="button" data-v="num" aria-pressed="false">Answer is a number</button></div><label>k (neighbours) <input type="range" id="knnK" min="1" max="31" value="5" step="2"><output id="knnKo"></output></label><label><input type="checkbox" id="knnW"> Closer ones count more</label><label><input type="checkbox" id="knnR" checked> Show regions</label></div>
+ <canvas id="knnC" data-ratio="1.6" role="img" aria-label="Drag the new point to see its nearest neighbours"></canvas>
+ <div class="stats"><div class="stat"><small>Answer for the new point</small><b id="knnOut">–</b></div><div class="stat wide"><small>How it decided</small><b id="knnWhy">–</b></div></div></div>
+<p class="try"><b>Try this.</b> <b>Drag the white star</b> around. Then set k to 1 and watch the regions turn jagged; set it to 31 and watch them smooth out.</p>
+<div class="keys"><div><h4>What it learns</h4><p>Nothing up front. It stores the data and does the work when you ask.</p></div><div><h4>Knob to turn</h4><p><code>n_neighbors</code>, <code>weights</code> and the distance <code>metric</code>.</p></div><div><h4>Watch out</h4><p>Scale your inputs, or the biggest-numbered column decides “similar”. Prediction is slow on large data.</p></div></div>
+<details class="code"><summary>In scikit-learn</summary><pre><code>from sklearn.neighbors import KNeighborsClassifier, KNeighborsRegressor
+
+KNeighborsClassifier(n_neighbors=5, weights=&quot;distance&quot;).fit(X_train, y_train)
+KNeighborsRegressor(n_neighbors=5).fit(X_train, y_train_num)</code></pre></details>
+</section><section class="topic" id="svm">
+<div class="head"><span class="num">4.9</span><h2>Support vector machines</h2><span class="badge">numbers and groups</span></div>
+<p class="big">Separate groups with the widest possible street. Only the points on its edges or inside it shape the road.</p><p class="analogy">Draw a road between two villages so it stays as far from both as possible. Houses far from the road could move and nothing would change. The ones that matter are the <b>support vectors</b>. When no straight road works, a <b>kernel</b> looks at the map from another angle.</p>
+<div class="lab"><div class="controls"><div class="seg" id="svmData" role="group" aria-label="Data shape"><button type="button" data-v="blob" aria-pressed="true">Two clusters</button><button type="button" data-v="ring" aria-pressed="false">Ring</button></div><div class="seg" id="svmKer" role="group" aria-label="Kernel"><button type="button" data-v="linear" aria-pressed="true">Linear kernel</button><button type="button" data-v="rbf" aria-pressed="false">RBF kernel</button></div></div>
+ <div class="controls"><label>C (strictness) <input type="range" id="svmC" min="0" max="100" value="50" step="1"><output id="svmCo"></output></label><span id="svmGBox"><label>gamma (reach) <input type="range" id="svmG" min="0" max="100" value="35" step="1"><output id="svmGo"></output></label></span></div>
+ <canvas id="svmC1" data-ratio="1.6" role="img" aria-label="Decision street with support vectors circled"></canvas><div class="legend"><span><i></i>Group A (circles)</span><span><i class="b"></i>Group B (squares)</span></div>
+ <div class="stats"><div class="stat"><small>Support vectors</small><b id="svmSV">–</b></div><div class="stat"><small>Correct on these points</small><b id="svmAcc">–</b></div><div class="stat wide"><small>What you are seeing</small><b id="svmHint">–</b></div></div>
+ <div id="liftBox" style="margin-top:14px"><button class="btn" id="liftGo">Show the kernel “lift”</button><canvas id="liftC" data-ratio="2.2" role="img" aria-label="The ring data lifted into a third dimension, then split by a flat sheet"></canvas><p class="note">A simplified picture: give each point a height equal to its distance from the centre, and a flat sheet can separate the ring. An RBF kernel gets a similar effect without building the new column.</p></div></div>
+<p class="try"><b>Try this.</b> Choose <b>Ring</b> with a linear kernel and see it fail. Switch to <b>RBF</b>, then push gamma to the maximum and watch it wrap tightly around single points.</p>
+<div class="keys"><div><h4>C</h4><p>Small C: wide street, some mistakes allowed. Large C: tries hard to classify every training point.</p></div><div><h4>gamma</h4><p>How far one point's influence reaches. Large gamma means short reach and a wigglier boundary.</p></div><div><h4>Watch out</h4><p>Scale your inputs. Kernel SVMs get slow with many examples; try <code>LinearSVC</code> there.</p></div></div>
+<details class="code"><summary>In scikit-learn</summary><pre><code>from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC, SVR
+
+make_pipeline(StandardScaler(), SVC(kernel=&quot;rbf&quot;, C=1.0, gamma=&quot;scale&quot;)).fit(X_train, y_train)
+make_pipeline(StandardScaler(), SVR(kernel=&quot;rbf&quot;)).fit(X_train, y_train_num)</code></pre></details>
+</section><section class="topic" id="tree">
+<div class="head"><span class="num">4.10</span><h2>Decision trees</h2><span class="badge">numbers and groups</span></div>
+<p class="big">Ask one yes/no question at a time until the answer is clear.</p><p class="analogy">It is the game of twenty questions. The tree picks the question that sorts the examples most cleanly, then repeats inside each branch.</p>
+<div class="lab"><div class="controls"><label>Maximum depth <input type="range" id="trD" min="0" max="7" value="1" step="1"><output id="trDo"></output></label><button class="btn" id="trPlay">Grow it step by step</button></div>
+ <canvas id="trC" data-ratio="1.6" role="img" aria-label="Regions cut by the tree. Click to send a new point down the tree"></canvas><div class="legend"><span><i></i>Group A (circles)</span><span><i class="b"></i>Group B (squares)</span></div>
+ <div class="treebox" id="trSvg"></div>
+ <div class="stats"><div class="stat"><small>Correct on training data</small><b id="trTr">–</b></div><div class="stat"><small>Correct on new data</small><b id="trTe">–</b></div><div class="stat wide"><small>Path of the white star</small><b id="trPath">–</b></div></div></div>
+<p class="try"><b>Try this.</b> <b>Click anywhere</b> on the picture and follow the amber path down the tree. Find the depth where the score on new data peaks, then go to 7 and see it drop while training reaches 100%.</p>
+<div class="keys"><div><h4>What it learns</h4><p>A list of questions. You can read it aloud to explain any answer.</p></div><div><h4>Knob to turn</h4><p><code>max_depth</code>, <code>min_samples_leaf</code>, <code>ccp_alpha</code> (pruning).</p></div><div><h4>Watch out</h4><p>A deep tree memorises noise, and a small change in data can change the whole tree. No scaling needed.</p></div></div>
+<details class="code"><summary>In scikit-learn</summary><pre><code>from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor, export_text
+
+tree = DecisionTreeClassifier(max_depth=3, random_state=0).fit(X_train, y_train)
+print(export_text(tree))
+DecisionTreeRegressor(max_depth=3).fit(X_train, y_train_num)</code></pre></details>
+</section><section class="topic" id="bag">
+<div class="head"><span class="num">4.11</span><h2>Voting, bagging and random forest</h2><span class="badge">numbers and groups</span></div>
+<p class="big">Many imperfect models that make different mistakes can beat one clever model.</p><p class="analogy">A panel of judges. <b>Voting</b> asks different kinds of judges. <b>Bagging</b> asks the same kind of judge, each shown a different sample of the evidence. A <b>random forest</b> is bagged trees that may also only ask about some inputs at each step.</p>
+<div class="lab"><p style="font-weight:600">1. Voting: is the answer “yes”? Set each model's confidence.</p>
+ <div class="voters" id="voters"></div>
+ <div class="stats"><div class="stat"><small>Hard vote (count heads)</small><b id="voHard">–</b></div><div class="stat"><small>Soft vote (average confidence)</small><b id="voSoft">–</b></div></div>
+ <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+ <p style="font-weight:600">2. Bagging: draw with replacement</p>
+ <div class="controls"><button class="btn" id="bagGo">Draw 3 new bags</button></div><div class="bags" id="bags"></div>
+ <p class="note">Amber marks a repeat. Dashed items were left out of that bag (“out-of-bag”) and can be used to check its model.</p>
+ <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+ <p style="font-weight:600">3. Random forest: add trees and watch the boundary settle</p>
+ <div class="controls"><label>Trees <input type="range" id="rfN" min="1" max="60" value="1" step="1"><output id="rfNo"></output></label><button class="btn" id="rfGo">Grow the forest</button></div>
+ <canvas id="rfC" data-ratio="1.6" role="img" aria-label="Averaged regions of a random forest"></canvas><div class="legend"><span><i></i>Group A (circles)</span><span><i class="b"></i>Group B (squares)</span></div>
+ <div class="stats"><div class="stat"><small>One tree, new data</small><b id="rfOne">–</b></div><div class="stat"><small>This forest, new data</small><b id="rfAll">–</b></div></div></div>
+<p class="try"><b>Try this.</b> Set the voters to 55, 60 and 10. Hard and soft voting disagree. Why? One very sure “no” outweighs two hesitant “yes” votes in an average.</p>
+<div class="keys"><div><h4>What it fixes</h4><p>Bagging mainly reduces <b>variance</b>: the jumpiness of a model such as a deep tree.</p></div><div><h4>Knob to turn</h4><p><code>n_estimators</code>, <code>max_features</code>, <code>max_depth</code>. More trees cost time but rarely hurt.</p></div><div><h4>Watch out</h4><p>You lose the single readable tree. <code>feature_importances_</code> gives only a rough summary.</p></div></div>
+<details class="code"><summary>In scikit-learn</summary><pre><code>from sklearn.ensemble import VotingClassifier, BaggingClassifier, RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.naive_bayes import GaussianNB
+from sklearn.tree import DecisionTreeClassifier
+
+VotingClassifier([(&quot;lr&quot;, LogisticRegression()), (&quot;nb&quot;, GaussianNB()),
+                  (&quot;dt&quot;, DecisionTreeClassifier(max_depth=3))],
+                 voting=&quot;soft&quot;).fit(X_train, y_train)
+BaggingClassifier(DecisionTreeClassifier(), n_estimators=50).fit(X_train, y_train)
+RandomForestClassifier(n_estimators=200, oob_score=True,
+                       random_state=0).fit(X_train, y_train)</code></pre></details>
+</section><section class="topic" id="boost">
+<div class="head"><span class="num">4.12</span><h2>Boosting: AdaBoost and gradient boosting</h2><span class="badge">numbers and groups</span></div>
+<p class="big">Build small models one after another, each working on what the earlier ones got wrong.</p><p class="analogy">Revising for an exam: after each practice paper you spend the next session on your mistakes. <b>AdaBoost</b> gives missed examples more weight. <b>Gradient boosting</b> trains the next model on the remaining errors.</p>
+<div class="lab"><div class="controls"><div class="seg" id="boKind" role="group" aria-label="Boosting method"><button type="button" data-v="gb" aria-pressed="true">Gradient boosting</button><button type="button" data-v="ada" aria-pressed="false">AdaBoost</button></div></div>
+ <div class="controls"><button class="btn" id="boStep">Add one tree</button><button class="btn" id="boPlay">Play</button><button class="btn alt" id="boReset">Start over</button><span id="boLrBox"><label>Learning rate <input type="range" id="boLr" min="10" max="100" value="40" step="1"><output id="boLro"></output></label></span></div>
+ <canvas id="boC" data-ratio="1.6" role="img" aria-label="Boosting adds one small tree at a time"></canvas>
+ <div id="boResBox"><p class="note">What is still left to explain (the next tree's target)</p><canvas id="boR" data-ratio="4" role="img" aria-label="Remaining errors"></canvas></div>
+ <div class="stats"><div class="stat"><small>Trees so far</small><b id="boN">–</b></div><div class="stat"><small>How wrong on these points</small><b id="boErr">–</b></div><div class="stat wide"><small>What just happened</small><b id="boHint">–</b></div></div></div>
+<p class="try"><b>Try this.</b> Press <b>Add one tree</b> a few times and watch the errors shrink. In AdaBoost, watch the points that keep being missed grow larger.</p>
+<div class="keys"><div><h4>What it fixes</h4><p>Mainly <b>bias</b>: many weak, shallow trees add up to a strong model.</p></div><div><h4>Knob to turn</h4><p><code>learning_rate</code> and <code>n_estimators</code> work together: smaller steps need more trees.</p></div><div><h4>Watch out</h4><p>Too many rounds can overfit. On large data, try <code>HistGradientBoosting</code>.</p></div></div>
+<details class="code"><summary>In scikit-learn</summary><pre><code>from sklearn.ensemble import AdaBoostClassifier, GradientBoostingClassifier
+from sklearn.ensemble import GradientBoostingRegressor, HistGradientBoostingClassifier
+
+AdaBoostClassifier(n_estimators=100, learning_rate=0.5).fit(X_train, y_train)
+GradientBoostingClassifier(n_estimators=100, learning_rate=0.1).fit(X_train, y_train)
+GradientBoostingRegressor(max_depth=2).fit(X_train, y_train_num)
+HistGradientBoostingClassifier().fit(X_train, y_train)</code></pre></details>
+</section><section class="topic" id="mlp">
+<div class="head"><span class="num">4.13</span><h2>Neural networks: the multi-layer perceptron</h2><span class="badge">numbers and groups</span></div>
+<p class="big">Stack layers of weighted sums with a bend after each one, and the model builds its own features.</p><p class="analogy">A team in a relay. The first layer spots simple patterns, the next combines them, and the last gives the answer. Learning passes the error backwards so every connection knows which way to adjust.</p>
+<div class="lab"><div class="controls"><div class="seg" id="nnData" role="group" aria-label="Data shape"><button type="button" data-v="ring" aria-pressed="true">Ring</button><button type="button" data-v="xor" aria-pressed="false">Checkerboard</button><button type="button" data-v="spiral" aria-pressed="false">Spiral</button></div><div class="seg" id="nnAct" role="group" aria-label="Activation"><button type="button" data-v="tanh" aria-pressed="true">tanh</button><button type="button" data-v="relu" aria-pressed="false">ReLU</button><button type="button" data-v="none" aria-pressed="false">No bend</button></div></div>
+ <div class="controls"><label>Hidden layers <input type="range" id="nnL" min="1" max="3" value="1" step="1"><output id="nnLo"></output></label><label>Neurons per layer <input type="range" id="nnH" min="2" max="8" value="4" step="1"><output id="nnHo"></output></label><button class="btn" id="nnGo">Train</button><button class="btn alt" id="nnReset">New random start</button></div>
+ <div class="cols"><div><canvas id="nnNet" data-ratio="1.25" role="img" aria-label="Network diagram with connection strengths"></canvas><p class="note">Thicker lines are stronger. Amber is positive, blue negative.</p></div>
+ <div><canvas id="nnMap" data-ratio="1.25" role="img" aria-label="Regions learned by the network"></canvas><p class="note">What the network currently believes.</p></div></div>
+ <canvas id="nnLoss" data-ratio="5" role="img" aria-label="Loss falling during training"></canvas>
+ <div class="stats"><div class="stat"><small>Training rounds</small><b id="nnEp">–</b></div><div class="stat"><small>Correct on training points</small><b id="nnAcc">–</b></div><div class="stat wide"><small>What you are seeing</small><b id="nnHint">–</b></div></div></div>
+<p class="try"><b>Try this.</b> Train with <b>No bend</b>: however many layers you add, the boundary stays straight. Switch to <b>tanh</b> or <b>ReLU</b> and train again. Then take on the spiral.</p>
+<div class="keys"><div><h4>What it learns</h4><p>All the weights, using <b>backpropagation</b> and an optimiser such as Adam.</p></div><div><h4>Knob to turn</h4><p><code>hidden_layer_sizes</code>, <code>activation</code>, <code>alpha</code> (penalty), <code>learning_rate_init</code>.</p></div><div><h4>Watch out</h4><p>Scale your inputs. Results depend on the random start, and it is hard to explain an answer.</p></div></div>
+<details class="code"><summary>In scikit-learn</summary><pre><code>from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.neural_network import MLPClassifier, MLPRegressor
+
+make_pipeline(StandardScaler(), MLPClassifier(hidden_layer_sizes=(16, 8),
+              activation=&quot;relu&quot;, max_iter=2000, random_state=0)).fit(X_train, y_train)
+make_pipeline(StandardScaler(), MLPRegressor(max_iter=2000,
+              random_state=0)).fit(X_train, y_train_num)</code></pre></details>
+</section>
+<section class="topic" id="pick">
+<div class="head"><span class="num">★</span><h2>Which one should I try?</h2></div>
+<p class="analogy">Tick what matters for your problem. These are rules of thumb, so confirm the winner with cross-validation.</p>
+<div class="lab"><div class="chips" id="needs"></div><div class="rank" id="rank"></div></div>
+<div class="lab scroll"><table id="cheat"></table></div>
+</section>
+<section class="topic quiz" id="quiz">
+<div class="head"><span class="num">✓</span><h2>Check yourself</h2></div>
+<div class="lab"><div id="quizBox"></div><div class="stats"><div class="stat"><small>Score</small><b id="score">0</b></div></div></div>
+<p class="note">Coming in later weeks: the parts specific to regression and to classification.</p>
+</section>
+<footer><span>MLP · Week 4 notes</span><a href="#">Back to top ↑</a></footer>
+</main>
+</div>
+<script src="../assets/book.js"></script>
+<script>
+(function(){
+"use strict";
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const RM = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const root = document.documentElement;
+function rand(seed) {
+  return function () {
+    seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const gauss = r => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+const text = (id, v) => { $("#" + id).textContent = v; };
+
+let C = {};
+function readColours() {
+  const s = getComputedStyle(root);
+  ["pa", "pb", "ink", "muted", "line", "bg", "card", "accent"].forEach(k => C[k] = s.getPropertyValue("--" + k).trim());
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  C.rgb = { pa: rgb(C.pa), pb: rgb(C.pb) };
+}
+/* fill a W x H area from a coarse grid; fn(i, j) returns [r, g, b, opacity 0..1] */
+const off = document.createElement("canvas");
+function paint(g, W, H, nx, ny, fn) {
+  off.width = nx; off.height = ny;
+  const o = off.getContext("2d"), im = o.createImageData(nx, ny);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const [r, gr, b, a] = fn(i, j);
+    im.data.set([r, gr, b, a * 255], (j * nx + i) * 4);
+  }
+  o.putImageData(im, 0, 0);
+  g.drawImage(off, 0, 0, W, H);
+}
+const stages = [];
+/* a canvas that keeps its aspect ratio, is sharp on any screen and redraws on resize or theme change */
+function stage(id, draw) {
+  const el = $("#" + id), ratio = +el.dataset.ratio;
+  const s = { el, W: 0, H: 0, draw() {
+    const w = el.clientWidth;
+    if (!w) return;
+    const h = w / ratio, d = window.devicePixelRatio || 1;
+    if (el.width !== Math.round(w * d) || el.height !== Math.round(h * d)) {
+      el.width = Math.round(w * d); el.height = Math.round(h * d); el.style.height = h + "px";
+    }
+    const g = el.getContext("2d");
+    g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+    s.W = w; s.H = h; draw(g, w, h);
+  } };
+  /* data coordinates: x from 0 to 1.6, y from 0 to 1 (upwards) */
+  s.px = x => x / 1.6 * s.W;
+  s.py = y => (1 - y) * s.H;
+  s.at = e => { const r = el.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 1.6, 1 - (e.clientY - r.top) / r.height]; };
+  stages.push(s);
+  return s;
+}
+function redrawAll() { readColours(); stages.forEach(s => s.draw()); }
+
+function tween(ms, step, done) {
+  let t0 = null, dead = false;
+  if (RM) { step(1); if (done) done(); return () => {}; }
+  function f(t) {
+    if (dead) return;
+    if (t0 === null) t0 = t;
+    const k = clamp((t - t0) / ms, 0, 1);
+    step(k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
+    if (k < 1) requestAnimationFrame(f); else if (done) done();
+  }
+  requestAnimationFrame(f);
+  return () => { dead = true; };
+}
+function seg(id, fn) {
+  const el = $("#" + id);
+  el.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    $$("button", el).forEach(x => x.setAttribute("aria-pressed", x === b));
+    fn(b.dataset.v);
+  });
+}
+const segVal = id => $(`#${id} [aria-pressed="true"]`).dataset.v;
+function slider(id, fmt, fn) {
+  const el = $("#" + id), o = $("#" + id + "o");
+  const set = () => { o.textContent = fmt(+el.value); };
+  el.addEventListener("input", () => { set(); fn(+el.value); });
+  set();
+  return { get v() { return +el.value; }, set v(x) { el.value = x; set(); } };
+}
+function dot(g, x, y, cls, r = 5) {
+  g.beginPath();
+  if (cls) g.rect(x - r, y - r, 2 * r, 2 * r); else g.arc(x, y, r * 1.1, 0, 7);
+  g.fillStyle = cls ? C.pb : C.pa; g.fill();
+  g.lineWidth = 1.5; g.strokeStyle = C.bg; g.stroke();
+}
+function star(g, x, y, r = 12) {
+  g.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .45 : r;
+    g[i ? "lineTo" : "moveTo"](x + q * Math.cos(a), y + q * Math.sin(a));
+  }
+  g.closePath(); g.fillStyle = "#fff"; g.fill(); g.lineWidth = 2.5; g.strokeStyle = "#121731"; g.stroke();
+}
+/* paint a grid of cells; fn(x,y) returns probability of group B */
+function regions(g, s, fn, nx = 64, ny = 40) {
+  paint(g, s.W, s.H, nx, ny, (i, j) => {
+    const p = fn((i + .5) / nx * 1.6, 1 - (j + .5) / ny);
+    return [...(p > .5 ? C.rgb.pb : C.rgb.pa), .06 + .3 * Math.abs(p - .5) * 2];
+  });
+}
+const inView = (el, fn) => new IntersectionObserver(es => es.forEach(e => fn(e.isIntersecting))).observe(el);
+
+/* ---------- page chrome ---------- */
+(function chrome() {
+  readColours();
+  document.addEventListener("bk:theme", redrawAll);
+  const links = $$("nav.side a"), secs = $$("section.topic"), nav = $("nav.side");
+  let cur = null;
+  function onScroll() {
+    const max = document.body.scrollHeight - innerHeight;
+    $("#prog").style.width = (max > 0 ? scrollY / max * 100 : 0) + "%";
+    let now = null;
+    secs.forEach(s => { if (s.getBoundingClientRect().top < innerHeight * .4) now = s.id; });
+    if (now === cur) return;
+    cur = now;
+    links.forEach(a => {
+      const on = a.getAttribute("href") === "#" + now;
+      a.classList.toggle("on", on);
+      if (on && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: a.offsetLeft - nav.clientWidth / 2 + a.offsetWidth / 2 });
+    });
+  }
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+  secs.forEach(s => io.observe(s));
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(redrawAll, 120); });
+
+  /* hero: the four-step loop */
+  const steps = $$("#flow button");
+  const say = [
+    "Data: each row is an example. The inputs are what you know, the answer is what you want to know.",
+    "Fit: model.fit(X_train, y_train) looks for a pattern that links inputs to answers.",
+    "Predict: model.predict(X_new) applies that pattern to rows it has not seen.",
+    "Score: model.score(X_test, y_test) compares predictions with the truth. Then improve and repeat."];
+  let k = 0, auto = !RM, vis = true;
+  const show = i => { k = i; steps.forEach((b, j) => b.classList.toggle("on", i === j)); $("#flowText").textContent = say[i]; };
+  steps.forEach((b, i) => b.onclick = () => { auto = false; show(i); });
+  show(0);
+  setInterval(() => { if (auto && vis) show((k + 1) % 4); }, 3200);
+
+  /* hero: drifting points sorted by a moving curve */
+  const cv = $("#heroC"), r = rand(3);
+  const pts = Array.from({ length: 46 }, () => ({ x: r(), y: r(), v: .2 + r() }));
+  function paint(t) {
+    const w = cv.clientWidth, h = cv.clientHeight;
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    const g = cv.getContext("2d"); g.clearRect(0, 0, w, h);
+    const f = x => .5 + .22 * Math.sin(x * 6 + t / 2400);
+    g.beginPath();
+    for (let x = 0; x <= w; x += 8) g[x ? "lineTo" : "moveTo"](x, f(x / w) * h);
+    g.strokeStyle = "#FFC973"; g.lineWidth = 2; g.stroke();
+    pts.forEach(p => {
+      const x = (p.x + t * p.v / 90000) % 1, y = p.y + .03 * Math.sin(t / 900 + p.x * 9);
+      g.beginPath(); g.arc(x * w, y * h, 4, 0, 7);
+      g.fillStyle = y > f(x) ? "#FFC973" : "#c7d3ff"; g.fill();
+    });
+  }
+  inView(cv, v => vis = v);
+  (function loop(t) { if (vis) paint(t || 0); if (!RM) requestAnimationFrame(loop); })(0);
+})();
+
+/* ---------- 4.1 linear models ---------- */
+(function () {
+  const r = rand(11);
+  const num = Array.from({ length: 24 }, (_, i) => { const x = .08 + 1.44 * (i + r() * .7) / 24; return { x, y: clamp(.18 + .42 * x + gauss(r) * .06, .03, .97) }; });
+  const grp = Array.from({ length: 40 }, (_, i) => { const c = i % 2; return { x: clamp((c ? 1.08 : .52) + gauss(r) * .19, .05, 1.55), y: clamp((c ? .64 : .37) + gauss(r) * .13, .05, .95), c }; });
+  /* number mode: y = c + m (x - .8).  group mode: cos(a)(x-.8) + sin(a)(y-.5) = off */
+  const st = { num: { m: -.45, c: .72 }, grp: { a: 120, off: .18 } };
+  let stop = () => {}, running = false;
+  const mode = () => segVal("linTask");
+  const A = $("#linA"), B = $("#linB");
+  const s = stage("linC", g => {
+    if (mode() === "num") {
+      const { m, c } = st.num, f = x => c + m * (x - .8);
+      g.strokeStyle = C.muted; g.lineWidth = 1.5; g.setLineDash([4, 4]);
+      num.forEach(p => { g.beginPath(); g.moveTo(s.px(p.x), s.py(p.y)); g.lineTo(s.px(p.x), s.py(f(p.x))); g.stroke(); });
+      g.setLineDash([]);
+      g.beginPath(); g.moveTo(s.px(0), s.py(f(0))); g.lineTo(s.px(1.6), s.py(f(1.6))); g.strokeStyle = C.pb; g.lineWidth = 4; g.stroke();
+      num.forEach(p => dot(g, s.px(p.x), s.py(p.y), 0));
+    } else {
+      const a = st.grp.a * Math.PI / 180, nx = Math.cos(a), ny = Math.sin(a), off = st.grp.off;
+      const f = (x, y) => nx * (x - .8) + ny * (y - .5) - off;
+      regions(g, s, (x, y) => f(x, y) > 0 ? .9 : .1, 96, 60);
+      const cx = .8 + nx * off, cy = .5 + ny * off;
+      g.beginPath(); g.moveTo(s.px(cx - ny * 3), s.py(cy + nx * 3)); g.lineTo(s.px(cx + ny * 3), s.py(cy - nx * 3));
+      g.strokeStyle = C.ink; g.lineWidth = 3; g.stroke();
+      grp.forEach(p => { dot(g, s.px(p.x), s.py(p.y), p.c); if ((f(p.x, p.y) > 0) !== !!p.c) { g.beginPath(); g.arc(s.px(p.x), s.py(p.y), 11, 0, 7); g.strokeStyle = C.ink; g.lineWidth = 2; g.stroke(); } });
+    }
+    score();
+  });
+  function score() {
+    if (mode() === "num") {
+      const e = mean(num.map(p => Math.abs(p.y - st.num.c - st.num.m * (p.x - .8))));
+      text("linScore", "miss " + e.toFixed(3));
+      text("linHint", "Dashed sticks are the misses. A good line makes them short.");
+    } else {
+      const a = st.grp.a * Math.PI / 180;
+      const n = grp.filter(p => (Math.cos(a) * (p.x - .8) + Math.sin(a) * (p.y - .5) - st.grp.off > 0) !== !!p.c).length;
+      text("linScore", n + " of 40 wrong");
+      text("linHint", "Ringed points are on the wrong side of the line.");
+    }
+  }
+  const sa = slider("linA", v => "", v => { halt(); if (mode() === "num") st.num.m = v / 120; else st.grp.a = v; s.draw(); });
+  const sb = slider("linB", v => "", v => { halt(); if (mode() === "num") st.num.c = .5 + v / 200; else st.grp.off = v / 150; s.draw(); });
+  function sync() {
+    if (mode() === "num") { sa.v = Math.round(st.num.m * 120); sb.v = Math.round((st.num.c - .5) * 200); }
+    else { sa.v = Math.round(st.grp.a); sb.v = Math.round(st.grp.off * 150); }
+  }
+  function halt() { stop(); running = false; }
+  $("#linGo").onclick = () => {
+    halt(); running = true;
+    let n = 0;
+    const gr = mode() === "grp";
+    let a = st.grp.a * Math.PI / 180, w1 = 4 * Math.cos(a), w2 = 4 * Math.sin(a), b = -4 * st.grp.off, dead = false;
+    stop = () => { dead = true; };
+    const total = RM ? 1 : 110;
+    (function frame() {
+      if (dead) return;
+      for (let i = 0; i < (RM ? 400 : 4); i++) {
+        if (!gr) {
+          let gm = 0, gc = 0;
+          num.forEach(p => { const e = st.num.c + st.num.m * (p.x - .8) - p.y; gm += 2 * e * (p.x - .8); gc += 2 * e; });
+          st.num.m -= .7 * gm / num.length; st.num.c -= .12 * gc / num.length;
+        } else {
+          let g1 = 0, g2 = 0, g0 = 0;
+          grp.forEach(p => { const e = 1 / (1 + Math.exp(-(w1 * (p.x - .8) + w2 * (p.y - .5) + b))) - p.c; g1 += e * (p.x - .8); g2 += e * (p.y - .5); g0 += e; });
+          w1 -= 3 * g1 / 40; w2 -= 3 * g2 / 40; b -= 1.5 * g0 / 40;
+          const len = Math.hypot(w1, w2);
+          st.grp.a = Math.atan2(w2, w1) * 180 / Math.PI; st.grp.off = -b / len;
+        }
+      }
+      sync(); s.draw();
+      if (++n < total) requestAnimationFrame(frame); else running = false;
+    })();
+  };
+  $("#linReset").onclick = () => {
+    halt();
+    const q = mode() === "num" ? st.num : st.grp;
+    const from = { ...q }, to = mode() === "num" ? { m: -.9 + Math.random() * 1.8, c: .25 + Math.random() * .5 } : { a: -180 + Math.random() * 360, off: -.25 + Math.random() * .5 };
+    stop = tween(600, k => { for (const key in to) q[key] = from[key] + (to[key] - from[key]) * k; sync(); s.draw(); });
+  };
+  seg("linTask", () => { halt(); sync(); s.draw(); });
+  sync();
+})();
+
+/* ---------- 4.2 evaluation ---------- */
+(function () {
+  const r = rand(5);
+  const pts = Array.from({ length: 50 }, (_, i) => { const c = i % 2; return { x: (c ? .62 : .38) + gauss(r) * .15, y: (c ? .6 : .4) + gauss(r) * .15, c }; });
+  const box = $("#folds");
+  box.innerHTML = [0, 1, 2, 3, 4].map(f => `<div class="fold"><span>Fold ${f + 1}</span>${"<i></i>".repeat(5)}<b>–</b></div>`).join("");
+  const rows = $$(".fold", box);
+  const r2 = rand(29);
+  function shuffle() { const a = pts.map((_, i) => i); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r2() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function accuracy(order, f) {
+    const test = order.slice(f * 10, f * 10 + 10), set = new Set(test);
+    const train = pts.filter((_, i) => !set.has(i));
+    return test.filter(i => {
+      const p = pts[i];
+      const near = train.map(q => ({ d: (p.x - q.x) ** 2 + (p.y - q.y) ** 2, c: q.c })).sort((a, b) => a.d - b.d).slice(0, 3);
+      return (near.reduce((s, n) => s + n.c, 0) > 1.5 ? 1 : 0) === p.c;
+    }).length / 10;
+  }
+  let timers = [];
+  function reset() {
+    timers.forEach(clearTimeout); timers = [];
+    rows.forEach(row => { row.classList.remove("live"); $$("i", row).forEach(i => i.classList.remove("test")); $("b", row).textContent = "–"; });
+  }
+  function run(row, f, score) {
+    row.classList.add("live");
+    $$("i", row)[f].classList.add("test");
+    $("b", row).textContent = Math.round(score * 100) + "%";
+  }
+  $("#evSplit").onclick = () => {
+    reset();
+    const f = Math.floor(r2() * 5), a = accuracy(shuffle(), f);
+    run(rows[0], f, a);
+    text("evOne", Math.round(a * 100) + "%");
+    const d = document.createElement("i");
+    d.style.left = a * 100 + "%";
+    const same = $$("#evLine i").filter(e => e.style.left === d.style.left).length;
+    d.style.marginBottom = same * 9 + "px";
+    $("#evLine").appendChild(d);
+  };
+  $("#evCV").onclick = () => {
+    reset();
+    const o = shuffle(), sc = [0, 1, 2, 3, 4].map(f => accuracy(o, f));
+    text("evMean", "…"); text("evSpread", "…");
+    sc.forEach((v, f) => timers.push(setTimeout(() => {
+      run(rows[f], f, v);
+      if (f === 4) {
+        const m = mean(sc);
+        text("evMean", Math.round(m * 100) + "%");
+        text("evSpread", "± " + Math.round(Math.sqrt(mean(sc.map(x => (x - m) ** 2))) * 100) + " pts");
+      }
+    }, RM ? 0 : f * 450)));
+  };
+  $("#evClear").onclick = () => { reset(); $$("#evLine i").forEach(e => e.remove()); ["evOne", "evMean", "evSpread"].forEach(i => text(i, "–")); };
+})();
+
+/* ---------- shared: curve data and least squares ---------- */
+const truth = x => .6 * Math.sin(2.6 * x) + .25 * x;
+function curveData(seed, n) {
+  const r = rand(seed);
+  return Array.from({ length: n }, (_, i) => { const x = -1 + 2 * (i + .15 + r() * .7) / n; return { x, y: truth(x) + gauss(r) * .17 }; });
+}
+const TRAIN = curveData(8, 18), FRESH = curveData(77, 40);
+/* Chebyshev columns span the same curves as 1, x, x^2 ... but stay numerically well behaved */
+function basis(x, d) { const t = [1, x]; for (let k = 2; k <= d; k++) t.push(2 * x * t[k - 1] - t[k - 2]); return t.slice(0, d + 1); }
+function solve(A, b) {
+  const n = b.length;
+  for (let i = 0; i < n; i++) {
+    let p = i; for (let k = i + 1; k < n; k++) if (Math.abs(A[k][i]) > Math.abs(A[p][i])) p = k;
+    [A[i], A[p]] = [A[p], A[i]]; [b[i], b[p]] = [b[p], b[i]];
+    for (let k = i + 1; k < n; k++) { const f = A[k][i] / A[i][i]; for (let j = i; j < n; j++) A[k][j] -= f * A[i][j]; b[k] -= f * b[i]; }
+  }
+  const w = Array(n).fill(0);
+  for (let i = n - 1; i >= 0; i--) { let s = b[i]; for (let j = i + 1; j < n; j++) s -= A[i][j] * w[j]; w[i] = s / A[i][i]; }
+  return w;
+}
+function ridge(d, alpha) {
+  const X = TRAIN.map(p => basis(p.x, d)), n = d + 1;
+  const A = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => X.reduce((s, row) => s + row[i] * row[j], 0) + (i === j && i > 0 ? alpha : 0)));
+  return solve(A, Array.from({ length: n }, (_, i) => X.reduce((s, row, k) => s + row[i] * TRAIN[k].y, 0)));
+}
+const predict = (w, x) => basis(x, w.length - 1).reduce((s, v, i) => s + v * w[i], 0);
+const rmse = (w, set) => Math.sqrt(mean(set.map(p => (predict(w, p.x) - p.y) ** 2)));
+const XS = Array.from({ length: 241 }, (_, i) => -1 + i / 120);
+const cx = (x, W) => 14 + (x + 1) / 2 * (W - 28), cy = (y, H) => H / 2 - y * H * .36;
+function drawCurve(g, W, H, ys) {
+  g.save(); g.beginPath();
+  ys.forEach((y, i) => g[i ? "lineTo" : "moveTo"](cx(XS[i], W), clamp(cy(y, H), -H, 2 * H)));
+  g.strokeStyle = C.pb; g.lineWidth = 3.5; g.lineJoin = "round"; g.stroke(); g.restore();
+  TRAIN.forEach(p => dot(g, cx(p.x, W), cy(p.y, H), 0));
+  FRESH.forEach(p => { g.beginPath(); g.arc(cx(p.x, W), cy(p.y, H), 2.5, 0, 7); g.fillStyle = C.muted; g.fill(); });
+  g.fillStyle = C.muted; g.font = "12px Figtree, sans-serif";
+  g.fillText("● blue: learned from    ∙ grey: new examples", 12, H - 10);
+}
+
+/* ---------- 4.3 polynomial ---------- */
+(function () {
+  const fits = [], tr = [], te = [];
+  for (let d = 1; d <= 14; d++) { fits[d] = ridge(d, 1e-9); tr[d] = rmse(fits[d], TRAIN); te[d] = rmse(fits[d], FRESH); }
+  const best = te.indexOf(Math.min(...te.slice(1)));
+  let ys = XS.map(x => predict(fits[1], x)), stop = () => {}, timer = null;
+  const deg = slider("polyD", v => v, () => { halt(); update(); });
+  /* group mode: points inside a circle are group B; logistic regression on polynomial columns */
+  const r = rand(21), pts = [];
+  while (pts.length < 90) { const x = r() * 2 - 1, y = r() * 2 - 1, q = Math.hypot(x, y); if (Math.abs(q - .62) > .07) pts.push({ x, y, c: q < .62 ? 1 : 0 }); }
+  const cols = (x, y, d) => { const o = []; for (let t = 0; t <= d; t++) for (let j = 0; j <= t; j++) o.push(x ** (t - j) * y ** j); return o; };
+  const cache = {};
+  function logit(d) {
+    if (cache[d]) return cache[d];
+    const X = pts.map(p => cols(p.x, p.y, d)), w = Array(X[0].length).fill(0), m = w.map(() => 0), v = w.map(() => 0);
+    for (let it = 1; it <= 700; it++) {
+      const gr = w.map((q, j) => j ? q * .002 : 0);
+      X.forEach((row, i) => { let z = 0; for (let j = 0; j < w.length; j++) z += row[j] * w[j]; const e = 1 / (1 + Math.exp(-z)) - pts[i].c; for (let j = 0; j < w.length; j++) gr[j] += e * row[j] / X.length; });
+      for (let j = 0; j < w.length; j++) { m[j] = .9 * m[j] + .1 * gr[j]; v[j] = .999 * v[j] + .001 * gr[j] * gr[j]; w[j] -= .1 * (m[j] / (1 - .9 ** it)) / (Math.sqrt(v[j] / (1 - .999 ** it)) + 1e-8); }
+    }
+    return cache[d] = w;
+  }
+  const grp = () => segVal("polyTask") === "grp";
+  const s = stage("polyC", (g, W, H) => {
+    if (!grp()) return drawCurve(g, W, H, ys);
+    const d = Math.min(deg.v, 6), w = logit(d);
+    regions(g, s, (x, y) => { const c = cols(x / .8 - 1, y * 2 - 1, d); return 1 / (1 + Math.exp(-c.reduce((a, q, i) => a + q * w[i], 0))); }, 80, 50);
+    pts.forEach(p => dot(g, s.px((p.x + 1) * .8), s.py((p.y + 1) / 2), p.c, 4));
+  });
+  const e = stage("polyE", (g, W, H) => {
+    const top = .7, X = d => 30 + (d - 1) / 13 * (W - 44), Y = v => H - 18 - Math.min(v, top) / top * (H - 30);
+    g.strokeStyle = C.pb; g.lineWidth = 2; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(X(deg.v), 6); g.lineTo(X(deg.v), H - 18); g.stroke(); g.setLineDash([]);
+    [[tr, C.pa], [te, C.pb]].forEach(([a, col]) => {
+      g.beginPath(); for (let d = 1; d <= 14; d++) g[d > 1 ? "lineTo" : "moveTo"](X(d), Y(a[d]));
+      g.strokeStyle = col; g.lineWidth = 3; g.stroke();
+      g.beginPath(); g.arc(X(deg.v), Y(a[deg.v]), 5, 0, 7); g.fillStyle = col; g.fill();
+    });
+    g.fillStyle = C.muted; g.font = "11px Figtree, sans-serif"; g.textAlign = "center";
+    for (let d = 1; d <= 14; d++) g.fillText(d, X(d), H - 4);
+    g.textAlign = "left";
+  });
+  function chips(d) {
+    const sup = n => String(n).split("").map(c => "⁰¹²³⁴⁵⁶⁷⁸⁹"[c]).join("");
+    let names = [];
+    if (!grp()) for (let k = 1; k <= d; k++) names.push(k === 1 ? "x" : "x" + sup(k));
+    else for (let t = 1; t <= d; t++) for (let j = 0; j <= t; j++) names.push((t - j ? "x" + (t - j > 1 ? sup(t - j) : "") : "") + (j ? "y" + (j > 1 ? sup(j) : "") : ""));
+    $("#polyChips").innerHTML = "<span class='note' style='margin:0'>Columns the model sees:</span> " + names.map(n => `<span class="chip">${n}</span>`).join("");
+  }
+  function update() {
+    const g = grp(), d = g ? Math.min(deg.v, 6) : deg.v;
+    $("#polyD").max = g ? 6 : 14;
+    $("#polyDo").textContent = d;
+    chips(d);
+    $("#polyErrBox").hidden = g;
+    stop();
+    if (g) {
+      s.draw();
+      const w = logit(d);
+      const ok = pts.filter(p => (cols(p.x, p.y, d).reduce((a, q, i) => a + q * w[i], 0) > 0) === !!p.c).length;
+      text("polyTr", Math.round(ok / pts.length * 100) + "% right"); text("polyTe", "–");
+      text("polyVerdict", d === 1 ? "A straight line cannot close around the inner group." : "With squared columns, the boundary can close into a loop.");
+    } else {
+      const from = ys, to = XS.map(x => predict(fits[d], x));
+      stop = tween(450, k => { ys = to.map((v, i) => from[i] + (v - from[i]) * k); s.draw(); });
+      e.draw();
+      text("polyTr", "error " + tr[d].toFixed(3)); text("polyTe", "error " + te[d].toFixed(3));
+      text("polyVerdict", d < best && te[d] > te[best] * 1.25 ? "Underfitting: too stiff to follow the pattern." : d > best && te[d] > te[best] * 1.12 ? "Overfitting: it is chasing the noise." : "A good fit: it follows the pattern, not the noise.");
+    }
+  }
+  function halt() { clearInterval(timer); timer = null; $("#polyPlay").textContent = "Play all degrees"; }
+  $("#polyPlay").onclick = () => {
+    if (timer) return halt();
+    deg.v = 1; update(); $("#polyPlay").textContent = "Stop";
+    timer = setInterval(() => { const max = grp() ? 6 : 14; if (deg.v >= max) return halt(); deg.v = deg.v + 1; update(); }, 800);
+  };
+  seg("polyTask", () => { halt(); if (grp()) deg.v = 1; update(); });
+  s.after = update; update();
+})();
+
+/* ---------- 4.4 regularization ---------- */
+(function () {
+  const D = 12;
+  function lasso(alpha) {
+    const X = TRAIN.map(p => basis(p.x, D)), n = X.length, w = Array(D + 1).fill(0);
+    const res = TRAIN.map(p => p.y), sq = w.map((_, j) => X.reduce((s, row) => s + row[j] ** 2, 0) / n);
+    for (let it = 0; it < 3000; it++) for (let j = 0; j <= D; j++) {
+      let rho = 0; for (let i = 0; i < n; i++) rho += X[i][j] * (res[i] + X[i][j] * w[j]); rho /= n;
+      const nw = (j ? Math.sign(rho) * Math.max(Math.abs(rho) - alpha, 0) : rho) / sq[j];
+      if (nw !== w[j]) { for (let i = 0; i < n; i++) res[i] -= X[i][j] * (nw - w[j]); w[j] = nw; }
+    }
+    return w;
+  }
+  const box = $("#regW");
+  box.innerHTML = Array.from({ length: D }, (_, i) => `<div><i></i><span>w${i + 1}</span></div>`).join("");
+  const bars = $$("div", box);
+  let ys = null, stop = () => {};
+  const str = slider("regS", v => v === 0 ? "off" : v, update);
+  const s = stage("regC", (g, W, H) => { if (ys) drawCurve(g, W, H, ys); });
+  function update() {
+    const v = str.v, kind = segVal("regKind");
+    const w = v === 0 ? ridge(D, 1e-9) : kind === "ridge" ? ridge(D, 10 ** (-4 + 6 * v / 100)) : lasso(10 ** (-4 + 4 * v / 100));
+    const max = Math.max(.6, ...w.slice(1).map(Math.abs));
+    let off = 0;
+    bars.forEach((b, i) => {
+      const q = w[i + 1], h = Math.abs(q) / max * 40, zero = Math.abs(q) < 1e-9;
+      off += zero; b.classList.toggle("off", zero);
+      const bar = $("i", b); bar.style.height = h + "%"; bar.style.top = (q > 0 ? 50 - h : 50) + "%";
+      bar.style.background = q > 0 ? "var(--pa)" : "var(--pb)";
+    });
+    text("regOff", off + " of " + D); text("regTr", rmse(w, TRAIN).toFixed(3)); text("regTe", rmse(w, FRESH).toFixed(3));
+    const to = XS.map(x => predict(w, x)), from = ys || to;
+    stop(); stop = tween(300, k => { ys = to.map((q, i) => from[i] + (q - from[i]) * k); s.draw(); });
+  }
+  seg("regKind", update);
+  update();
+})();
+
+/* ---------- 4.5 tuning ---------- */
+(function () {
+  const f = (a, b) => .55 + .36 * Math.exp(-(((a - .7) / .12) ** 2)) + .05 * Math.exp(-(((b - .35) / .35) ** 2)) + .02 * a;
+  const r = rand(4);
+  let probes = [], shown = 0, timer = null;
+  const s = stage("tuC", (g, W, H) => {
+    const tone = v => [255, Math.round(170 + (v - .55) * 90), 80, clamp((v - .5) * 2.1, .04, .95)];
+    const colour = v => `rgba(${tone(v).join(",")})`;
+    if ($("#tuAll").checked) paint(g, W, H, 64, 40, (i, j) => tone(f((i + .5) / 64, 1 - (j + .5) / 40)));
+    const best = probes.slice(0, shown).reduce((m, p) => !m || p.v > m.v ? p : m, null);
+    probes.slice(0, shown).forEach(p => {
+      const x = p.a * W, y = (1 - p.b) * H;
+      g.beginPath(); g.arc(x, y, 15, 0, 7); g.fillStyle = colour(p.v); g.fill();
+      g.lineWidth = p === best ? 4 : 1.5; g.strokeStyle = p === best ? C.ink : C.accent; g.stroke();
+      /* shadow on the axis shows which values of the important knob were tried */
+      g.beginPath(); g.moveTo(x, H); g.lineTo(x, H - 14); g.strokeStyle = C.accent; g.lineWidth = 3; g.stroke();
+    });
+    g.fillStyle = C.ink; g.font = "600 12px Figtree, sans-serif";
+    g.fillText("important knob →", 10, H - 20);
+    g.save(); g.translate(16, H - 40); g.rotate(-Math.PI / 2); g.fillText("minor knob →", 0, 0); g.restore();
+  });
+  function stats() {
+    const p = probes.slice(0, shown);
+    text("tuBest", p.length ? Math.max(...p.map(q => q.v)).toFixed(3) : "–");
+    text("tuDistinct", p.length ? new Set(p.map(q => q.a.toFixed(3))).size : "–");
+    text("tuFits", p.length ? p.length * 5 : "–");
+  }
+  function run(kind) {
+    clearInterval(timer);
+    const n = +segVal("tuN"), k = Math.sqrt(n);
+    probes = [];
+    for (let i = 0; i < n; i++) {
+      const a = kind === "grid" ? .1 + .8 * (i % k) / (k - 1) : .04 + .92 * r();
+      const b = kind === "grid" ? .1 + .8 * Math.floor(i / k) / (k - 1) : .04 + .92 * r();
+      probes.push({ a, b, v: f(a, b) });
+    }
+    shown = RM ? n : 0; stats(); s.draw();
+    if (!RM) timer = setInterval(() => { shown++; stats(); s.draw(); if (shown >= n) clearInterval(timer); }, 180);
+  }
+  $("#tuGrid").onclick = () => run("grid");
+  $("#tuRand").onclick = () => run("rand");
+  $("#tuAll").onchange = () => s.draw();
+  seg("tuN", () => { clearInterval(timer); probes = []; shown = 0; stats(); s.draw(); });
+})();
+
+/* ---------- 4.6 multi-learning ---------- */
+(function () {
+  const D = {
+    class: { q: "Film: which ONE language is it in?", rows: [["Hindi", 72], ["Tamil", 18], ["English", 7], ["Bengali", 3]], note: "Multiclass: the chances compete and add up to 100%. The highest one wins." },
+    label: { q: "Film: which genres apply? Any number can be true.", rows: [["Action", 91], ["Comedy", 74], ["Thriller", 46], ["Romance", 12]], note: "Multilabel: each tag is its own yes/no question, so the chances need not add up to 100%." },
+    output: { q: "Film: predict several different things together.", rows: [["Rating", 78, "7.8 / 10"], ["Run time", 62, "142 min"], ["Age band", 85, "U/A"], ["Hit?", 66, "yes"]], note: "Multioutput: one column of answers per question. A column can be a group or a number." }
+  };
+  const th = slider("mlTh", v => v + "%", draw);
+  let cur = null;
+  function draw() {
+    const k = segVal("mlKind"), d = D[k], box = $("#mlRows");
+    $("#mlThBox").hidden = k !== "label";
+    if (cur !== k) {
+      cur = k; text("mlQ", d.q); text("mlNote", d.note);
+      box.innerHTML = d.rows.map(x => `<div class="row"><span>${x[0]}</span><div class="track"><i></i></div><b></b></div>`).join("");
+      box.offsetWidth;
+    }
+    const top = Math.max(...d.rows.map(x => x[1]));
+    $$(".row", box).forEach((row, i) => {
+      const [, p, label] = d.rows[i];
+      $("i", row).style.width = p + "%";
+      const win = k === "class" ? p === top : k === "label" ? p >= th.v : false;
+      row.classList.toggle("win", win);
+      $("b", row).textContent = k === "output" ? label : k === "label" ? (win ? "✓ " : "✗ ") + p : p + "%";
+    });
+  }
+  seg("mlKind", draw);
+  const groups = "ABCDEFGHIJ";
+  const gk = slider("mlK", v => v, models);
+  function models() {
+    const k = gk.v, ovr = [], ovo = [];
+    for (let i = 0; i < k; i++) { ovr.push(groups[i] + " vs rest"); for (let j = i + 1; j < k; j++) ovo.push(groups[i] + " vs " + groups[j]); }
+    text("mlOvrN", ovr.length + " models."); text("mlOvoN", ovo.length + " models.");
+    $("#mlOvr").innerHTML = ovr.map(x => `<span>${x}</span>`).join("");
+    $("#mlOvo").innerHTML = ovo.map(x => `<span>${x}</span>`).join("");
+  }
+  models();
+  inView($("#mlRows"), v => { if (v && !cur) draw(); });
+})();
+
+/* ---------- 4.7 naive bayes ---------- */
+(function () {
+  /* [word, share of spam messages with it, share of other messages with it] */
+  const W = [["free", .35, .05], ["winner", .22, .01], ["won", .2, .02], ["click", .3, .08], ["offer", .25, .07], ["meeting", .03, .2], ["tomorrow", .06, .22], ["lunch", .02, .15]];
+  const on = new Set(["free"]);
+  const box = $("#nbWords");
+  box.innerHTML = W.map((w, i) => `<button type="button" class="chip" data-i="${i}" aria-pressed="${on.has(w[0])}">${w[0]}</button>`).join("");
+  const prior = slider("nbP", v => v + "%", draw);
+  function draw() {
+    const p = prior.v / 100;
+    let z = Math.log(p / (1 - p));
+    const rows = [["starting point", z]];
+    W.forEach(w => { if (on.has(w[0])) { const e = Math.log(w[1] / w[2]); z += e; rows.push([w[0], e]); } });
+    $("#nbEvi").innerHTML = rows.map(([n, e]) => {
+      const len = Math.min(Math.abs(e) / 3.2 * 50, 50);
+      return `<div class="evi"><span>${n}</span><div><i style="left:${e < 0 ? 50 - len : 50}%;width:${len}%;background:var(--${e < 0 ? "pa" : "pb"})"></i></div></div>`;
+    }).join("");
+    const prob = 1 / (1 + Math.exp(-z));
+    $("#nbBar").style.width = prob * 100 + "%";
+    text("nbOut", (prob * 100).toFixed(prob > .99 || prob < .01 ? 1 : 0) + "%");
+    text("nbSay", prob > .5 ? "Spam" : "Not spam");
+  }
+  box.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const w = W[b.dataset.i][0];
+    on.has(w) ? on.delete(w) : on.add(w);
+    b.setAttribute("aria-pressed", on.has(w)); draw();
+  });
+  draw();
+})();
+
+/* ---------- 4.8 nearest neighbours ---------- */
+(function () {
+  const r = rand(14), pts = [];
+  for (let i = 0; i < 56; i++) {
+    const c = i % 2, a = r() * Math.PI;
+    pts.push(c ? { x: clamp(.98 - .42 * Math.cos(a) + gauss(r) * .08, .04, 1.56), y: clamp(.62 - .34 * Math.sin(a) + gauss(r) * .08, .04, .96), c }
+      : { x: clamp(.62 - .42 * Math.cos(a) + gauss(r) * .08, .04, 1.56), y: clamp(.4 + .34 * Math.sin(a) + gauss(r) * .08, .04, .96), c });
+  }
+  pts.forEach(p => p.v = Math.round(20 + 45 * p.x + 30 * p.y + gauss(r) * 4));
+  const q = { x: .8, y: .52 };
+  let grow = 1, stop = () => {}, drag = false;
+  const kk = slider("knnK", v => v, () => pulse());
+  const num = () => segVal("knnTask") === "num";
+  const lo = 20, hi = 120;
+  function ask(x, y) {
+    const near = pts.map(p => ({ p, d: Math.hypot(p.x - x, p.y - y) })).sort((a, b) => a.d - b.d).slice(0, kk.v);
+    const wt = n => $("#knnW").checked ? 1 / (n.d + 1e-3) : 1;
+    const tot = near.reduce((s, n) => s + wt(n), 0);
+    return { near, value: near.reduce((s, n) => s + wt(n) * (num() ? n.p.v : n.p.c), 0) / tot };
+  }
+  const s = stage("knnC", g => {
+    if ($("#knnR").checked) regions(g, s, (x, y) => { const v = ask(x, y).value; return num() ? clamp((v - 40) / 70, 0, 1) : v; }, 56, 35);
+    const a = ask(q.x, q.y);
+    const rad = a.near[a.near.length - 1].d * s.H * grow;
+    g.beginPath(); g.arc(s.px(q.x), s.py(q.y), rad, 0, 7); g.setLineDash([5, 5]); g.strokeStyle = C.ink; g.lineWidth = 1.5; g.stroke(); g.setLineDash([]);
+    a.near.forEach(n => { g.beginPath(); g.moveTo(s.px(q.x), s.py(q.y)); g.lineTo(s.px(q.x + (n.p.x - q.x) * grow), s.py(q.y + (n.p.y - q.y) * grow)); g.strokeStyle = C.ink; g.lineWidth = 1.6; g.stroke(); });
+    pts.forEach(p => {
+      if (!num()) return dot(g, s.px(p.x), s.py(p.y), p.c);
+      g.beginPath(); g.arc(s.px(p.x), s.py(p.y), 10, 0, 7); g.fillStyle = C.card; g.fill(); g.strokeStyle = p.v > 75 ? C.pb : C.pa; g.lineWidth = 2; g.stroke();
+      g.fillStyle = C.ink; g.font = "600 10px Figtree, sans-serif"; g.textAlign = "center"; g.fillText(p.v, s.px(p.x), s.py(p.y) + 3.5); g.textAlign = "left";
+    });
+    star(g, s.px(q.x), s.py(q.y));
+    if (num()) { text("knnOut", a.value.toFixed(1)); text("knnWhy", ($("#knnW").checked ? "Weighted average" : "Average") + " of the " + kk.v + " nearest values."); }
+    else {
+      const b = a.near.filter(n => n.p.c).length;
+      text("knnOut", a.value > .5 ? "Group B" : "Group A");
+      text("knnWhy", `Neighbours: ${kk.v - b} from A, ${b} from B.` + ($("#knnW").checked ? ` Weighted share for B: ${Math.round(a.value * 100)}%.` : ""));
+    }
+  });
+  function pulse() { stop(); stop = tween(500, k => { grow = k; s.draw(); }); }
+  const move = e => { const [x, y] = s.at(e); q.x = clamp(x, .02, 1.58); q.y = clamp(y, .03, .97); stop(); grow = 1; s.draw(); };
+  s.el.style.touchAction = "none"; s.el.style.cursor = "grab";
+  s.el.addEventListener("pointerdown", e => { drag = true; s.el.setPointerCapture(e.pointerId); move(e); });
+  s.el.addEventListener("pointermove", e => { if (drag) move(e); });
+  s.el.addEventListener("pointerup", () => drag = false);
+  s.el.addEventListener("pointercancel", () => drag = false);
+  seg("knnTask", pulse);
+  $("#knnW").onchange = () => s.draw(); $("#knnR").onchange = () => s.draw();
+})();
+
+/* ---------- 4.9 support vector machine (SMO solver) ---------- */
+function trainSVM(P, C_, kernel) {
+  const n = P.length, K = P.map(a => P.map(b => kernel(a, b))), y = P.map(p => p.c ? 1 : -1);
+  const al = Array(n).fill(0), G = Array(n).fill(-1);
+  let m = 0, M = 0;
+  for (let it = 0; it < 20000; it++) {
+    let i = -1, j = -1; m = -Infinity; M = Infinity;
+    for (let t = 0; t < n; t++) {
+      const v = -y[t] * G[t];
+      if ((y[t] > 0 ? al[t] < C_ : al[t] > 0) && v > m) { m = v; i = t; }
+      if ((y[t] > 0 ? al[t] > 0 : al[t] < C_) && v < M) { M = v; j = t; }
+    }
+    if (i < 0 || j < 0 || m - M < 1e-3) break;
+    let d = (m - M) / Math.max(K[i][i] + K[j][j] - 2 * K[i][j], 1e-9);
+    d = Math.min(d, y[i] > 0 ? C_ - al[i] : al[i], y[j] > 0 ? al[j] : C_ - al[j]);
+    al[i] += y[i] * d; al[j] -= y[j] * d;
+    for (let t = 0; t < n; t++) G[t] += y[t] * d * (K[t][i] - K[t][j]);
+  }
+  let sum = 0, cnt = 0;
+  for (let t = 0; t < n; t++) if (al[t] > 1e-6 && al[t] < C_ - 1e-6) { sum += -y[t] * G[t]; cnt++; }
+  const b = cnt ? sum / cnt : (m + M) / 2;
+  const sv = []; al.forEach((a, t) => { if (a > 1e-6) sv.push({ p: P[t], w: a * y[t] }); });
+  return { sv, f: p => sv.reduce((s, v) => s + v.w * kernel(v.p, p), b) };
+}
+(function () {
+  const r = rand(31);
+  const blob = Array.from({ length: 44 }, (_, i) => { const c = i % 2; return { x: clamp((c ? 1.06 : .54) + gauss(r) * .2, .05, 1.55), y: clamp((c ? .63 : .38) + gauss(r) * .14, .05, .95), c }; });
+  const ring = [];
+  for (let i = 0; i < 64; i++) {
+    const c = i % 2, a = i / 64 * 2 * Math.PI * 7.3, q = c ? .04 + r() * .17 : .34 + r() * .1;
+    ring.push({ x: .8 + q * Math.cos(a), y: .5 + q * Math.sin(a), c });
+  }
+  const cs = slider("svmC", v => (+(10 ** (-1 + 3 * v / 100)).toPrecision(2)), update);
+  const gs = slider("svmG", v => (+(10 ** (-0.3 + 3 * v / 100)).toPrecision(2)), update);
+  let model = null, P = blob;
+  const s = stage("svmC1", g => {
+    if (!model) return;
+    const nx = 96, ny = 60, F = [];
+    for (let i = 0; i <= nx; i++) { F[i] = []; for (let j = 0; j <= ny; j++) F[i][j] = model.f({ x: i / nx * 1.6, y: 1 - j / ny }); }
+    const w = s.W / nx, h = s.H / ny;
+    paint(g, s.W, s.H, nx, ny, (i, j) => {
+      const v = (F[i][j] + F[i + 1][j + 1]) / 2;
+      return [...(v > 0 ? C.rgb.pb : C.rgb.pa), Math.abs(v) < 1 ? .09 : .24];
+    });
+    /* marching squares: the boundary and both edges of the street */
+    [[-1, 1.5, [5, 5]], [0, 3.5, []], [1, 1.5, [5, 5]]].forEach(([level, lw, dash]) => {
+      g.beginPath();
+      for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+        const c = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]], hit = [];
+        for (let e = 0; e < 4; e++) {
+          const [a, b] = c[e], [d, f] = c[(e + 1) % 4], u = F[a][b] - level, v = F[d][f] - level;
+          if ((u > 0) !== (v > 0)) { const t = u / (u - v); hit.push([(a + (d - a) * t) * w, (b + (f - b) * t) * h]); }
+        }
+        for (let e = 0; e + 1 < hit.length; e += 2) { g.moveTo(...hit[e]); g.lineTo(...hit[e + 1]); }
+      }
+      g.setLineDash(dash); g.strokeStyle = C.ink; g.lineWidth = lw; g.stroke();
+    });
+    g.setLineDash([]);
+    model.sv.forEach(v => { g.beginPath(); g.arc(s.px(v.p.x), s.py(v.p.y), 11, 0, 7); g.strokeStyle = C.ink; g.lineWidth = 2; g.stroke(); });
+    P.forEach(p => dot(g, s.px(p.x), s.py(p.y), p.c));
+  });
+  let pend = null;
+  function update() {
+    cancelAnimationFrame(pend);
+    pend = requestAnimationFrame(fit);
+  }
+  function fit() {
+    const data = segVal("svmData"), ker = segVal("svmKer"), C_ = 10 ** (-1 + 3 * cs.v / 100), gm = 10 ** (-0.3 + 3 * gs.v / 100);
+    P = data === "ring" ? ring : blob;
+    $("#svmGBox").hidden = ker !== "rbf";
+    $("#liftBox").hidden = data !== "ring";
+    const kernel = ker === "rbf" ? (a, b) => Math.exp(-gm * 4 * ((a.x - b.x) ** 2 + (a.y - b.y) ** 2)) : (a, b) => 4 * ((a.x - .8) * (b.x - .8) + (a.y - .5) * (b.y - .5));
+    model = trainSVM(P, C_, kernel);
+    s.draw(); if (data === "ring") lift.draw();
+    text("svmSV", model.sv.length + " of " + P.length);
+    text("svmAcc", Math.round(P.filter(p => (model.f(p) > 0) === !!p.c).length / P.length * 100) + "%");
+    text("svmHint", ker === "linear" && data === "ring" ? "No straight road can separate a ring. Try RBF."
+      : ker === "rbf" && gs.v > 75 ? "Very short reach: islands form around single points, a sign of overfitting."
+        : "Solid line: the boundary. Dashed lines: edges of the street. Rings: support vectors.");
+  }
+  let tilt = 0, stopL = () => {};
+  const lift = stage("liftC", (g, W, H) => {
+    const a = tilt * 1.32, sc = H * .95, hk = 1.7;
+    const proj = (x, y, z) => [W / 2 + (x - .8) * sc, H * (.5 + .3 * tilt) - (y - .5) * sc * Math.cos(a) - z * hk * sc * .75 * Math.sin(a)];
+    const height = p => Math.hypot(p.x - .8, p.y - .5);
+    const sheet = () => {
+      const z = .27, q = [[.3, .05], [1.3, .05], [1.3, .95], [.3, .95]].map(([x, y]) => proj(x, y, z));
+      g.beginPath(); q.forEach((p, i) => g[i ? "lineTo" : "moveTo"](...p)); g.closePath();
+      g.globalAlpha = .28 * tilt; g.fillStyle = C.accent; g.fill(); g.globalAlpha = tilt; g.strokeStyle = C.accent; g.lineWidth = 2; g.stroke(); g.globalAlpha = 1;
+    };
+    const order = [...ring].sort((p, q) => q.y - p.y);
+    order.filter(p => height(p) < .27).forEach(p => dot(g, ...proj(p.x, p.y, height(p)), p.c, 4));
+    sheet();
+    order.filter(p => height(p) >= .27).forEach(p => dot(g, ...proj(p.x, p.y, height(p)), p.c, 4));
+    g.fillStyle = C.muted; g.font = "12px Figtree, sans-serif";
+    g.fillText(tilt < .5 ? "seen from above" : "seen from the side: height separates them", 10, H - 10);
+  });
+  $("#liftGo").onclick = () => {
+    const from = tilt, to = tilt > .5 ? 0 : 1;
+    stopL(); stopL = tween(1600, k => { tilt = from + (to - from) * k; lift.draw(); });
+    $("#liftGo").textContent = to ? "Look from above again" : "Show the kernel “lift”";
+  };
+  seg("svmData", update); seg("svmKer", update);
+  fit();
+})();
+
+/* ---------- shared: decision tree (CART with Gini impurity) ---------- */
+function makeData(seed, n) {
+  const r = rand(seed);
+  return Array.from({ length: n }, () => {
+    const x = .04 + 1.52 * r(), y = .04 + .92 * r();
+    let c = (x > .85 && y > .4) || (x < .5 && y > .7) ? 1 : 0;
+    if (r() < .12) c = 1 - c;
+    return { x, y, c };
+  });
+}
+const TR = makeData(59, 110), TE = makeData(1059, 400);
+function grow(P, depth, max, pick) {
+  const p = P.reduce((s, q) => s + q.c, 0) / P.length, node = { p, n: P.length, depth };
+  if (depth >= max || p === 0 || p === 1 || P.length < 2) return node;
+  let best = null;
+  for (const f of pick()) {
+    const S = [...P].sort((a, b) => a[f] - b[f]);
+    let left = 0; const total = p * P.length;
+    for (let i = 1; i < S.length; i++) {
+      left += S[i - 1].c;
+      if (S[i][f] === S[i - 1][f]) continue;
+      const pl = left / i, pr = (total - left) / (S.length - i), imp = i * pl * (1 - pl) + (S.length - i) * pr * (1 - pr);
+      if (!best || imp < best.imp) best = { imp, f, t: (S[i][f] + S[i - 1][f]) / 2 };
+    }
+  }
+  if (!best) return node;
+  node.f = best.f; node.t = best.t;
+  node.L = grow(P.filter(q => q[best.f] <= best.t), depth + 1, max, pick);
+  node.R = grow(P.filter(q => q[best.f] > best.t), depth + 1, max, pick);
+  return node;
+}
+const walk = (t, q) => { while (t.L) t = q[t.f] <= t.t ? t.L : t.R; return t.p; };
+const acc = (fn, set) => set.filter(q => (fn(q) > .5) === !!q.c).length / set.length;
+const pct = v => Math.round(v * 100) + "%";
+
+/* ---------- 4.10 decision tree ---------- */
+(function () {
+  const q = { x: 1.2, y: .72 };
+  let tree, timer = null;
+  const d = slider("trD", v => v, () => { halt(); update(); });
+  const name = f => f === "x" ? "across" : "up";
+  const s = stage("trC", g => {
+    if (!tree) return;
+    (function paint(t, x0, x1, y0, y1) {
+      if (!t.L) {
+        g.globalAlpha = .08 + .3 * Math.abs(t.p - .5) * 2; g.fillStyle = t.p > .5 ? C.pb : C.pa;
+        g.fillRect(s.px(x0), s.py(y1), s.px(x1) - s.px(x0), s.py(y0) - s.py(y1)); g.globalAlpha = 1;
+        return;
+      }
+      if (t.f === "x") { paint(t.L, x0, t.t, y0, y1); paint(t.R, t.t, x1, y0, y1); }
+      else { paint(t.L, x0, x1, y0, t.t); paint(t.R, x0, x1, t.t, y1); }
+      g.beginPath();
+      if (t.f === "x") { g.moveTo(s.px(t.t), s.py(y0)); g.lineTo(s.px(t.t), s.py(y1)); }
+      else { g.moveTo(s.px(x0), s.py(t.t)); g.lineTo(s.px(x1), s.py(t.t)); }
+      g.strokeStyle = C.ink; g.lineWidth = Math.max(3.5 - t.depth * .5, 1); g.stroke();
+    })(tree, 0, 1.6, 0, 1);
+    TR.forEach(p => dot(g, s.px(p.x), s.py(p.y), p.c, 4));
+    star(g, s.px(q.x), s.py(q.y));
+  });
+  function diagram() {
+    let leaves = 0;
+    (function place(t) { if (!t.L) { t.X = leaves++; return; } place(t.L); place(t.R); t.X = (t.L.X + t.R.X) / 2; })(tree);
+    const step = leaves > 12 ? 46 : 74, W = Math.max(leaves * step, 180), H = d.v * 62 + 40;
+    const hit = new Set(), words = [];
+    for (let t = tree; ; ) {
+      hit.add(t);
+      if (!t.L) { words.push("→ " + (t.p > .5 ? "Group B" : "Group A")); break; }
+      const yes = q[t.f] > t.t;
+      words.push(`${name(t.f)} > ${t.t.toFixed(2)}? ${yes ? "yes" : "no"}`);
+      t = yes ? t.R : t.L;
+    }
+    const X = t => (t.X + .5) * (W / leaves), Y = t => 20 + t.depth * 62;
+    let edges = "", nodes = "";
+    (function draw(t) {
+      if (t.L) {
+        [[t.L, "no"], [t.R, "yes"]].forEach(([c, a]) => {
+          edges += `<path class="edge${hit.has(c) ? " hit" : ""}" d="M${X(t)} ${Y(t)}L${X(c)} ${Y(c)}"/>`;
+          if (t.depth < 3) edges += `<text x="${(X(t) + X(c)) / 2}" y="${(Y(t) + Y(c)) / 2 + 3}" text-anchor="middle" fill="var(--muted)">${a}</text>`;
+          draw(c);
+        });
+        const label = `${name(t.f)}&gt;${t.t.toFixed(2)}`, small = leaves > 12;
+        nodes += `<rect x="${X(t) - (small ? 22 : 35)}" y="${Y(t) - 11}" width="${small ? 44 : 70}" height="22" rx="7" fill="var(--card)" stroke="${hit.has(t) ? "var(--pb)" : "var(--accent)"}" stroke-width="${hit.has(t) ? 3 : 1}"/><text x="${X(t)}" y="${Y(t) + 4}" text-anchor="middle" fill="var(--ink)" font-size="${small ? 8 : 11}">${label}</text>`;
+      } else {
+        const fill = t.p > .5 ? "var(--pb)" : "var(--pa)";
+        nodes += t.p > .5 ? `<rect x="${X(t) - 10}" y="${Y(t) - 10}" width="20" height="20" fill="${fill}"/>` : `<circle cx="${X(t)}" cy="${Y(t)}" r="11" fill="${fill}"/>`;
+        if (hit.has(t)) nodes += `<circle cx="${X(t)}" cy="${Y(t)}" r="17" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`;
+      }
+    })(tree);
+    $("#trSvg").innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tree diagram">${edges}${nodes}</svg>`;
+    text("trPath", words.join(" · "));
+  }
+  function update() {
+    tree = grow(TR, 0, d.v, () => ["x", "y"]);
+    s.draw(); diagram();
+    text("trTr", pct(acc(p => walk(tree, p), TR))); text("trTe", pct(acc(p => walk(tree, p), TE)));
+  }
+  s.el.style.cursor = "crosshair";
+  s.el.addEventListener("click", e => { [q.x, q.y] = s.at(e); s.draw(); diagram(); });
+  function halt() { clearInterval(timer); timer = null; }
+  $("#trPlay").onclick = () => { halt(); d.v = 0; update(); timer = setInterval(() => { if (d.v >= 7) return halt(); d.v = d.v + 1; update(); }, 900); };
+  update();
+})();
+
+/* ---------- 4.11 voting, bagging, forest ---------- */
+(function () {
+  const names = ["Linear model", "Naive Bayes", "Tree"], start = [55, 60, 10];
+  $("#voters").innerHTML = names.map((n, i) => `<div class="voter">${n}<b></b><span></span><input type="range" min="0" max="100" value="${start[i]}" aria-label="${n} confidence in yes"></div>`).join("");
+  const cards = $$(".voter");
+  function vote() {
+    const v = cards.map(c => +$("input", c).value);
+    cards.forEach((c, i) => { $("b", c).textContent = v[i] + "%"; $("span", c).textContent = v[i] > 50 ? "votes YES" : "votes NO"; });
+    const yes = v.filter(x => x > 50).length, avg = mean(v);
+    text("voHard", (yes >= 2 ? "Yes" : "No") + ` (${yes} of 3)`);
+    text("voSoft", (avg > 50 ? "Yes" : "No") + ` (${Math.round(avg)}%)`);
+  }
+  cards.forEach(c => $("input", c).addEventListener("input", vote));
+  vote();
+  const r = rand(2);
+  function bags() {
+    $("#bags").innerHTML = [1, 2, 3].map(b => {
+      const seen = new Set();
+      let h = `<div class="bag"><span>Bag ${b}</span>`;
+      for (let i = 0; i < 10; i++) { const k = 1 + Math.floor(r() * 10); h += `<span class="ball${seen.has(k) ? " again" : ""}" style="animation-delay:${i * .07 + b * .1}s">${k}</span>`; seen.add(k); }
+      for (let k = 1; k <= 10; k++) if (!seen.has(k)) h += `<span class="ball out" style="animation-delay:1s">${k}</span>`;
+      return h + "</div>";
+    }).join("");
+  }
+  $("#bagGo").onclick = bags; bags();
+
+  const rf = rand(6);
+  const forest = Array.from({ length: 60 }, () => grow(Array.from(TR, () => TR[Math.floor(rf() * TR.length)]), 0, 8, () => [rf() < .5 ? "x" : "y"]));
+  const prob = (q, n) => { let s = 0; for (let i = 0; i < n; i++) s += walk(forest[i], q); return s / n; };
+  let timer = null;
+  const s = stage("rfC", g => {
+    regions(g, s, (x, y) => prob({ x, y }, ns.v), 80, 50);
+    TR.forEach(p => dot(g, s.px(p.x), s.py(p.y), p.c, 4));
+  });
+  const ns = slider("rfN", v => v, () => { clearInterval(timer); update(); });
+  function update() {
+    s.draw();
+    text("rfOne", pct(acc(q => prob(q, 1), TE)));
+    text("rfAll", pct(acc(q => prob(q, ns.v), TE)));
+  }
+  $("#rfGo").onclick = () => {
+    clearInterval(timer); ns.v = 1; update();
+    timer = setInterval(() => { if (ns.v >= 60) return clearInterval(timer); ns.v = Math.min(60, ns.v + (ns.v < 10 ? 1 : 5)); update(); }, 260);
+  };
+  update();
+})();
+
+/* ---------- 4.12 boosting ---------- */
+(function () {
+  /* gradient boosting: stumps fitted to what is left over */
+  const r = rand(23);
+  const D = Array.from({ length: 40 }, (_, i) => { const x = (i + .5) / 40; return { x, y: .5 + .28 * Math.sin(x * 7.5) + .12 * x + gauss(r) * .035 }; });
+  let F, stumps, round, last;
+  /* AdaBoost: weighted stumps on one group sitting inside the other */
+  const A = [];
+  while (A.length < 70) { const x = .05 + 1.5 * r(), y = .05 + .9 * r(), m = Math.hypot((x - .8) / .5, (y - .5) / .34) - 1; if (Math.abs(m) > .08) A.push({ x, y, c: m < 0 ? 1 : 0 }); }
+  let W, votes, timer = null, missed = 0;
+  const ada = () => segVal("boKind") === "ada";
+  const lr = slider("boLr", v => (v / 100).toFixed(2), () => reset());
+  function reset() {
+    clearInterval(timer); timer = null; $("#boPlay").textContent = "Play";
+    round = 0; last = null; const base = mean(D.map(p => p.y)); F = D.map(() => base); stumps = [];
+    W = A.map(() => 1 / A.length); votes = [];
+    $("#boResBox").hidden = ada(); $("#boLrBox").hidden = ada();
+    show();
+  }
+  const score = q => votes.reduce((s, v) => s + v.a * (q[v.f] > v.t ? v.d : -v.d), 0);
+  function step() {
+    if (round >= 60) return false;
+    if (!ada()) {
+      const res = D.map((p, i) => p.y - F[i]);
+      let best = null;
+      for (let k = 1; k < D.length; k++) {
+        const l = mean(res.slice(0, k)), h = mean(res.slice(k));
+        const sse = res.reduce((s, v, i) => s + (v - (i < k ? l : h)) ** 2, 0);
+        if (!best || sse < best.sse) best = { sse, k, l, h, t: (D[k - 1].x + D[k].x) / 2 };
+      }
+      F = F.map((v, i) => v + lr.v / 100 * (i < best.k ? best.l : best.h));
+      stumps.push(best); last = best;
+    } else {
+      let best = null;
+      for (const f of ["x", "y"]) for (let k = 0; k < A.length; k++) for (const d of [1, -1]) {
+        const t = A[k][f] + .004;
+        let e = 0; for (let i = 0; i < A.length; i++) if (((A[i][f] > t ? d : -d) > 0) !== !!A[i].c) e += W[i];
+        if (!best || e < best.e) best = { e, f, t, d };
+      }
+      const e = clamp(best.e, 1e-9, .5), a = .5 * Math.log((1 - e) / e);
+      best.a = a; votes.push(best); last = best; missed = 0;
+      W = W.map((w, i) => { const ok = ((A[i][best.f] > best.t ? best.d : -best.d) > 0) === !!A[i].c; missed += !ok; return w * Math.exp(ok ? -a : a); });
+      const z = W.reduce((s, v) => s + v, 0); W = W.map(w => w / z);
+    }
+    round++; show(); return true;
+  }
+  const s = stage("boC", g => {
+    if (!W) return;
+    if (!ada()) {
+      const base = mean(D.map(p => p.y));
+      g.beginPath();
+      for (let i = 0; i <= 200; i++) {
+        const x = i / 200, v = stumps.reduce((a, st) => a + lr.v / 100 * (x < st.t ? st.l : st.h), base);
+        g[i ? "lineTo" : "moveTo"](x * s.W, s.py(v));
+      }
+      g.strokeStyle = C.pb; g.lineWidth = 3.5; g.stroke();
+      D.forEach(p => dot(g, p.x * s.W, s.py(p.y), 0, 4));
+    } else {
+      if (votes.length) regions(g, s, (x, y) => 1 / (1 + Math.exp(-3 * score({ x, y }))), 80, 50);
+      if (last) {
+        g.beginPath();
+        if (last.f === "x") { g.moveTo(s.px(last.t), 0); g.lineTo(s.px(last.t), s.H); } else { g.moveTo(0, s.py(last.t)); g.lineTo(s.W, s.py(last.t)); }
+        g.strokeStyle = C.ink; g.lineWidth = 3; g.setLineDash([8, 5]); g.stroke(); g.setLineDash([]);
+      }
+      A.forEach((p, i) => dot(g, s.px(p.x), s.py(p.y), p.c, clamp(4 * Math.sqrt(W[i] * A.length), 2.5, 13)));
+    }
+  });
+  const res = stage("boR", (g, w, H) => {
+    if (!F) return;
+    g.beginPath(); g.moveTo(0, H / 2); g.lineTo(w, H / 2); g.strokeStyle = C.line; g.lineWidth = 2; g.stroke();
+    D.forEach((p, i) => {
+      const x = p.x * w, y = H / 2 - (p.y - F[i]) * H * 1.15;
+      g.beginPath(); g.moveTo(x, H / 2); g.lineTo(x, y); g.strokeStyle = C.pa; g.lineWidth = 4; g.stroke();
+    });
+  });
+  function show() {
+    s.draw(); res.draw();
+    text("boN", round);
+    if (!ada()) {
+      text("boErr", mean(D.map((p, i) => Math.abs(p.y - F[i]))).toFixed(3));
+      text("boHint", last ? `The new tree asked one question (left or right of ${last.t.toFixed(2)}) and nudged each side.` : "We start with one flat guess: the average.");
+    } else {
+      const n = A.filter(p => (score(p) > 0) !== !!p.c).length;
+      text("boErr", round ? `${n} of ${A.length} wrong` : "–");
+      text("boHint", last ? `The new one-question tree missed ${missed} points. Missed points now weigh more.` : "Every point starts with the same weight.");
+    }
+  }
+  $("#boStep").onclick = () => step();
+  $("#boPlay").onclick = () => {
+    if (timer) { clearInterval(timer); timer = null; return void ($("#boPlay").textContent = "Play"); }
+    $("#boPlay").textContent = "Pause";
+    timer = setInterval(() => { if (!step()) { clearInterval(timer); timer = null; $("#boPlay").textContent = "Play"; } }, 420);
+  };
+  $("#boReset").onclick = reset;
+  seg("boKind", reset);
+  reset();
+})();
+
+/* ---------- 4.13 multi-layer perceptron ---------- */
+(function () {
+  const N = 160;
+  function data(kind) {
+    const r = rand(42), P = [];
+    for (let i = 0; i < N; i++) {
+      const c = i % 2; let x, y;
+      if (kind === "ring") { const a = r() * 7, q = c ? r() * .42 : .68 + r() * .3; x = q * Math.cos(a); y = q * Math.sin(a); }
+      else if (kind === "xor") { x = (r() < .5 ? -1 : 1) * (.08 + r() * .85); y = (r() < .5 ? -1 : 1) * (.08 + r() * .85); }
+      else { const t = .25 + (i >> 1) / (N / 2) * 2.9, a = t * 2.2 + c * Math.PI; x = t / 3.2 * Math.cos(a) + gauss(r) * .025; y = t / 3.2 * Math.sin(a) + gauss(r) * .025; }
+      P.push({ x, y, c: kind === "xor" ? (x * y > 0 ? 1 : 0) : c });
+    }
+    return P;
+  }
+  let P, net, m, v, t, epoch, losses, running = false, phase = 0, seed = 1;
+  const nl = slider("nnL", q => q, reset), nh = slider("nnH", q => q, reset);
+  const act = () => segVal("nnAct");
+  const f = z => act() === "tanh" ? Math.tanh(z) : act() === "relu" ? Math.max(0, z) : z;
+  const df = a => act() === "tanh" ? 1 - a * a : act() === "relu" ? (a > 0 ? 1 : 0) : 1;
+  function reset() {
+    running = false; $("#nnGo").textContent = "Train";
+    P = data(segVal("nnData"));
+    const r = rand(seed * 97 + 5), sizes = [2, ...Array(nl.v).fill(nh.v), 1];
+    net = sizes.slice(1).map((out, l) => Array.from({ length: out }, () => [...Array.from({ length: sizes[l] }, () => gauss(r) * Math.sqrt(2 / (sizes[l] + out)) * 1.3), gauss(r) * .2]));
+    m = net.map(L => L.map(n => n.map(() => 0))); v = net.map(L => L.map(n => n.map(() => 0)));
+    t = 0; epoch = 0; losses = [];
+    draw(); stats();
+  }
+  function forward(x, y) {
+    const acts = [[x, y]];
+    net.forEach((L, l) => {
+      const a = acts[l];
+      acts.push(L.map(n => { let z = n[a.length]; for (let i = 0; i < a.length; i++) z += n[i] * a[i]; return l === net.length - 1 ? 1 / (1 + Math.exp(-z)) : f(z); }));
+    });
+    return acts;
+  }
+  const out = (x, y) => forward(x, y)[net.length][0];
+  function trainStep() {
+    const G = net.map(L => L.map(n => n.map(() => 0)));
+    let loss = 0;
+    for (const p of P) {
+      const a = forward(p.x, p.y), q = a[net.length][0];
+      loss -= p.c ? Math.log(q + 1e-9) : Math.log(1 - q + 1e-9);
+      let delta = [q - p.c];
+      for (let l = net.length - 1; l >= 0; l--) {
+        const below = a[l];
+        net[l].forEach((n, j) => { for (let i = 0; i < below.length; i++) G[l][j][i] += delta[j] * below[i]; G[l][j][below.length] += delta[j]; });
+        if (l) delta = below.map((ai, i) => net[l].reduce((s, n, j) => s + n[i] * delta[j], 0) * df(ai));
+      }
+    }
+    t++;
+    net.forEach((L, l) => L.forEach((n, j) => n.forEach((w, i) => {
+      const g = G[l][j][i] / N;
+      m[l][j][i] = .9 * m[l][j][i] + .1 * g; v[l][j][i] = .999 * v[l][j][i] + .001 * g * g;
+      n[i] = w - .03 * (m[l][j][i] / (1 - .9 ** t)) / (Math.sqrt(v[l][j][i] / (1 - .999 ** t)) + 1e-8);
+    })));
+    return loss / N;
+  }
+  const netS = stage("nnNet", (g, W, H) => {
+    if (!net) return;
+    const sizes = [2, ...net.map(L => L.length)];
+    const pos = sizes.map((n, l) => Array.from({ length: n }, (_, i) => [22 + l * (W - 44) / (sizes.length - 1), H / 2 + (i - (n - 1) / 2) * Math.min(34, (H - 30) / Math.max(n, 1))]));
+    net.forEach((L, l) => L.forEach((n, j) => {
+      for (let i = 0; i < sizes[l]; i++) {
+        const [x0, y0] = pos[l][i], [x1, y1] = pos[l + 1][j];
+        g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1);
+        g.strokeStyle = n[i] > 0 ? C.pb : C.pa; g.lineWidth = clamp(Math.abs(n[i]) * 1.6, .4, 7); g.globalAlpha = .75; g.stroke(); g.globalAlpha = 1;
+        if (running) { const k = (phase + (i * .37 + j * .23)) % 1; g.beginPath(); g.arc(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, 2, 0, 7); g.fillStyle = C.ink; g.fill(); }
+      }
+    }));
+    pos.forEach((col, l) => col.forEach(([x, y], i) => {
+      g.beginPath(); g.arc(x, y, 11, 0, 7); g.fillStyle = C.card; g.fill(); g.strokeStyle = C.accent; g.lineWidth = 2; g.stroke();
+      if (!l) { g.fillStyle = C.ink; g.font = "600 11px Figtree, sans-serif"; g.textAlign = "center"; g.fillText(i ? "y" : "x", x, y + 4); g.textAlign = "left"; }
+    }));
+  });
+  const map = stage("nnMap", (g, W, H) => {
+    if (!net) return;
+    const nx = 40, ny = 32, X = u => W / 2 + u * H * .46, Y = u => H / 2 - u * H * .46, half = W / 2 / (H * .46), top = 1 / .92;
+    paint(g, W, H, nx, ny, (i, j) => {
+      const q = out(((i + .5) / nx * 2 - 1) * half, (1 - (j + .5) / ny * 2) * top);
+      return [...(q > .5 ? C.rgb.pb : C.rgb.pa), .08 + .4 * Math.abs(q - .5) * 2];
+    });
+    P.forEach(p => dot(g, X(p.x), Y(p.y), p.c, 3));
+  });
+  const lossS = stage("nnLoss", (g, W, H) => {
+    g.fillStyle = C.muted; g.font = "12px Figtree, sans-serif";
+    g.fillText(losses && losses.length ? "loss (lower is better)" : "press Train to see the loss fall", 10, 18);
+    if (!losses || losses.length < 2) return;
+    const max = Math.max(...losses, .7);
+    g.beginPath(); losses.forEach((l, i) => g[i ? "lineTo" : "moveTo"](10 + i / (losses.length - 1) * (W - 20), H - 8 - l / max * (H - 34)));
+    g.strokeStyle = C.pb; g.lineWidth = 2.5; g.stroke();
+  });
+  function draw() { netS.draw(); map.draw(); lossS.draw(); }
+  function stats() {
+    text("nnEp", epoch);
+    text("nnAcc", pct(acc(p => out(p.x, p.y), P)));
+    text("nnHint", act() === "none" ? "With no bend, stacked layers collapse into one straight line."
+      : segVal("nnData") === "spiral" ? "The spiral is hard: try 3 layers of 8 neurons, and train more than once." : "Each neuron draws a soft line; later layers combine them into shapes.");
+  }
+  const MAX = 800;
+  function loop() {
+    if (!running) return;
+    let l;
+    for (let i = 0; i < (RM ? MAX : 6); i++) { l = trainStep(); epoch++; }
+    losses.push(l); phase = (phase + .04) % 1;
+    if (epoch % MAX === 0) { running = false; $("#nnGo").textContent = "Train more"; }
+    draw(); stats();
+    if (running) requestAnimationFrame(loop);
+  }
+  $("#nnGo").onclick = () => {
+    running = !running;
+    $("#nnGo").textContent = running ? "Pause" : "Train";
+    if (running) loop(); else draw();
+  };
+  $("#nnReset").onclick = () => { seed++; reset(); };
+  seg("nnData", reset); seg("nnAct", reset);
+  reset();
+})();
+
+/* ---------- chooser and cheat sheet ---------- */
+(function () {
+  /* name, needs it suits, scale inputs?, main knobs, class / number estimators */
+  const M = [
+    ["Linear models", "explain large text fast small", "Yes, with SGD or a penalty", "alpha or C", "LogisticRegression", "Ridge"],
+    ["Naive Bayes", "small large text noscale fast", "No", "alpha, var_smoothing", "MultinomialNB, GaussianNB", "–"],
+    ["K nearest neighbours", "curvy small", "Yes", "n_neighbors", "KNeighborsClassifier", "KNeighborsRegressor"],
+    ["SVM", "curvy text small", "Yes", "C, gamma, kernel", "SVC", "SVR"],
+    ["Decision tree", "explain noscale curvy fast", "No", "max_depth", "DecisionTreeClassifier", "DecisionTreeRegressor"],
+    ["Random forest", "noscale curvy", "No", "n_estimators, max_features", "RandomForestClassifier", "RandomForestRegressor"],
+    ["Boosting", "noscale curvy large", "No, with tree learners", "learning_rate, n_estimators", "HistGradientBoostingClassifier", "HistGradientBoostingRegressor"],
+    ["MLP", "curvy large fast", "Yes", "hidden_layer_sizes, alpha", "MLPClassifier", "MLPRegressor"]];
+  const needs = [["explain", "I must explain each answer"], ["small", "I have little data"], ["large", "I have a lot of data"], ["text", "My inputs are word counts"], ["noscale", "I want to skip feature scaling"], ["curvy", "The pattern is clearly not straight"], ["fast", "Predictions must be fast"]];
+  const on = new Set();
+  const box = $("#needs");
+  box.innerHTML = needs.map(n => `<button type="button" class="chip" data-k="${n[0]}" aria-pressed="false">${n[1]}</button>`).join("");
+  $("#rank").innerHTML = M.map(x => `<div class="row" data-n="${x[0]}"><span>${x[0]}</span><div class="track"><i></i></div><b></b></div>`).join("");
+  function rank() {
+    const rows = M.map((x, i) => ({ i, s: [...on].filter(k => x[1].split(" ").includes(k)).length }));
+    const best = Math.max(...rows.map(r => r.s));
+    const els = $$("#rank .row");
+    rows.forEach(r => {
+      const el = $(`#rank [data-n="${M[r.i][0]}"]`);
+      $("i", el).style.width = (on.size ? r.s / on.size * 100 : 0) + "%";
+      el.classList.toggle("win", best > 0 && r.s === best);
+      $("b", el).textContent = on.size ? r.s + "/" + on.size : "–";
+    });
+    [...rows].sort((a, b) => b.s - a.s || a.i - b.i).forEach(r => $("#rank").appendChild(els.find(e => e.dataset.n === M[r.i][0])));
+  }
+  box.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const k = b.dataset.k;
+    on.has(k) ? on.delete(k) : on.add(k);
+    b.setAttribute("aria-pressed", on.has(k)); rank();
+  });
+  rank();
+  $("#cheat").innerHTML = "<tr><th>Model</th><th>Scale inputs?</th><th>Main knobs</th><th>For groups</th><th>For numbers</th></tr>" +
+    M.map(x => `<tr><td><b>${x[0]}</b></td><td>${x[2]}</td><td><code>${x[3]}</code></td><td><code>${x[4]}</code></td><td><code>${x[5]}</code></td></tr>`).join("");
+})();
+
+/* ---------- quiz ---------- */
+(function () {
+  /* question, options (first is correct), reason */
+  const Q = [
+    ["A model scores very high on training data and poorly on new data. What is happening?", ["Overfitting", "Underfitting", "Regularization"], "It has learned the noise along with the pattern."],
+    ["Why use cross-validation instead of one split?", ["The estimate depends less on one lucky or unlucky split", "It makes training faster", "It removes the need for a test set"], "Every example is tested once and the scores are averaged."],
+    ["Which penalty can set weights to exactly zero?", ["L1 (Lasso)", "L2 (Ridge)", "Neither"], "This is why Lasso can also select features."],
+    ["Which is a hyperparameter?", ["The value of k in KNN", "A weight in a linear model", "A split threshold learned by a tree"], "You choose k; the other two are learned from data."],
+    ["One film can be tagged both Action and Comedy. This is…", ["Multilabel", "Multiclass", "A single two-way decision"], "Several tags can be true at once."],
+    ["What makes Naive Bayes “naive”?", ["It treats clues as independent once the group is known", "It ignores how common each group is", "It cannot use probabilities"], "Related words are counted as separate evidence."],
+    ["Which models need feature scaling most?", ["KNN and SVM", "Decision tree and random forest", "Naive Bayes and decision tree"], "Both rely on distances, so large-numbered columns would dominate."],
+    ["Bagging and boosting differ mainly in that…", ["Bagging trains models independently; boosting trains them in sequence", "Boosting only works with linear models", "Bagging never uses trees"], "Boosting's next model depends on the errors so far."],
+    ["What happens to an MLP with no activation function?", ["It can only learn straight boundaries", "It learns faster and better", "It becomes a random forest"], "A stack of weighted sums is still one weighted sum."]];
+  const r = rand(13);
+  let right = 0, done = 0;
+  $("#quizBox").innerHTML = Q.map((q, i) => {
+    const opts = q[1].map((o, j) => ({ o, ok: j === 0, k: r() })).sort((a, b) => a.k - b.k);
+    return `<div class="q" data-i="${i}"><p>${i + 1}. ${q[0]}</p><div class="opts">${opts.map(o => `<button type="button" data-ok="${o.ok ? 1 : 0}">${o.o}</button>`).join("")}</div><div class="why" aria-live="polite"></div></div>`;
+  }).join("");
+  $("#quizBox").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const box = b.closest(".q");
+    if (box.dataset.done) return;
+    box.dataset.done = 1; done++;
+    const ok = b.dataset.ok === "1";
+    right += ok;
+    b.classList.add(ok ? "right" : "wrong");
+    if (!ok) $('[data-ok="1"]', box).classList.add("right");
+    $(".why", box).textContent = (ok ? "Correct. " : "Not quite. ") + Q[box.dataset.i][2];
+    text("score", `${right} / ${done}` + (done === Q.length ? " · finished" : ""));
+  });
+})();
+
+redrawAll();
+if (document.fonts) document.fonts.ready.then(redrawAll);
+
+})();
+</script>
+<nav class="bk-pager" id="bk-pager" aria-label="Previous and next week"></nav>
+</body>
+</html>

@@ -6,6 +6,7 @@
     { id: 'week1', n: 1, title: 'Pandas Visualizer ↗', url: 'https://pandas-vision.vercel.app/' },
     { id: 'week2', n: 2, title: 'Getting data ready for models' },
     { id: 'week3', n: 3, title: 'Chaining transformers' },
+    { id: 'week4', n: 4, title: 'Thirteen ways to learn' },
     { id: 'week7', n: 7, title: 'Model evaluation' },
     { id: 'week8', n: 8, title: 'Text classification' },
     { id: 'week8-images', n: 8, title: 'Image classification' },
@@ -44,6 +45,7 @@
     root.dataset.theme = t;
     themeBtn.textContent = t === 'dark' ? '☀' : '☾';
     themeBtn.setAttribute('aria-label', 'Switch to ' + (t === 'dark' ? 'light' : 'dark') + ' theme');
+    document.dispatchEvent(new CustomEvent('bk:theme'));   // for pages that draw on canvas
   }
   theme(root.dataset.theme === 'dark' ? 'dark' : 'light');
   themeBtn.addEventListener('click', function () {
