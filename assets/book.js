@@ -22,6 +22,7 @@
   if (!page) prev = null;
   function save(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage blocked */ } }
   function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  if (i >= 0) save('mlp-last', page);                     // the cover offers to continue from here
 
   function arrow(w, glyph, label) {
     return '<a class="bk-btn" ' + (w ? 'href="' + href(w) + '"' : 'aria-disabled="true"') +

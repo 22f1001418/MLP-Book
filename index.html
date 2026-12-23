@@ -4,91 +4,135 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Machine Learning Practice · MLP book</title>
+<meta name="description" content="Interactive study notes for the Machine Learning Practice course, one page per week.">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('mlp-theme')==='dark'?'dark':'light'}catch(e){}</script>
+<script>if(matchMedia('(prefers-reduced-motion: no-preference)').matches)document.documentElement.classList.add('cv-anim')</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="assets/book.css">
-<style>
-body{line-height:1.6}
-main{max-width:980px;margin:0 auto;padding:44px 18px 32px}
-h1,h2{font-family:var(--f-display);font-weight:600;margin:0;text-wrap:balance}
-h1{font-size:clamp(38px,7vw,64px);line-height:1.05;letter-spacing:-.025em;margin:8px 0 14px}
-h2{font-size:25px;line-height:1.2;margin:4px 0 6px}
-a{color:var(--blue-ink);text-underline-offset:3px}
-h2 a{color:var(--ink);text-decoration:none}
-h2 a:hover{color:var(--blue-ink);text-decoration:underline}
-.eyebrow{margin:0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--blue-ink)}
-.lede{margin:0;font-size:19px;color:var(--muted);max-width:34em}
-.contents{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px;margin-top:34px}
-.wk{background:var(--raised);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
-.topics{margin:0 0 12px;color:var(--muted);font-size:15px}
-ol{margin:0;padding:12px 0 0 20px;border-top:1px solid var(--line-soft);columns:2 150px;column-gap:28px;font-size:14.5px}
-li{margin:3px 0;break-inside:avoid}
-li::marker{color:var(--faint)}
-</style>
+<link rel="stylesheet" href="assets/cover.css">
 </head>
 <body>
 <header class="bk-bar" id="bk-bar"></header>
 <main>
-  <p class="eyebrow">Study notes</p>
-  <h1>Machine Learning Practice</h1>
-  <p class="lede">Short notes for each week, with things to click and code to copy.</p>
-  <div class="contents">
-<section class="wk">
-  <p class="eyebrow">Week 1</p>
-  <h2><a href="https://pandas-vision.vercel.app/">Pandas Visualizer ↗</a></h2>
-  <p class="topics">An interactive pandas tool on its own site. Use your browser's back button to return.</p>
-</section>
-<section class="wk">
-  <p class="eyebrow">Week 2</p>
-  <h2><a href="week2/index.html">Getting data ready for models</a></h2>
-  <p class="topics">sklearn basics, loading data, preprocessing, feature selection, PCA</p>
-  <ol><li><a href="week2/index.html#sklearn">sklearn basics</a></li><li><a href="week2/index.html#loading">Loading data</a></li><li><a href="week2/index.html#basics">Preprocessing</a></li><li><a href="week2/index.html#extraction">Feature extraction</a></li><li><a href="week2/index.html#missing">Missing values</a></li><li><a href="week2/index.html#outliers">Outliers</a></li><li><a href="week2/index.html#scaling">Feature scaling</a></li><li><a href="week2/index.html#numeric">Numeric transforms</a></li><li><a href="week2/index.html#categorical">Categorical data</a></li><li><a href="week2/index.html#selection">Feature selection</a></li><li><a href="week2/index.html#pca">PCA</a></li><li><a href="week2/index.html#recap">Recap</a></li></ol>
-</section>
-<section class="wk">
-  <p class="eyebrow">Week 3</p>
-  <h2><a href="week3/index.html">Chaining transformers</a></h2>
-  <p class="topics">ColumnTransformer, Pipeline, FeatureUnion</p>
-  <ol><li><a href="week3/index.html#p1">Why chain</a></li><li><a href="week3/index.html#p2">ColumnTransformer</a></li><li><a href="week3/index.html#p3">Pipeline</a></li><li><a href="week3/index.html#p4">Filtering</a></li><li><a href="week3/index.html#p5">Growing the chain</a></li><li><a href="week3/index.html#p6">FeatureUnion</a></li><li><a href="week3/index.html#p7">Wrap-up</a></li></ol>
-</section>
-<section class="wk">
-  <p class="eyebrow">Week 4</p>
-  <h2><a href="week4/index.html">Thirteen ways to learn</a></h2>
-  <p class="topics">Linear models, evaluation, regularization, Naive Bayes, KNN, SVM, trees, ensembles, neural networks</p>
-  <ol><li><a href="week4/index.html#linear">Linear models</a></li><li><a href="week4/index.html#eval">Model evaluation</a></li><li><a href="week4/index.html#poly">Polynomial features</a></li><li><a href="week4/index.html#regul">Regularization</a></li><li><a href="week4/index.html#tune">Hyperparameter tuning</a></li><li><a href="week4/index.html#multi">Multi-learning</a></li><li><a href="week4/index.html#nb">Naive Bayes</a></li><li><a href="week4/index.html#knn">K nearest neighbours</a></li><li><a href="week4/index.html#svm">Support vector machines</a></li><li><a href="week4/index.html#tree">Decision trees</a></li><li><a href="week4/index.html#bag">Voting, bagging, forests</a></li><li><a href="week4/index.html#boost">Boosting</a></li><li><a href="week4/index.html#mlp">Neural networks (MLP)</a></li></ol>
-</section>
-<section class="wk">
-  <p class="eyebrow">Week 5</p>
-  <h2><a href="week5/index.html">Regression on California Housing</a></h2>
-  <p class="topics">Linear and SGD regression, validation, baselines, KNN, trees, forests, boosting, MLP regressor</p>
-  <ol><li><a href="week5/index.html#explore">Explore the data</a></li><li><a href="week5/index.html#linear">Linear regression</a></li><li><a href="week5/index.html#demo">Validating the model</a></li><li><a href="week5/index.html#baseline">Baseline model</a></li><li><a href="week5/index.html#sgd">SGDRegressor</a></li><li><a href="week5/index.html#knn">KNN regression</a></li><li><a href="week5/index.html#tree">Decision trees</a></li><li><a href="week5/index.html#forest">Bagging and forests</a></li><li><a href="week5/index.html#boost">Boosting</a></li><li><a href="week5/index.html#mlp">MLP regressor</a></li></ol>
-</section>
-<section class="wk">
-  <p class="eyebrow">Week 7</p>
-  <h2><a href="week7/index.html">Model evaluation</a></h2>
-  <p class="topics">Classification and regression metrics</p>
-  <ol><li><a href="week7/index.html#stop0">The brief</a></li><li><a href="week7/index.html#stop1">Accuracy trap</a></li><li><a href="week7/index.html#stop2">Confusion matrix</a></li><li><a href="week7/index.html#stop3">Precision, recall, F1</a></li><li><a href="week7/index.html#stop4">ROC and PR curves</a></li><li><a href="week7/index.html#stop5">Classification report</a></li><li><a href="week7/index.html#stop6">MAE, MSE, RMSE</a></li><li><a href="week7/index.html#stop7">R² and residuals</a></li><li><a href="week7/index.html#stop8">Choose and check</a></li></ol>
-</section>
-<section class="wk">
-  <p class="eyebrow">Week 8</p>
-  <h2><a href="week8/index.html">Text classification</a></h2>
-  <p class="topics">Text cleaning, CountVectorizer, TF-IDF, spam case study</p>
-  <ol><li><a href="week8/index.html#ch1">From text to numbers</a></li><li><a href="week8/index.html#ch2">Cleaning text</a></li><li><a href="week8/index.html#ch3">Bag of words</a></li><li><a href="week8/index.html#ch4">TF-IDF</a></li><li><a href="week8/index.html#ch5">Case study: spam</a></li><li><a href="week8/index.html#ch6">Tune and improve</a></li><li><a href="week8/index.html#ch7">Check yourself</a></li></ol>
-</section>
-<section class="wk">
-  <p class="eyebrow">Week 8</p>
-  <h2><a href="week8-images/index.html">Image classification</a></h2>
-  <p class="topics">Photos as numbers, building the table, a first model, augmentation</p>
-  <ol><li><a href="week8-images/index.html#p0">The goal</a></li><li><a href="week8-images/index.html#pA">Photos are numbers</a></li><li><a href="week8-images/index.html#pB">Building the table</a></li><li><a href="week8-images/index.html#pC">A first model</a></li><li><a href="week8-images/index.html#pD">Why it struggles</a></li><li><a href="week8-images/index.html#pE">More examples</a></li><li><a href="week8-images/index.html#pF">What we learned</a></li></ol>
-</section>
-<section class="wk">
-  <p class="eyebrow">Week 9</p>
-  <h2><a href="week9/index.html">Clustering</a></h2>
-  <p class="topics">K-means and hierarchical clustering</p>
-  <ol><li><a href="week9/index.html#kmeans">K-means lab</a></li><li><a href="week9/index.html#ninit">Random starts</a></li><li><a href="week9/index.html#digits">Digits pipeline</a></li><li><a href="week9/index.html#choosek">Choosing k</a></li><li><a href="week9/index.html#hac">HAC idea</a></li><li><a href="week9/index.html#metrics">Distance metrics</a></li><li><a href="week9/index.html#linkage">Linkages</a></li><li><a href="week9/index.html#toy">Toy dendrogram</a></li><li><a href="week9/index.html#pickk">Reading k from a tree</a></li><li><a href="week9/index.html#code">Code sheet</a></li><li><a href="week9/index.html#quiz">Quiz</a></li></ol>
-</section>
+  <section class="band" aria-labelledby="cv-title">
+    <div class="band-in">
+      <div class="band-text">
+        <h1 id="cv-title">Machine Learning Practice</h1>
+        <div class="band-aside">
+        <p class="lede">Study notes for every week of the course, with charts you can drag, code you can copy and checks you can try.</p>
+        <a class="go" id="cv-go" href="https://pandas-vision.vercel.app/">Start with Week 1<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></a>
+        </div>
+      </div>
+      <nav class="route" aria-label="Course route">
+        <ol>
+      <li class="stop" data-week="week1" style="--k:1"><a href="#week1"><span class="dot">1</span><span class="lab">Pandas</span></a></li>
+      <li class="stop" data-week="week2" style="--k:2"><a href="#week2"><span class="dot">2</span><span class="lab">Preprocessing</span></a></li>
+      <li class="stop" data-week="week3" style="--k:3"><a href="#week3"><span class="dot">3</span><span class="lab">Pipelines</span></a></li>
+      <li class="stop" data-week="week4" style="--k:4"><a href="#week4"><span class="dot">4</span><span class="lab">13 models</span></a></li>
+      <li class="stop" data-week="week5" style="--k:5"><a href="#week5"><span class="dot">5</span><span class="lab">Regression</span></a></li>
+      <li class="stop gap" style="--k:6"><span class="dot">6</span><span class="lab">Not written yet</span></li>
+      <li class="stop" data-week="week7" style="--k:7"><a href="#week7"><span class="dot">7</span><span class="lab">Metrics</span></a></li>
+      <li class="stop" data-week="week8" style="--k:8"><a href="#week8"><span class="dot">8</span><span class="lab">Text · Images</span></a></li>
+      <li class="stop" data-week="week9" style="--k:9"><a href="#week9"><span class="dot">9</span><span class="lab">Clustering</span></a></li>
+        </ol>
+      </nav>
+    </div>
+  </section>
+  <div class="weeks">
+<article class="wk wk-s" id="week1" data-week="week1" style="--i:0">
+  <div class="wk-in">
+    <div class="plate" data-viz="week1" aria-hidden="true"></div>
+    <div class="wk-body">
+      <h2><a class="wk-go" href="https://pandas-vision.vercel.app/"><span class="wk-n">1</span><span class="wk-t">Pandas Visualizer</span><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a></h2>
+      <p class="wk-sum">An interactive pandas tool, hosted on its own site. Use your browser&#x27;s back button to return.</p>
+      <p class="wk-away">Opens pandas-vision.vercel.app in this tab.</p>
+    </div>
+  </div>
+</article>
+<article class="wk wk-s" id="week2" data-week="week2" style="--i:1">
+  <div class="wk-in">
+    <div class="plate" data-viz="week2" aria-hidden="true"></div>
+    <div class="wk-body">
+      <h2><a class="wk-go" href="week2/index.html"><span class="wk-n">2</span><span class="wk-t">Getting data ready for models</span><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></a></h2>
+      <p class="wk-sum">sklearn basics, loading data, and the preprocessing toolkit: missing values, outliers, scaling, encoding, feature selection and PCA.</p>
+      <ol class="wk-secs" aria-label="Sections in week 2, Getting data ready for models"><li><a href="week2/index.html#sklearn">sklearn basics</a></li><li><a href="week2/index.html#loading">Loading data</a></li><li><a href="week2/index.html#basics">Preprocessing</a></li><li><a href="week2/index.html#extraction">Feature extraction</a></li><li><a href="week2/index.html#missing">Missing values</a></li><li><a href="week2/index.html#outliers">Outliers</a></li><li><a href="week2/index.html#scaling">Feature scaling</a></li><li><a href="week2/index.html#numeric">Numeric transforms</a></li><li><a href="week2/index.html#categorical">Categorical data</a></li><li><a href="week2/index.html#selection">Feature selection</a></li><li><a href="week2/index.html#pca">PCA</a></li><li><a href="week2/index.html#recap">Recap</a></li></ol>
+    </div>
+  </div>
+</article>
+<article class="wk wk-s" id="week3" data-week="week3" style="--i:2">
+  <div class="wk-in">
+    <div class="plate" data-viz="week3" aria-hidden="true"></div>
+    <div class="wk-body">
+      <h2><a class="wk-go" href="week3/index.html"><span class="wk-n">3</span><span class="wk-t">Chaining transformers</span><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></a></h2>
+      <p class="wk-sum">Link transformers so a single object does the whole job, while predicting a diamond&#x27;s price from its size, shape and grades.</p>
+      <ol class="wk-secs" aria-label="Sections in week 3, Chaining transformers"><li><a href="week3/index.html#p1">Why chain</a></li><li><a href="week3/index.html#p2">ColumnTransformer</a></li><li><a href="week3/index.html#p3">Pipeline</a></li><li><a href="week3/index.html#p4">Filtering</a></li><li><a href="week3/index.html#p5">Growing the chain</a></li><li><a href="week3/index.html#p6">FeatureUnion</a></li><li><a href="week3/index.html#p7">Wrap-up</a></li></ol>
+    </div>
+  </div>
+</article>
+<article class="wk wk-m" id="week4" data-week="week4" style="--i:3">
+  <div class="wk-in">
+    <div class="plate" data-viz="week4" aria-hidden="true"></div>
+    <div class="wk-body">
+      <h2><a class="wk-go" href="week4/index.html"><span class="wk-n">4</span><span class="wk-t">Thirteen ways to learn</span><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></a></h2>
+      <p class="wk-sum">Thirteen ideas, one habit: fit a model, check it on data it has not seen, improve it. From linear models to neural networks.</p>
+      <ol class="wk-secs" aria-label="Sections in week 4, Thirteen ways to learn"><li><a href="week4/index.html#linear">Linear models</a></li><li><a href="week4/index.html#eval">Model evaluation</a></li><li><a href="week4/index.html#poly">Polynomial features</a></li><li><a href="week4/index.html#regul">Regularization</a></li><li><a href="week4/index.html#tune">Hyperparameter tuning</a></li><li><a href="week4/index.html#multi">Multi-learning</a></li><li><a href="week4/index.html#nb">Naive Bayes</a></li><li><a href="week4/index.html#knn">K nearest neighbours</a></li><li><a href="week4/index.html#svm">Support vector machines</a></li><li><a href="week4/index.html#tree">Decision trees</a></li><li><a href="week4/index.html#bag">Voting, bagging, forests</a></li><li><a href="week4/index.html#boost">Boosting</a></li><li><a href="week4/index.html#mlp">Neural networks (MLP)</a></li></ol>
+    </div>
+  </div>
+</article>
+<article class="wk wk-m" id="week5" data-week="week5" style="--i:4">
+  <div class="wk-in">
+    <div class="plate" data-viz="week5" aria-hidden="true"></div>
+    <div class="wk-body">
+      <h2><a class="wk-go" href="week5/index.html"><span class="wk-n">5</span><span class="wk-t">Regression on California Housing</span><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></a></h2>
+      <p class="wk-sum">Predicting house values ten ways. One dataset and one train/test split, from a mean guess to boosted trees.</p>
+      <ol class="wk-secs" aria-label="Sections in week 5, Regression on California Housing"><li><a href="week5/index.html#explore">Explore the data</a></li><li><a href="week5/index.html#linear">Linear regression</a></li><li><a href="week5/index.html#demo">Validating the model</a></li><li><a href="week5/index.html#baseline">Baseline model</a></li><li><a href="week5/index.html#sgd">SGDRegressor</a></li><li><a href="week5/index.html#knn">KNN regression</a></li><li><a href="week5/index.html#tree">Decision trees</a></li><li><a href="week5/index.html#forest">Bagging and forests</a></li><li><a href="week5/index.html#boost">Boosting</a></li><li><a href="week5/index.html#mlp">MLP regressor</a></li><li><a href="week5/index.html#board">Compare all</a></li><li><a href="week5/index.html#quiz">Check yourself</a></li></ol>
+    </div>
+  </div>
+</article>
+<article class="wk wk-s" id="week7" data-week="week7" style="--i:5">
+  <div class="wk-in">
+    <div class="plate" data-viz="week7" aria-hidden="true"></div>
+    <div class="wk-body">
+      <h2><a class="wk-go" href="week7/index.html"><span class="wk-n">7</span><span class="wk-t">Model evaluation</span><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></a></h2>
+      <p class="wk-sum">Three teams, the same food delivery orders: judging predictions with classification and regression metrics.</p>
+      <ol class="wk-secs" aria-label="Sections in week 7, Model evaluation"><li><a href="week7/index.html#stop0">The brief</a></li><li><a href="week7/index.html#stop1">Accuracy trap</a></li><li><a href="week7/index.html#stop2">Confusion matrix</a></li><li><a href="week7/index.html#stop3">Precision, recall, F1</a></li><li><a href="week7/index.html#stop4">ROC and PR curves</a></li><li><a href="week7/index.html#stop5">Classification report</a></li><li><a href="week7/index.html#stop6">MAE, MSE, RMSE</a></li><li><a href="week7/index.html#stop7">R² and residuals</a></li><li><a href="week7/index.html#stop8">Choose and check</a></li></ol>
+    </div>
+  </div>
+</article>
+<article class="wk wk-s" id="week8" data-week="week8" style="--i:6">
+  <div class="wk-in">
+    <div class="plate" data-viz="week8" aria-hidden="true"></div>
+    <div class="wk-body">
+      <h2><a class="wk-go" href="week8/index.html"><span class="wk-n">8</span><span class="wk-t">Text classification</span><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></a></h2>
+      <p class="wk-sum">Computers can&#x27;t read, but they can count. Clean raw text, then turn it into numbers with CountVectorizer and TF-IDF.</p>
+      <ol class="wk-secs" aria-label="Sections in week 8, Text classification"><li><a href="week8/index.html#ch1">From text to numbers</a></li><li><a href="week8/index.html#ch2">Cleaning text</a></li><li><a href="week8/index.html#ch3">Bag of words</a></li><li><a href="week8/index.html#ch4">TF-IDF</a></li><li><a href="week8/index.html#ch5">Case study: spam</a></li><li><a href="week8/index.html#ch6">Tune and improve</a></li><li><a href="week8/index.html#ch7">Check yourself</a></li></ol>
+    </div>
+  </div>
+</article>
+<article class="wk wk-s" id="week8-images" data-week="week8-images" style="--i:7">
+  <div class="wk-in">
+    <div class="plate" data-viz="week8-images" aria-hidden="true"></div>
+    <div class="wk-body">
+      <h2><a class="wk-go" href="week8-images/index.html"><span class="wk-n">8</span><span class="wk-t">Image classification</span><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></a></h2>
+      <p class="wk-sum">From one photograph to a trained model, and what the results honestly tell us.</p>
+      <ol class="wk-secs" aria-label="Sections in week 8, Image classification"><li><a href="week8-images/index.html#p0">The goal</a></li><li><a href="week8-images/index.html#pA">Photos are numbers</a></li><li><a href="week8-images/index.html#pB">Building the table</a></li><li><a href="week8-images/index.html#pC">A first model</a></li><li><a href="week8-images/index.html#pD">Why it struggles</a></li><li><a href="week8-images/index.html#pE">More examples</a></li><li><a href="week8-images/index.html#pF">What we learned</a></li></ol>
+    </div>
+  </div>
+</article>
+<article class="wk wk-w" id="week9" data-week="week9" style="--i:8">
+  <div class="wk-in">
+    <div class="plate" data-viz="week9" aria-hidden="true"></div>
+    <div class="wk-body">
+      <h2><a class="wk-go" href="week9/index.html"><span class="wk-n">9</span><span class="wk-t">Clustering</span><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></a></h2>
+      <p class="wk-sum">K-means and hierarchical agglomerative clustering, rebuilt so you can step through every algorithm and watch it move.</p>
+      <ol class="wk-secs" aria-label="Sections in week 9, Clustering"><li><a href="week9/index.html#kmeans">K-means lab</a></li><li><a href="week9/index.html#ninit">Random starts</a></li><li><a href="week9/index.html#digits">Digits pipeline</a></li><li><a href="week9/index.html#choosek">Choosing k</a></li><li><a href="week9/index.html#hac">HAC idea</a></li><li><a href="week9/index.html#metrics">Distance metrics</a></li><li><a href="week9/index.html#linkage">Linkages</a></li><li><a href="week9/index.html#toy">Toy dendrogram</a></li><li><a href="week9/index.html#pickk">Reading k from a tree</a></li><li><a href="week9/index.html#code">Code sheet</a></li><li><a href="week9/index.html#quiz">Quiz</a></li></ol>
+    </div>
+  </div>
+</article>
   </div>
 </main>
 <nav class="bk-pager" id="bk-pager" aria-label="Start reading"></nav>
 <script src="assets/book.js"></script>
+<script src="assets/cover.js"></script>
 </body>
 </html>

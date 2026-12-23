@@ -1,0 +1,148 @@
+/* Cover and contents. Uses the book's tokens from book.css. */
+:root{--cv-ease:cubic-bezier(.16,1,.3,1);--cv-yel:#FCFA70;--cv-r:18px}
+body{line-height:1.6}
+::selection{background:var(--blue-soft);color:var(--ink)}
+a{text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
+
+/* ---------- the band: title, the way back in, and the course route ---------- */
+.band{
+  background-color:var(--band);color:#fff;
+  padding:clamp(40px,7vw,76px) 0 clamp(92px,10vw,124px);
+}
+.band :focus-visible{outline-color:var(--cv-yel)}
+.band-in{max-width:1240px;margin:0 auto;padding:0 16px;display:grid;gap:clamp(36px,5vw,56px)}
+.band-text{display:grid;gap:22px 56px;align-items:end}
+@media (min-width:1000px){.band-text{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
+.band h1{font:600 clamp(46px,8vw,104px)/.94 var(--f-display);letter-spacing:-.03em;margin:0;max-width:11ch;text-wrap:balance}
+.lede{margin:0 0 24px;font-size:clamp(17px,1.7vw,20px);line-height:1.5;color:#dfe5ff;max-width:44ch}
+.go{display:inline-flex;align-items:center;gap:10px;background:var(--cv-yel);color:#121731;text-decoration:none;font:700 16px/1.25 var(--f-body);
+  padding:13px 18px 13px 20px;border-radius:12px;box-shadow:0 2px 0 rgba(0,0,0,.22);transition:transform .2s var(--cv-ease)}
+.go:active{transform:translateY(1px)}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s var(--cv-ease)}
+.go:hover .ic{transform:translateX(3px)}
+
+.route{overflow-x:auto;scrollbar-width:thin;margin:0 -16px;padding:4px 16px 6px}
+.route ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(9,minmax(64px,1fr));position:relative;min-width:620px}
+.route ol::before{content:"";position:absolute;left:calc(100% / 18);right:calc(100% / 18);top:19px;height:2px;background:rgba(255,255,255,.4);transform-origin:left}
+.stop{display:flex;justify-content:center;position:relative}
+.stop a,.stop.gap{display:flex;flex-direction:column;align-items:center;gap:9px;color:inherit;text-decoration:none;padding:0 2px;text-align:center}
+.dot{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;box-sizing:border-box;border:2px solid rgba(255,255,255,.9);background:var(--band);
+  font:600 17px/1 var(--f-display);font-variant-numeric:tabular-nums;transition:background .2s,color .2s,transform .3s var(--cv-ease),border-color .2s}
+.lab{font-size:13px;line-height:1.3;color:#dfe5ff;max-width:11ch}
+.stop a:hover .dot,.stop.hl .dot{background:#fff;color:var(--band);transform:scale(1.1)}
+.stop a:hover .lab,.stop.hl .lab{color:#fff}
+.stop.last .dot{background:var(--cv-yel);border-color:var(--cv-yel);color:#121731}
+.stop.gap .dot{border-style:dashed;border-color:rgba(255,255,255,.7);color:#fff}
+
+/* ---------- the weeks: cards of three widths, pulled up into the band ---------- */
+.weeks{max-width:1240px;margin:clamp(-92px,-7vw,-64px) auto 0;padding:0 16px 48px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px;position:relative}
+.wk{grid-column:span 2;scroll-margin-top:calc(var(--bk-h) + 16px);min-width:0}
+.wk-m{grid-column:span 3}
+.wk-w{grid-column:1 / -1}
+.wk-in{position:relative;height:100%;box-sizing:border-box;display:flex;flex-direction:column;background:var(--raised);border:1px solid var(--line);border-radius:var(--cv-r);
+  box-shadow:var(--shadow);overflow:hidden;transition:transform .4s var(--cv-ease),box-shadow .4s var(--cv-ease),border-color .25s}
+.wk:hover .wk-in,.wk:focus-within .wk-in,.wk.hl .wk-in{transform:translateY(-4px);border-color:color-mix(in srgb,var(--blue) 50%,var(--line));
+  box-shadow:0 2px 4px rgba(18,23,49,.06),0 22px 44px -18px color-mix(in srgb,var(--blue) 45%,transparent)}
+.wk-w .wk-in{flex-direction:row}
+.wk-w .plate{flex:0 0 46%;aspect-ratio:auto;min-height:250px;border-bottom:0;border-right:1px solid var(--line)}
+
+.plate{background:var(--code-bg);aspect-ratio:320/150;border-bottom:1px solid var(--line);display:grid}
+.plate svg{width:100%;height:100%;display:block}
+.wk-body{display:flex;flex-direction:column;gap:10px;padding:18px 20px 20px;flex:1;min-width:0}
+.wk h2{margin:0;font:600 23px/1.15 var(--f-display);letter-spacing:-.01em;text-wrap:balance}
+.wk-go{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;column-gap:12px;color:var(--ink);text-decoration:none}
+.wk-go::after{content:"";position:absolute;inset:0;border-radius:var(--cv-r)}
+.wk-go:focus-visible{outline:0}
+.wk-go:focus-visible::after{outline:3px solid var(--blue);outline-offset:-3px}
+.wk-n{font:600 44px/.82 var(--f-display);color:var(--blue);font-variant-numeric:tabular-nums;min-width:.6em}
+.wk-t{padding-top:3px}
+.wk-go .ic{margin-top:5px;color:var(--blue-ink)}
+.wk:hover .wk-go .ic,.wk-go:focus-visible .ic{transform:translateX(4px)}
+.wk-sum{margin:0;color:var(--muted);font-size:15px;line-height:1.5;max-width:60ch}
+.wk-secs{list-style:none;counter-reset:s;margin:4px 0 0;padding:12px 0 0;border-top:1px solid var(--line-soft);columns:2 140px;column-gap:20px;font-size:14px;line-height:1.35}
+.wk-m .wk-secs,.wk-w .wk-secs{columns:3 140px}
+.wk-secs li{counter-increment:s;display:flex;gap:8px;margin:0 0 7px;break-inside:avoid}
+.wk-secs li::before{content:counter(s);flex:none;min-width:1.4em;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;font-size:12.5px;line-height:1.5}
+.wk-secs a{position:relative;z-index:1;color:var(--ink);text-decoration:none;border-radius:3px}
+.wk-secs a:hover{color:var(--blue-ink);text-decoration:underline}
+.wk-away{margin:auto 0 0;padding-top:12px;border-top:1px solid var(--line-soft);font-size:14px;color:var(--muted)}
+
+/* ---------- the drawings ---------- */
+.plate .lbl{font:500 10.5px var(--f-body);fill:#e6eaff;opacity:.8}
+.plate .lbl.small{font-size:8.5px;opacity:.6}
+.plate .lbl.dimmer{opacity:.45}
+.plate .lbl.in{opacity:.92}
+.plate *{transition:transform .7s var(--cv-ease),opacity .4s ease,fill .45s ease,stroke-dashoffset .9s var(--cv-ease),stroke-opacity .3s}
+.plate .fade{opacity:0}
+.plate.play .fade{opacity:.85;transition-delay:.45s}
+.plate.play .out-first{opacity:0}
+.plate .grow{transform:scaleY(.08)}
+.plate.play .grow{transform:none}
+.plate .stem{opacity:0}
+.plate.play .stem{opacity:.55}
+.plate .turn{transform:rotate(0)}
+.plate.play .turn{transform:rotate(var(--deg))}
+.plate .draw{stroke-dasharray:1 2;stroke-dashoffset:1;opacity:0}
+.plate.play .draw{opacity:1;transition:stroke-dashoffset .9s var(--cv-ease),opacity .05s}
+.plate.play .draw{stroke-dashoffset:0}
+.plate.play .draw.slow{transition-duration:1.3s,.05s}
+.plate .draw.slow{transition-duration:1.3s}
+.plate .tile{stroke-opacity:.6}
+.plate.play .tile{stroke-opacity:1}
+.plate .flow{opacity:.35}
+.plate.play .flow{opacity:1}
+.plate.play .box{stroke-opacity:.9}
+.plate .cell{opacity:.12}
+.plate.play .cell{opacity:.55}
+.plate .area{opacity:0}
+.plate.play .area{opacity:.16;transition-delay:.6s}
+.plate .tok{transition:transform .55s var(--cv-ease) var(--d,0s),opacity .25s ease calc(var(--d,0s) + .45s)}
+.plate.play .tok{transform:translate(var(--tx),80px);opacity:0}
+.plate.play .tok.drop{transform:scale(.9);transform-origin:center;transform-box:fill-box;opacity:.18;transition-delay:0s}
+.plate .hit,.plate .one{opacity:0}
+.plate.play .hit{opacity:.85}
+.plate.play .one{opacity:1;fill:#121731}
+.plate.play .zero{opacity:0}
+.plate .px{transition:transform .6s var(--cv-ease)}
+.plate.play .px{transform:var(--to)}
+.plate .pt{opacity:.75}
+.plate.play .pt{fill:var(--c);opacity:1}
+.plate .cen{transition:transform .8s var(--cv-ease) .1s}
+.plate.play .cen{transform:translate(var(--tx),var(--ty))}
+
+/* ---------- arrival, once: the route draws and the cards rise ---------- */
+.cv-anim .route ol::before{animation:cv-draw .7s var(--cv-ease) .1s both}
+.cv-anim .stop{animation:cv-pop .4s var(--cv-ease) both;animation-delay:calc(var(--k) * 40ms + 80ms)}
+.cv-anim .wk{animation:cv-rise .5s var(--cv-ease) both;animation-delay:calc(var(--i) * 30ms + 120ms)}
+@keyframes cv-draw{from{transform:scaleX(0)}}
+@keyframes cv-pop{from{opacity:0;transform:translateY(6px)}}
+@keyframes cv-rise{from{opacity:0;transform:translateY(18px)}}
+
+@media (max-width:1060px){
+  .weeks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wk,.wk-m{grid-column:span 1}
+  .wk-w{grid-column:1 / -1}
+}
+@media (max-width:700px){
+  .weeks{grid-template-columns:minmax(0,1fr);gap:14px;padding:0 12px 36px}
+  .wk-w .wk-in{flex-direction:column}
+  .wk-w .plate{flex:none;aspect-ratio:320/150;min-height:0;border-right:0;border-bottom:1px solid var(--line)}
+  .wk-body{padding:16px 16px 18px}
+  .wk-n{font-size:38px}
+  .wk h2{font-size:21px}
+  .band-in{padding:0 12px}
+  .route{margin:0 -12px;padding:4px 12px 6px}
+  .route ol{grid-template-columns:repeat(9,84px);min-width:0}
+  .lab{font-size:12.5px}
+}
+@media (prefers-reduced-motion:reduce){
+  .plate *,.wk-in,.dot,.ic,.go{transition:none!important}
+  .wk:hover .wk-in,.wk:focus-within .wk-in,.wk.hl .wk-in{transform:none}
+}
+@media print{.band{background:none;color:var(--ink)}.weeks{margin-top:0}.plate{display:none}.wk{break-inside:avoid}}
+
+/* week 1 has no section list, so its drawing takes the height its row gives it */
+#week1 .plate{flex:1 1 auto;aspect-ratio:auto;min-height:180px}
+#week1 .wk-body{flex:0 0 auto}
+@media (max-width:700px){#week1 .plate{flex:none;aspect-ratio:320/150;min-height:0}}
