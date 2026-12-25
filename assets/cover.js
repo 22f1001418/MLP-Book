@@ -241,6 +241,34 @@
         var g = css(el('g', { 'class': 'cen' }, svg), { '--tx': (m[0] - start[k][0]).toFixed(1) + 'px', '--ty': (m[1] - start[k][1]).toFixed(1) + 'px' });
         el('path', { d: 'M' + start[k][0] + ' ' + (start[k][1] - 7) + ' l7 7 -7 7 -7 -7z', fill: cols[k], stroke: '#10173a', 'stroke-width': 2 }, g);
       });
+    },
+    // a ratings table with gaps; matrix factorisation fills every gap with a guess
+    week10: function (svg) {
+      var R = [[5, 0, 4, 0, 1, 0], [0, 4, 0, 5, 0, 2], [4, 0, 0, 0, 2, 0], [0, 5, 4, 0, 0, 1], [1, 0, 0, 2, 0, 5]];
+      var guess = ['3.1', '4.6', '2.0', '4.4', '3.7', '1.6', '2.9', '4.2', '3.3', '3.0', '1.9', '2.4', '4.8', '3.5', '2.2', '3.9', '4.1'];
+      var x0 = 132, y0 = 46, w = 28, h = 19, r = rng(29), n = 0;
+      for (var j = 0; j < 6; j++) for (var f = 0; f < 2; f++) {
+        el('rect', { x: x0 + j * w + 3, y: 12 + f * 13, width: w - 6, height: 10, rx: 2, fill: C.sky, 'fill-opacity': (0.25 + r() * 0.6).toFixed(2), stroke: C.sky, 'class': 'tile' }, svg);
+      }
+      for (var i = 0; i < 5; i++) {
+        for (var f2 = 0; f2 < 2; f2++) {
+          el('rect', { x: 94 + f2 * 14, y: y0 + i * h + 3, width: 11, height: h - 6, rx: 2, fill: C.grn, 'fill-opacity': (0.25 + r() * 0.6).toFixed(2), stroke: C.grn, 'class': 'tile' }, svg);
+        }
+        for (var j2 = 0; j2 < 6; j2++) {
+          var x = x0 + j2 * w, y = y0 + i * h, v = R[i][j2];
+          el('rect', { x: x + 1, y: y + 1, width: w - 2, height: h - 2, rx: 3, fill: 'rgba(230,234,255,.07)', stroke: C.dim }, svg);
+          if (v) { label(svg, x + w / 2, y + 13.5, String(v), 'in', 'middle'); continue; }
+          var d = (300 + n * 45) + 'ms';
+          css(el('rect', { x: x + 1, y: y + 1, width: w - 2, height: h - 2, rx: 3, fill: C.yel, 'class': 'hit' }, svg), { 'transition-delay': d });
+          label(svg, x + w / 2, y + 13.5, '·', 'zero dimmer', 'middle');
+          css(label(svg, x + w / 2, y + 13.5, guess[n], 'one', 'middle'), { 'transition-delay': d });
+          n++;
+        }
+      }
+      label(svg, 101, 38, 'users', 'small', 'middle');
+      label(svg, 126, 22, 'films', 'small', 'end');
+      label(svg, 16, 82, 'ratings ≈', 'fade');
+      label(svg, 16, 97, 'users · films', 'fade');
     }
   };
 

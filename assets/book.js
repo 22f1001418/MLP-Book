@@ -12,7 +12,8 @@
     { id: 'week7', n: 7, title: 'Model evaluation' },
     { id: 'week8', n: 8, title: 'Text classification' },
     { id: 'week8-images', n: 8, title: 'Image classification' },
-    { id: 'week9', n: 9, title: 'Clustering' }
+    { id: 'week9', n: 9, title: 'Clustering' },
+    { id: 'week10', n: 10, title: 'Recommender systems' }
   ];
   var root = document.documentElement, body = document.body;
   var page = body.dataset.week || '';                      // folder name, empty on the cover
