@@ -190,7 +190,8 @@ footer.end{margin-top:90px;padding-top:24px;border-top:1px solid var(--line);col
   <a href="#categorical"><i>09</i>Categorical data</a>
   <a href="#selection"><i>10</i>Feature selection</a>
   <a href="#pca"><i>11</i>PCA</a>
-  <a href="#recap"><i>12</i>Recap</a>
+  <a href="#chaining"><i>12</i>Chaining</a>
+  <a href="#recap"><i>13</i>Recap</a>
 </nav>
 
 <main>
@@ -205,7 +206,8 @@ footer.end{margin-top:90px;padding-top:24px;border-top:1px solid var(--line);col
     <a href="#scaling">Scale</a><span>→</span>
     <a href="#categorical">Encode</a><span>→</span>
     <a href="#selection">Select</a><span>→</span>
-    <a href="#pca">Reduce</a>
+    <a href="#pca">Reduce</a><span>→</span>
+    <a href="#chaining">Chain</a>
   </div>
 </header>
 
@@ -256,6 +258,16 @@ footer.end{margin-top:90px;padding-top:24px;border-top:1px solid var(--line);col
     <p style="margin-top:10px"><code>metrics</code> covers classification, regression and clustering. <code>model_selection</code> has cross-validation, tuning and learning curves.</p></div>
 </div>
 
+<div class="tw"><table>
+<tr><th>Data module</th><th>What it does</th></tr>
+<tr><td class="m">sklearn.datasets</td><td>Loads reference datasets and your own</td></tr>
+<tr><td class="m">sklearn.preprocessing</td><td>Scaling, centering, normalisation, binarisation</td></tr>
+<tr><td class="m">sklearn.impute</td><td>Fills missing values</td></tr>
+<tr><td class="m">sklearn.feature_selection</td><td>Feature selection algorithms</td></tr>
+<tr><td class="m">sklearn.feature_extraction</td><td>Extracts features from raw data</td></tr>
+</table></div>
+<p class="cap" style="margin-bottom:6px"><b>Regression:</b> <code>linear_model</code> (linear, ridge, lasso), <code>tree</code>. <b>Classification:</b> <code>linear_model</code>, <code>svm</code>, <code>tree</code>, <code>neighbors</code>, <code>naive_bayes</code>, <code>multiclass</code>. <code>multioutput</code> covers both, and <code>cluster</code> holds the clustering algorithms.</p>
+
 <h3 class="sub">Practical advice</h3>
 <ul class="tight">
   <li>Nobody remembers every API. Remember the modules and the design ideas.</li>
@@ -267,6 +279,7 @@ footer.end{margin-top:90px;padding-top:24px;border-top:1px solid var(--line);col
   <a class="tag" href="https://scikit-learn.org/stable/modules/classes.html" target="_blank" rel="noopener">API reference</a>
   <a class="tag" href="https://scikit-learn.org/stable/user_guide.html" target="_blank" rel="noopener">User guide</a>
   <a class="tag" href="https://scikit-learn.org/stable/auto_examples/index.html" target="_blank" rel="noopener">Worked examples</a>
+  <a class="tag" href="https://scikit-learn.org/stable/data_transforms.html" target="_blank" rel="noopener">Data transformations</a>
 </div>
 </section>
 
@@ -313,9 +326,10 @@ X, y = load_iris(return_X_y=True)   <i># same thing, shorter</i></code></pre>
 
 <h3 class="sub">Generators</h3>
 <ul class="tight">
-  <li><code>make_regression</code> builds targets from a sparse random linear mix of features, plus noise.</li>
-  <li><code>make_blobs</code> and <code>make_classification</code> make clusters of points and assign them to classes.</li>
-  <li><code>make_multilabel_classification</code> gives samples with several labels each.</li>
+  <li><b>Regression:</b> <code>make_regression</code> builds targets from a sparse random linear mix of features, plus noise. The informative features are either uncorrelated or low rank.</li>
+  <li><b>Classification:</b> <code>make_blobs</code> and <code>make_classification</code> make normally distributed clusters of points, then assign one or more clusters to each class.</li>
+  <li><b>Multilabel:</b> <code>make_multilabel_classification</code> gives samples with several labels each.</li>
+  <li><b>Clustering:</b> <code>make_blobs</code> again, where you can set the mean and standard deviation of each cluster.</li>
 </ul>
 <div class="panel">
   <div class="ptitle"><b>Try it</b><h3>make_blobs</h3></div>
@@ -392,7 +406,7 @@ X, y = load_iris(return_X_y=True)   <i># same thing, shorter</i></code></pre>
   <div class="tw" id="fh-out"></div>
   <p class="cap">Toy hash for illustration. Shrink the width and two names may share a column. That is a collision.</p>
 </div>
-<p>Text and images have their own helpers: <code>feature_extraction.text.*</code> and <code>feature_extraction.image.*</code>. See the sklearn user guide.</p>
+<p>Text and images have their own helpers: <code>feature_extraction.text.*</code> and <code>feature_extraction.image.*</code>. See the user guide: <a href="https://scikit-learn.org/stable/modules/feature_extraction.html#image-feature-extraction" target="_blank" rel="noopener">images</a>, <a href="https://scikit-learn.org/stable/modules/feature_extraction.html#text-feature-extraction" target="_blank" rel="noopener">text</a>.</p>
 </section>
 
 <!-- ============ 5 ============ -->
@@ -461,6 +475,11 @@ X, y = load_iris(return_X_y=True)   <i># same thing, shorter</i></code></pre>
   <li>Distance uses only the coordinates both rows have, scaled up by <code>total / present</code>.</li>
   <li>The fill is the neighbours' average.</li>
 </ul>
+<div class="card" style="margin:14px 0">
+  <div class="kick">Distance with gaps</div>
+  <p style="font-family:var(--mono);font-size:13px;color:var(--blue-ink)">weight = total coordinates / coordinates present in both<br>dist(x, y) = √(weight × squared distance over present coordinates)</p>
+  <p><code>x = [3, nan, nan, 6]</code> and <code>y = [1, nan, 4, 5]</code> share 2 of 4 coordinates, so weight = 2. The distance is √(2 × ((3−1)² + (6−5)²)) = √10 ≈ 3.16. The course slide prints 3.3.</p>
+</div>
 <div class="panel">
   <div class="ptitle"><b>Try it</b><h3>Who are my nearest neighbours?</h3></div>
   <div class="row">
@@ -485,6 +504,9 @@ X, y = load_iris(return_X_y=True)   <i># same thing, shorter</i></code></pre>
     <div id="mi-sum"></div>
   </div>
 </div>
+<pre class="code"><code>from sklearn.impute import MissingIndicator
+
+MissingIndicator().fit_transform(X)   <i># True where X was missing</i></code></pre>
 <details class="qc"><summary>A text column shows 0 missing in <code>isna().sum()</code>. Is it clean?</summary>
 <p>Not yet. Strings like <code>?</code> or <code>unknown</code> are not NaN. Check <code>unique()</code>, and look at the range for sentinels like age 0.</p></details>
 </section>
@@ -600,11 +622,12 @@ outliers = x[np.abs(z) &gt; 3]</code></pre>
 <div class="panel">
   <div class="ptitle"><b>Try it</b><h3>Scaler playground</h3></div>
   <div class="row">
-    <div class="seg" id="sp-pre"><button type="button" data-v="1, 2, 3, 4, 5" class="on">1 to 5</button><button type="button" data-v="1, 2, 3, 4, 50">With an outlier</button><button type="button" data-v="4, 2, 5, -2, -100">With a negative</button></div>
+    <div class="seg" id="sp-pre"><button type="button" data-v="1, 2, 3, 4, 5" class="on">1 to 5</button><button type="button" data-v="1, 2, 3, 4, 50">With an outlier</button><button type="button" data-v="4, 2, 5, -2, -100">With a negative</button><button type="button" data-v="4, 3, 2, 5, 6">Slide: standard</button><button type="button" data-v="15, 2, 5, -2, -5">Slide: min-max</button></div>
     <label>values <input type="text" id="sp-in" value="1, 2, 3, 4, 5"></label>
   </div>
   <div class="tw" id="sp-out"></div>
   <p class="cap" id="sp-cap"></p>
+  <p class="cap">The course slide for MinMaxScaler shows 0.6 for −2 in its example. The correct value is 0.15.</p>
 </div>
 
 <h3 class="sub">Who needs it?</h3>
@@ -662,6 +685,8 @@ outliers = x[np.abs(z) &gt; 3]</code></pre>
 
 <h3 class="sub">KBinsDiscretizer</h3>
 <p>Cuts a continuous feature into bins, then encodes the bin as a number or one-hot.</p>
+<pre class="code"><code>kb = KBinsDiscretizer(n_bins=5, strategy='uniform', encode='ordinal')
+kb.fit_transform(x)</code></pre>
 <div class="panel">
   <div class="ptitle"><b>Try it</b><h3>Choose the bins</h3></div>
   <div class="row">
@@ -695,6 +720,23 @@ outliers = x[np.abs(z) &gt; 3]</code></pre>
   <div class="tw" id="en-out"></div>
   <p class="cap" id="en-cap"></p>
 </div>
+
+<h3 class="sub">Worked examples</h3>
+<p><code>OrdinalEncoder</code> works on several columns at once. <code>LabelEncoder</code> takes one 1D target.</p>
+<div class="split">
+  <div><p class="cap" style="margin-top:0">X</p><div class="tw"><table class="mat"><tr><td>1</td><td>'male'</td></tr><tr><td>2</td><td>'female'</td></tr><tr><td>6</td><td>'female'</td></tr><tr><td>1</td><td>'male'</td></tr><tr><td>8</td><td>'male'</td></tr><tr><td>6</td><td>'female'</td></tr></table></div></div>
+  <div><p class="cap" style="margin-top:0">OrdinalEncoder().fit_transform(X)</p><div class="tw"><table class="mat"><tr><td>0</td><td>1</td></tr><tr><td>1</td><td>0</td></tr><tr><td>2</td><td>0</td></tr><tr><td>0</td><td>1</td></tr><tr><td>3</td><td>1</td></tr><tr><td>2</td><td>0</td></tr></table></div></div>
+</div>
+<p style="margin-top:18px"><code>LabelBinarizer</code> makes one column per class, so you can train one model per class (one-vs-all).</p>
+<div class="split">
+  <div><p class="cap" style="margin-top:0">y</p><div class="tw"><table class="mat"><tr><td>1</td></tr><tr><td>2</td></tr><tr><td>6</td></tr><tr><td>1</td></tr><tr><td>8</td></tr><tr><td>6</td></tr></table></div></div>
+  <div><p class="cap" style="margin-top:0">LabelBinarizer().fit_transform(y) · classes 1, 2, 6, 8</p><div class="tw"><table class="mat"><tr><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>0</td><td>0</td></tr><tr><td>0</td><td>0</td><td>1</td><td>0</td></tr><tr><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>0</td><td>0</td><td>1</td></tr><tr><td>0</td><td>0</td><td>1</td><td>0</td></tr></table></div></div>
+</div>
+<p style="margin-top:18px"><code>add_dummy_feature</code> puts a column of 1s in front.</p>
+<div class="split">
+  <div><p class="cap" style="margin-top:0">X</p><div class="tw"><table class="mat"><tr><td>7</td><td>1</td></tr><tr><td>1</td><td>8</td></tr><tr><td>2</td><td>0</td></tr><tr><td>9</td><td>6</td></tr></table></div></div>
+  <div><p class="cap" style="margin-top:0">add_dummy_feature(X)</p><div class="tw"><table class="mat"><tr><td>1</td><td>7</td><td>1</td></tr><tr><td>1</td><td>1</td><td>8</td></tr><tr><td>1</td><td>2</td><td>0</td></tr><tr><td>1</td><td>9</td><td>6</td></tr></table></div></div>
+</div>
 </section>
 
 <!-- ============ 10 ============ -->
@@ -721,11 +763,14 @@ outliers = x[np.abs(z) &gt; 3]</code></pre>
 <ul class="tight">
   <li><code>SelectKBest</code> keeps the k top-scoring features.</li>
   <li><code>SelectPercentile</code> keeps the top percentage.</li>
-  <li><code>GenericUnivariateSelect</code> picks the mode: <code>'percentile'</code> (default), <code>'k_best'</code>, <code>'fpr'</code>, <code>'fdr'</code>, <code>'fwe'</code>.</li>
+  <li><code>GenericUnivariateSelect</code> picks the mode: <code>'percentile'</code> (default), <code>'k_best'</code>, <code>'fpr'</code>, <code>'fdr'</code>, <code>'fwe'</code>. <code>param</code> is the value for that mode. Both can be searched like any hyperparameter.</li>
   <li>Related: <code>SelectFpr</code> (false positive rate), <code>SelectFdr</code> (false discovery rate), <code>SelectFwe</code> (family-wise error).</li>
 </ul>
 <pre class="code"><code>skb = SelectKBest(chi2, k=20)
 X_new = skb.fit_transform(X, y)
+
+sp = SelectPercentile(chi2, percentile=20)   <i># top 20% of features</i>
+X_new = sp.fit_transform(X, y)
 
 gus = GenericUnivariateSelect(chi2, mode='k_best', param=20)
 X_new = gus.fit_transform(X, y)</code></pre>
@@ -763,6 +808,8 @@ X_new = gus.fit_transform(X, y)</code></pre>
   <li>One fit. Keeps features whose importance beats a threshold.</li>
   <li>Importance comes from <code>coef_</code> or <code>feature_importances_</code>.</li>
   <li>Threshold: a number, or <code>'mean'</code>, <code>'median'</code>, <code>'0.1*mean'</code>.</li>
+  <li><code>max_features</code> caps how many are kept.</li>
+  <li>For other importance measures, pass an <code>importance_getter</code> callable.</li>
 </ul>
 <pre class="code"><code>clf = LinearSVC(C=0.01, penalty="l1", dual=False).fit(X, y)
 model = SelectFromModel(clf, prefit=True)
@@ -772,7 +819,9 @@ X_new = model.transform(X)    <i># keeps non-zero coefficients</i></code></pre>
 <ul class="tight">
   <li><b>Forward:</b> start empty, add the feature that gives the best cross-validation score, repeat.</li>
   <li><b>Backward:</b> start full, remove features one by one.</li>
-  <li>Does not need <code>coef_</code>. Slower, since it fits many more models.</li>
+  <li>Does not need <code>coef_</code> or <code>feature_importances_</code>, unlike <code>RFE</code> and <code>SelectFromModel</code>.</li>
+  <li><code>direction='forward'</code> or <code>'backward'</code>. The two need not pick the same features.</li>
+  <li>Slower. Going from m features to m − 1 with k-fold cross-validation fits m × k models. <code>RFE</code> needs one fit per step, and <code>SelectFromModel</code> one fit in total.</li>
 </ul>
 <div class="panel">
   <div class="ptitle"><b>Try it</b><h3>Forward or backward?</h3></div>
@@ -787,7 +836,7 @@ X_new = model.transform(X)    <i># keeps non-zero coefficients</i></code></pre>
 <section class="part" id="pca">
 <header><p class="eyebrow">Part 11</p><h2>PCA</h2><p class="lede">Fewer features, most of the information.</p></header>
 <ul class="tight">
-  <li>A linear method. It uses SVD to project data to fewer dimensions.</li>
+  <li>A linear, unsupervised method in <code>sklearn.decomposition</code>. It uses SVD to project data to fewer dimensions.</li>
   <li>The first principal component points where the data varies most.</li>
   <li>Each next one is at right angles to the earlier ones and captures less.</li>
   <li>Keep the first k that cover the variance you want.</li>
@@ -809,9 +858,99 @@ X_small = pca.fit_transform(X_scaled)
 pca.explained_variance_ratio_</code></pre>
 </section>
 
+<!-- ============ 12 ============ -->
+<section class="part" id="chaining">
+<header><p class="eyebrow">Part 12</p><h2>Chaining and composite transformers</h2><p class="lede">Join the steps into one object. <a href="../week3/index.html">Week 3</a> builds one up on a real dataset.</p></header>
+
+<div class="tw"><table>
+<tr><th>Tool</th><th>Use</th></tr>
+<tr><td class="m">Pipeline</td><td>Runs a fixed sequence of preprocessing and modelling steps</td></tr>
+<tr><td class="m">FeatureUnion</td><td>Runs several transformers on the same input and joins their outputs</td></tr>
+<tr><td class="m">ColumnTransformer</td><td>Applies different transformations to different columns</td></tr>
+</table></div>
+
+<h3 class="sub">ColumnTransformer</h3>
+<p>Real data mixes numbers and categories. <code>sklearn.compose.ColumnTransformer</code> takes tuples of <code>(name, transformer, columns)</code>, works on arrays or DataFrames, and concatenates the results into one matrix.</p>
+<pre class="code"><code>ct = ColumnTransformer(
+    [('ageScaler', MaxAbsScaler(), [0]),        <i># the weight column, despite the name</i>
+     ('genderEncoder', OneHotEncoder(dtype='int'), [1])],
+    remainder='drop', verbose_feature_names_out=False)
+ct.fit_transform(X)</code></pre>
+<div class="split">
+  <div><p class="cap" style="margin-top:0">X: weight, gender</p><div class="tw"><table class="mat"><tr><td>20.0</td><td>'male'</td></tr><tr><td>11.2</td><td>'female'</td></tr><tr><td>15.6</td><td>'female'</td></tr><tr><td>13.0</td><td>'male'</td></tr><tr><td>18.6</td><td>'male'</td></tr><tr><td>16.4</td><td>'female'</td></tr></table></div></div>
+  <div><p class="cap" style="margin-top:0">Result: weight, female, male</p><div class="tw"><table class="mat"><tr><td>1.00</td><td>0</td><td>1</td></tr><tr><td>0.56</td><td>1</td><td>0</td></tr><tr><td>0.78</td><td>1</td><td>0</td></tr><tr><td>0.65</td><td>0</td><td>1</td></tr><tr><td>0.93</td><td>0</td><td>1</td></tr><tr><td>0.82</td><td>1</td><td>0</td></tr></table></div></div>
+</div>
+
+<h3 class="sub">TransformedTargetRegressor</h3>
+<p>Transforms the target <code>y</code> before fitting a regressor, then maps predictions back with the inverse.</p>
+<pre class="code"><code>tt = TransformedTargetRegressor(regressor=LinearRegression(),
+                                func=np.log, inverse_func=np.exp)
+X = np.arange(4).reshape(-1, 1)
+y = np.exp(2 * X).ravel()
+tt.fit(X, y)          <i># fits a straight line to log(y)</i>
+tt.regressor_.coef_   <i># array([2.])</i></code></pre>
+
+<h3 class="sub">Pipeline</h3>
+<ul class="tight">
+  <li>The same transformations, in the same order, must reach training, evaluation and test data. Otherwise the model sees shifted data, and both predictions and scores come out wrong.</li>
+  <li>Every step but the last must be a transformer (<code>fit</code> and <code>transform</code>). The last one only needs <code>fit</code>.</li>
+  <li>The pipeline behaves like its last step.</li>
+</ul>
+<pre class="code"><code>pipe = Pipeline(steps=[('simpleImputer', SimpleImputer()),
+                       ('pca', PCA()),
+                       ('regressor', LinearRegression())])
+
+make_pipeline(SimpleImputer(), PCA(), LinearRegression())   <i># names are made for you</i>
+
+<i># four ways to reach the second step</i>
+pipe.named_steps.pca
+pipe.steps[1]         <i># the ('pca', PCA()) tuple</i>
+pipe[1]
+pipe['pca']
+
+pipe.set_params(pca__n_components=2)   <i># step, two underscores, parameter</i></code></pre>
+<p><b>Grid search</b> can swap whole steps, not only their settings.</p>
+<pre class="code"><code>pipe = Pipeline([('imputer', SimpleImputer()), ('clf', SVC())])
+param_grid = dict(imputer=['passthrough', SimpleImputer(), KNNImputer()],
+                  clf=[SVC(), LogisticRegression()],
+                  clf__C=[0.1, 10, 100])
+grid_search = GridSearchCV(pipe, param_grid=param_grid)</code></pre>
+<p class="cap"><code>C</code> is the inverse of regularisation: a lower value regularises more. scikit-learn 1.10 deprecates <code>C</code> on <code>LogisticRegression</code> in favour of <code>alpha = 1 / C</code>, so this grid now warns. <code>SVC</code> keeps <code>C</code>.</p>
+<p><b>Caching.</b> A grid search refits the same transformers again and again. Set <code>memory</code> to a folder (or a <code>joblib.Memory</code>) and each fitted transformer is reused.</p>
+<pre class="code"><code>pipe = Pipeline(steps=[('simpleImputer', SimpleImputer()), ('pca', PCA(2)),
+                       ('regressor', LinearRegression())],
+                memory='/path/to/cache/dir')</code></pre>
+
+<h3 class="sub">FeatureUnion with pipelines</h3>
+<p><code>FeatureUnion</code> takes <code>(name, transformer)</code> tuples and sets their outputs side by side. A branch can itself be a pipeline.</p>
+<pre class="code"><code>num_pipeline = Pipeline([
+    ('selector', ColumnTransformer([('select_first_4', 'passthrough', slice(0, 4))])),
+    ('imputer', SimpleImputer(strategy='median')),
+    ('std_scaler', StandardScaler())])
+cat_pipeline = ColumnTransformer([('onehot', OneHotEncoder(), [4])])
+full_pipeline = FeatureUnion(transformer_list=[
+    ('num_pipeline', num_pipeline),
+    ('cat_pipeline', cat_pipeline)])
+
+from sklearn import set_config
+set_config(display='diagram')   <i># already the default in current versions</i>
+full_pipeline                   <i># draws the diagram in Jupyter</i></code></pre>
+<div class="note"><b>Slide check</b><p>The course slide uses <code>LabelBinarizer</code> in <code>cat_pipeline</code>. That raises a <code>TypeError</code> inside a <code>ColumnTransformer</code>, because <code>LabelBinarizer</code> is for targets. Use <code>OneHotEncoder</code> for a feature column.</p></div>
+
+<h3 class="sub">Why bother</h3>
+<ul class="tight">
+  <li>One object holds imputing, scaling, encoding, training and cross-validation.</li>
+  <li>One grid search tunes every step together.</li>
+  <li>You call only <code>fit</code> and <code>predict</code>, assuming the last step is an estimator.</li>
+  <li>No repeated preprocessing code for the test data.</li>
+</ul>
+<details class="qc"><summary>How do you set <code>n_components</code> on the step named <code>pca</code>?</summary>
+<p><code>pipe.set_params(pca__n_components=2)</code>, with two underscores.</p></details>
+</section>
+
 <!-- ============ 14 ============ -->
 <section class="part" id="recap">
-<header><p class="eyebrow">Part 12</p><h2>Recap</h2><p class="lede">Problem on the left, tool on the right.</p></header>
+<header><p class="eyebrow">Part 13</p><h2>Recap</h2><p class="lede">Problem on the left, tool on the right.</p></header>
 <div class="tw"><table>
 <tr><th>You see</th><th>Reach for</th></tr>
 <tr><td>Small practice dataset</td><td class="m">load_*, fetch_*, make_*</td></tr>
@@ -822,6 +961,9 @@ pca.explained_variance_ratio_</code></pre>
 <tr><td>Skewed or curved relationships</td><td class="m">FunctionTransformer, PolynomialFeatures, KBinsDiscretizer</td></tr>
 <tr><td>Text categories</td><td class="m">OneHotEncoder, OrdinalEncoder, LabelEncoder</td></tr>
 <tr><td>Too many features</td><td class="m">VarianceThreshold, SelectKBest, RFE, SelectFromModel, PCA</td></tr>
+<tr><td>Different columns, different treatment</td><td class="m">ColumnTransformer</td></tr>
+<tr><td>A target that needs transforming</td><td class="m">TransformedTargetRegressor</td></tr>
+<tr><td>Steps that must run together</td><td class="m">Pipeline, make_pipeline, FeatureUnion</td></tr>
 </table></div>
 
 <h3 class="sub">Common slips</h3>
@@ -1263,7 +1405,7 @@ try{
   }
   seg('#pf-seg',v=>{deg=+v;pd()});$('#pf-a').addEventListener('input',pd);$('#pf-b').addEventListener('input',pd);pd();
   /* kbins */
-  const V=[0,0.125,0.25,0.375,0.5,0.625,0.75,0.875,1];
+  const V=[0,0.125,0.25,0.375,0.5,0.675,0.75,0.875,1];
   let strat='uniform',enc='ordinal';const nEl=$('#kb-n');
   function kb(){
     const n=+nEl.value;$('#kb-no').textContent=n;
