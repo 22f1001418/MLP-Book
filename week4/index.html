@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-ch="week4" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Week 4: Thirteen ways to learn · MLP book</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('mlp-theme')==='dark'?'dark':'light'}catch(e){}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="../assets/book.css">
+<link rel="stylesheet" href="../assets/book.css?v=2">
 <style>
 :root{
   --purple:var(--band); --amber:#FFC973;
@@ -194,16 +194,25 @@ footer{border-top:1px solid var(--line);padding:20px 0;display:flex;flex-wrap:wr
 }
 @media print{section.topic{opacity:1;transform:none}nav.side,.progress{display:none}}
 </style>
+<link rel="stylesheet" href="../assets/chapter.css?v=2">
 </head>
 <body data-week="week4">
 <header class="bk-bar" id="bk-bar"></header>
+<section class="op" aria-label="Opening">
+<canvas class="op-c" role="img" aria-label="A curve of dots fitted to a scatter of points. The degree slider changes how much it bends."></canvas>
+<div class="op-in">
+<div class="op-text"><h1>Thirteen ideas, <em>one habit</em></h1></div>
+<p class="op-lede">Fit a model, check it on data it has not seen, improve it. This week is about the idea behind each method. The same ideas serve both number and group answers, except where a label says otherwise. Under most topics, a <b>course slides</b> panel holds the scikit-learn settings.</p>
+<div class="op-stage"></div>
+<div class="op-play"><p class="op-cap"></p><div class="op-ctl"></div></div>
+</div>
+</section>
 <div class="progress" aria-hidden="true"><i id="prog"></i></div>
 <div class="wrap">
 <nav class="side" aria-label="Topics"><h4>Fit and judge</h4><a href="#linear"><span>4.1</span>Linear models</a><a href="#eval"><span>4.2</span>Model evaluation</a><a href="#poly"><span>4.3</span>Polynomial features</a><a href="#regul"><span>4.4</span>Regularization</a><a href="#tune"><span>4.5</span>Hyperparameter tuning</a><h4>Shape of the answer</h4><a href="#multi"><span>4.6</span>Multi-learning</a><h4>Ways of thinking</h4><a href="#nb"><span>4.7</span>Naive Bayes</a><a href="#knn"><span>4.8</span>K nearest neighbours</a><a href="#svm"><span>4.9</span>Support vector machines</a><a href="#tree"><span>4.10</span>Decision trees</a><h4>Teams and layers</h4><a href="#bag"><span>4.11</span>Voting, bagging, forests</a><a href="#boost"><span>4.12</span>Boosting</a><a href="#mlp"><span>4.13</span>Neural networks (MLP)</a><h4>Wrap-up</h4><a href="#pick"><span>★</span>Which one?</a><a href="#quiz"><span>✓</span>Check yourself</a></nav>
 <main>
 <div class="hero"><canvas id="heroC" aria-hidden="true"></canvas>
-<h1>Thirteen ideas, <em>one habit</em></h1>
-<p>Fit a model, check it on data it has not seen, improve it. This week is about the idea behind each method. The same ideas serve both number and group answers, except where a label says otherwise. Under most topics, a <b>course slides</b> panel holds the scikit-learn settings.</p>
+
 <div class="flow" id="flow">
 <button type="button"><b>1. Data</b><small>examples with known answers</small></button>
 <button type="button"><b>2. Fit</b><small>the model learns a pattern</small></button>
@@ -757,7 +766,7 @@ mlp.predict_proba(X_test[:2])</code></pre>
 <footer><span>MLP · Week 4 notes</span><a href="#">Back to top ↑</a></footer>
 </main>
 </div>
-<script src="../assets/book.js"></script>
+<script src="../assets/book.js?v=2"></script>
 <script>
 (function(){
 "use strict";
@@ -1952,5 +1961,6 @@ if (document.fonts) document.fonts.ready.then(redrawAll);
 })();
 </script>
 <nav class="bk-pager" id="bk-pager" aria-label="Previous and next week"></nav>
+<script src="../assets/chapter.js?v=2"></script>
 </body>
 </html>

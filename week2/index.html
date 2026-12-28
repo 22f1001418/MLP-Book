@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-ch="week2" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Week 2: Getting data ready for models · MLP book</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('mlp-theme')==='dark'?'dark':'light'}catch(e){}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="../assets/book.css">
+<link rel="stylesheet" href="../assets/book.css?v=2">
 <style>
 /* Layout: sticky index on the left, one reading column on the right. Every part opens with a heading, then short notes, then a raised panel you can play with. Black ground, maroon for structure, rose for the thing to look at. */
 :root{
@@ -173,9 +173,19 @@ footer.end{margin-top:90px;padding-top:24px;border-top:1px solid var(--line);col
 .stage button.on,.fwrow.on,.fwrow.on span:last-child{color:var(--on-blue)}
 @media(max-width:900px){.shell{padding-top:0}}
 </style>
+<link rel="stylesheet" href="../assets/chapter.css?v=2">
 </head>
 <body data-week="week2">
 <header class="bk-bar" id="bk-bar"></header>
+<section class="op" aria-label="Opening">
+<canvas class="op-c" role="img" aria-label="Dots for a small messy table: gaps are filled, outliers pulled in, then both columns scaled."></canvas>
+<div class="op-in">
+<div class="op-text"><h1>Getting data ready for models</h1></div>
+<p class="op-lede">sklearn basics, loading data, and the preprocessing toolkit. Short notes, with things to click.</p>
+<div class="op-stage"></div>
+<div class="op-play"><p class="op-cap"></p><div class="op-ctl"></div></div>
+</div>
+</section>
 <div class="shell">
 <nav class="index" aria-label="Sections">
   <div class="brand">MLP <span>Week 2</span></div>
@@ -196,9 +206,6 @@ footer.end{margin-top:90px;padding-top:24px;border-top:1px solid var(--line);col
 
 <main>
 <header class="hero">
-  <p class="eyebrow">Machine Learning Practice · Week 2</p>
-  <h1>Getting data ready for models</h1>
-  <p class="lede">sklearn basics, loading data, and the preprocessing toolkit. Short notes, with things to click.</p>
   <div class="flow" aria-label="Order of the notes">
     <a href="#loading">Load</a><span>→</span>
     <a href="#missing">Fill gaps</a><span>→</span>
@@ -213,7 +220,7 @@ footer.end{margin-top:90px;padding-top:24px;border-top:1px solid var(--line);col
 
 <!-- ============ 1 ============ -->
 <section class="part" id="sklearn">
-<header><p class="eyebrow">Part 1</p><h2>sklearn at a glance</h2><p class="lede">One library. One consistent way of using it.</p></header>
+<header><span class="ch-n">1</span><h2>sklearn at a glance</h2><p class="lede">One library. One consistent way of using it.</p></header>
 
 <div class="panel">
   <div class="ptitle"><b>Click a row</b><h3>sklearn follows our ML framework</h3></div>
@@ -285,7 +292,7 @@ footer.end{margin-top:90px;padding-top:24px;border-top:1px solid var(--line);col
 
 <!-- ============ 2 ============ -->
 <section class="part" id="loading">
-<header><p class="eyebrow">Part 2</p><h2>Loading data</h2><p class="lede">Three families of dataset helpers, plus tools for your own files.</p></header>
+<header><span class="ch-n">2</span><h2>Loading data</h2><p class="lede">Three families of dataset helpers, plus tools for your own files.</p></header>
 
 <div class="cards">
   <div class="card"><div class="kick">load_*</div><h4>Loaders</h4><p>Small classic datasets that ship inside sklearn. No download.</p></div>
@@ -353,7 +360,7 @@ X, y = load_iris(return_X_y=True)   <i># same thing, shorter</i></code></pre>
 
 <!-- ============ 3 ============ -->
 <section class="part" id="basics">
-<header><p class="eyebrow">Part 3</p><h2>Why we preprocess</h2><p class="lede">Real data is rarely clean. Models want tidy numbers.</p></header>
+<header><span class="ch-n">3</span><h2>Why we preprocess</h2><p class="lede">Real data is rarely clean. Models want tidy numbers.</p></header>
 
 <div class="cards">
   <div class="card"><div class="kick">Problem</div><h4>Missing values</h4><p>→ <code>impute</code></p></div>
@@ -381,7 +388,7 @@ X, y = load_iris(return_X_y=True)   <i># same thing, shorter</i></code></pre>
 
 <!-- ============ 4 ============ -->
 <section class="part" id="extraction">
-<header><p class="eyebrow">Part 4</p><h2>Feature extraction</h2><p class="lede">Turn raw records into a numeric matrix.</p></header>
+<header><span class="ch-n">4</span><h2>Feature extraction</h2><p class="lede">Turn raw records into a numeric matrix.</p></header>
 
 <h3>DictVectorizer</h3>
 <p>Takes a list of dicts (feature name → value) and returns a matrix. Text values become one-hot columns.</p>
@@ -411,7 +418,7 @@ X, y = load_iris(return_X_y=True)   <i># same thing, shorter</i></code></pre>
 
 <!-- ============ 5 ============ -->
 <section class="part" id="missing">
-<header><p class="eyebrow">Part 5</p><h2>Missing values</h2><p class="lede">The absence of data for a record.</p></header>
+<header><span class="ch-n">5</span><h2>Missing values</h2><p class="lede">The absence of data for a record.</p></header>
 
 <div class="cards">
   <div class="card"><div class="kick">Why it happens</div><p>Human error in entry or transfer. Sensor or machine failure. Corrupted data.</p></div>
@@ -513,7 +520,7 @@ MissingIndicator().fit_transform(X)   <i># True where X was missing</i></code></
 
 <!-- ============ 6 ============ -->
 <section class="part" id="outliers">
-<header><p class="eyebrow">Part 6</p><h2>Outliers</h2><p class="lede">A point that sits far from the rest.</p></header>
+<header><span class="ch-n">6</span><h2>Outliers</h2><p class="lede">A point that sits far from the rest.</p></header>
 
 <div class="cards">
   <div class="card"><div class="kick">Example</div><p>Your card is used in one country for months. Suddenly a payment appears abroad.</p></div>
@@ -576,7 +583,7 @@ outliers = x[np.abs(z) &gt; 3]</code></pre>
 
 <!-- ============ 7 ============ -->
 <section class="part" id="scaling">
-<header><p class="eyebrow">Part 7</p><h2>Feature scaling</h2><p class="lede">Put every numeric feature on a comparable scale.</p></header>
+<header><span class="ch-n">7</span><h2>Feature scaling</h2><p class="lede">Put every numeric feature on a comparable scale.</p></header>
 
 <div class="cards">
   <div class="card"><div class="kick">Loan example</div><p>Age runs 20 to 80. Income runs into lakhs. Left alone, income shouts and age is ignored.</p></div>
@@ -663,7 +670,7 @@ outliers = x[np.abs(z) &gt; 3]</code></pre>
 
 <!-- ============ 8 ============ -->
 <section class="part" id="numeric">
-<header><p class="eyebrow">Part 8</p><h2>More numeric transforms</h2><p class="lede">Reshape numbers to help the model.</p></header>
+<header><span class="ch-n">8</span><h2>More numeric transforms</h2><p class="lede">Reshape numbers to help the model.</p></header>
 
 <h3>FunctionTransformer</h3>
 <p>Apply any function you give it. A log is a common choice for right-skewed data.</p>
@@ -701,7 +708,7 @@ kb.fit_transform(x)</code></pre>
 
 <!-- ============ 9 ============ -->
 <section class="part" id="categorical">
-<header><p class="eyebrow">Part 9</p><h2>Categorical data</h2><p class="lede">Turn labels into numbers a model can use.</p></header>
+<header><span class="ch-n">9</span><h2>Categorical data</h2><p class="lede">Turn labels into numbers a model can use.</p></header>
 <div class="tw"><table>
 <tr><th>Tool</th><th>What it does</th><th>Note</th></tr>
 <tr><td class="m">OneHotEncoder</td><td>One 0/1 column per category</td><td>Exactly one 1 per row</td></tr>
@@ -741,7 +748,7 @@ kb.fit_transform(x)</code></pre>
 
 <!-- ============ 10 ============ -->
 <section class="part" id="selection">
-<header><p class="eyebrow">Part 10</p><h2>Feature selection</h2><p class="lede">Drop features that do not help. Smaller data, cheaper training.</p></header>
+<header><span class="ch-n">10</span><h2>Feature selection</h2><p class="lede">Drop features that do not help. Smaller data, cheaper training.</p></header>
 
 <div class="split">
   <div class="card"><div class="kick">Filter</div><p>Score each feature on its own with a statistic.</p>
@@ -834,7 +841,7 @@ X_new = model.transform(X)    <i># keeps non-zero coefficients</i></code></pre>
 
 <!-- ============ 12 ============ -->
 <section class="part" id="pca">
-<header><p class="eyebrow">Part 11</p><h2>PCA</h2><p class="lede">Fewer features, most of the information.</p></header>
+<header><span class="ch-n">11</span><h2>PCA</h2><p class="lede">Fewer features, most of the information.</p></header>
 <ul class="tight">
   <li>A linear, unsupervised method in <code>sklearn.decomposition</code>. It uses SVD to project data to fewer dimensions.</li>
   <li>The first principal component points where the data varies most.</li>
@@ -860,7 +867,7 @@ pca.explained_variance_ratio_</code></pre>
 
 <!-- ============ 12 ============ -->
 <section class="part" id="chaining">
-<header><p class="eyebrow">Part 12</p><h2>Chaining and composite transformers</h2><p class="lede">Join the steps into one object. <a href="../week3/index.html">Week 3</a> builds one up on a real dataset.</p></header>
+<header><span class="ch-n">12</span><h2>Chaining and composite transformers</h2><p class="lede">Join the steps into one object. <a href="../week3/index.html">Week 3</a> builds one up on a real dataset.</p></header>
 
 <div class="tw"><table>
 <tr><th>Tool</th><th>Use</th></tr>
@@ -950,7 +957,7 @@ full_pipeline                   <i># draws the diagram in Jupyter</i></code></pr
 
 <!-- ============ 14 ============ -->
 <section class="part" id="recap">
-<header><p class="eyebrow">Part 13</p><h2>Recap</h2><p class="lede">Problem on the left, tool on the right.</p></header>
+<header><span class="ch-n">13</span><h2>Recap</h2><p class="lede">Problem on the left, tool on the right.</p></header>
 <div class="tw"><table>
 <tr><th>You see</th><th>Reach for</th></tr>
 <tr><td>Small practice dataset</td><td class="m">load_*, fetch_*, make_*</td></tr>
@@ -979,7 +986,7 @@ full_pipeline                   <i># draws the diagram in Jupyter</i></code></pr
 <footer class="end">MLP · Week 2 notes</footer>
 </main>
 </div>
-<script src="../assets/book.js"></script>
+<script src="../assets/book.js?v=2"></script>
 <script>
 (function(){
 'use strict';
@@ -1511,5 +1518,6 @@ try{
 })();
 </script>
 <nav class="bk-pager" id="bk-pager" aria-label="Previous and next week"></nav>
+<script src="../assets/chapter.js?v=2"></script>
 </body>
 </html>

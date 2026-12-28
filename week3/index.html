@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-ch="week3" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Week 3: Chaining transformers · MLP book</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('mlp-theme')==='dark'?'dark':'light'}catch(e){}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="../assets/book.css">
+<link rel="stylesheet" href="../assets/book.css?v=2">
 <style>
 /* Layout: a sticky session rail on the left shows the order, Learn then Try, for each part. Each part opens with a short concept, one visualizer, a quick check, then a solid blue hands-on band that points to the notebook. */
 *{box-sizing:border-box}
@@ -235,9 +235,19 @@ svg .p-ring{fill:none;stroke:var(--ink);stroke-width:2}
 .try{grid-template-columns:minmax(0,1fr)}.tasks{grid-template-columns:minmax(0,1fr)}.try>*,.tasks label>span{min-width:0;overflow-wrap:anywhere}
 @media (max-width:960px){.wrap{padding-top:0}.hero{padding-top:22px}}
 </style>
+<link rel="stylesheet" href="../assets/chapter.css?v=2">
 </head>
 <body data-week="week3">
 <header class="bk-bar" id="bk-bar"></header>
+<section class="op" aria-label="Opening">
+<canvas class="op-c" role="img" aria-label="Dots flowing through a chain: columns are scaled or encoded, joined, and passed to a model."></canvas>
+<div class="op-in">
+<div class="op-text"><h1>Chaining transformers</h1></div>
+<p class="op-lede">Week 2 used one transformer at a time. This week links them, so a single object does the whole job.</p>
+<div class="op-stage"></div>
+<div class="op-play"><p class="op-cap"></p><div class="op-ctl"></div></div>
+</div>
+</section>
 <div class="wrap">
 <nav class="rail" aria-label="Session flow">
   <div class="brand">MLP <span>Week 3</span></div>
@@ -255,9 +265,6 @@ svg .p-ring{fill:none;stroke:var(--ink);stroke-width:2}
 
 <main>
 <header class="hero">
-  <p class="eyebrow">MLP · Week 3</p>
-  <h1>Chaining transformers</h1>
-  <p class="lede">Week 2 used one transformer at a time. This week links them, so a single object does the whole job.</p>
   <div class="flow" aria-label="Session flow">
     <a href="#p1"><b>Why chain</b><span>LEARN → TRY</span></a>
     <a href="#p2"><b>ColumnTransformer</b><span>LEARN → TRY</span></a>
@@ -301,7 +308,7 @@ svg .p-ring{fill:none;stroke:var(--ink);stroke-width:2}
 
 <!-- ======================= 1 ======================= -->
 <section class="part" id="p1">
-  <header class="part-head"><span class="eyebrow">Part 1</span><h2>Why chain?</h2><p class="lede">Steps done by hand are easy to get wrong.</p></header>
+  <header class="part-head"><span class="ch-n">1</span><h2>Why chain?</h2><p class="lede">Steps done by hand are easy to get wrong.</p></header>
   <p class="label">Learn</p>
   <ul class="pts">
     <li>Every step leaves a fitted object behind: a scaler, an encoder, a model.</li>
@@ -342,7 +349,7 @@ model = Ridge().fit(X_train_m, y_train)</code></pre>
 
 <!-- ======================= 2 ======================= -->
 <section class="part" id="p2">
-  <header class="part-head"><span class="eyebrow">Part 2</span><h2>ColumnTransformer</h2><p class="lede">Different columns, different treatment.</p></header>
+  <header class="part-head"><span class="ch-n">2</span><h2>ColumnTransformer</h2><p class="lede">Different columns, different treatment.</p></header>
   <p class="label">Learn</p>
   <ul class="pts">
     <li>You give it a list of <code>(name, transformer, columns)</code>. It works on arrays (columns by position) and DataFrames (by name or position).</li>
@@ -397,7 +404,7 @@ X_test_t  = ct.transform(X_test)</code></pre>
 
 <!-- ======================= 3 ======================= -->
 <section class="part" id="p3">
-  <header class="part-head"><span class="eyebrow">Part 3</span><h2>Pipeline</h2><p class="lede">Chain the steps once. Use them everywhere.</p></header>
+  <header class="part-head"><span class="ch-n">3</span><h2>Pipeline</h2><p class="lede">Chain the steps once. Use them everywhere.</p></header>
   <p class="label">Learn</p>
   <ul class="pts">
     <li>A pipeline is a list of <code>(name, step)</code>. Every step except the last must be a transformer, with <code>fit</code> and <code>transform</code>. The last only needs <code>fit</code>.</li>
@@ -478,7 +485,7 @@ cross_val_score(pipe, X_train, y_train, cv=5)</code></pre>
 
 <!-- ======================= 4 ======================= -->
 <section class="part" id="p4">
-  <header class="part-head"><span class="eyebrow">Part 4</span><h2>Filtering inside the chain</h2><p class="lede">Keep the columns that earn their place.</p></header>
+  <header class="part-head"><span class="ch-n">4</span><h2>Filtering inside the chain</h2><p class="lede">Keep the columns that earn their place.</p></header>
   <p class="label">Learn</p>
   <div class="cards">
     <div class="card"><span class="tg">Ignores the price</span><h4>VarianceThreshold</h4><p>Drops columns that barely change. Raw variance depends on units, so run it after scaling.</p></div>
@@ -521,7 +528,7 @@ cross_val_score(pipe, X_train, y_train, cv=5)</code></pre>
 
 <!-- ======================= 5 ======================= -->
 <section class="part" id="p5">
-  <header class="part-head"><span class="eyebrow">Part 5</span><h2>Growing the chain</h2><p class="lede">A step can itself be a pipeline.</p></header>
+  <header class="part-head"><span class="ch-n">5</span><h2>Growing the chain</h2><p class="lede">A step can itself be a pipeline.</p></header>
   <p class="label">Learn</p>
   <ul class="pts">
     <li>When a group of columns needs more than one step, put a <code>Pipeline</code> inside the ColumnTransformer.</li>
@@ -590,7 +597,7 @@ grid = {"prep__num__poly__degree": [1, 2],
 
 <!-- ======================= 6 ======================= -->
 <section class="part" id="p6">
-  <header class="part-head"><span class="eyebrow">Part 6</span><h2>FeatureUnion</h2><p class="lede">Two branches read the same input. Their outputs sit side by side.</p></header>
+  <header class="part-head"><span class="ch-n">6</span><h2>FeatureUnion</h2><p class="lede">Two branches read the same input. Their outputs sit side by side.</p></header>
   <p class="label">Learn</p>
   <ul class="pts">
     <li>A pipeline runs steps one after another. A FeatureUnion runs branches in parallel.</li>
@@ -646,7 +653,7 @@ pipe_union = Pipeline([("prep", ct_poly), ("union", union), ("model", Ridge())])
 
 <!-- ======================= 7 ======================= -->
 <section class="part" id="p7">
-  <header class="part-head"><span class="eyebrow">Part 7</span><h2>Wrap-up</h2><p class="lede">One object, many pieces.</p></header>
+  <header class="part-head"><span class="ch-n">7</span><h2>Wrap-up</h2><p class="lede">One object, many pieces.</p></header>
   <p class="label">Learn</p>
 
   <div class="panel">
@@ -727,7 +734,7 @@ full_pipeline</code></pre>
 <p class="foot">MLP · Week 3 notes</p>
 </main>
 </div>
-<script src="../assets/book.js"></script>
+<script src="../assets/book.js?v=2"></script>
 <script>
 (function(){
 'use strict';
@@ -1070,5 +1077,6 @@ $$('pre.code').forEach(pre=>{
 })();
 </script>
 <nav class="bk-pager" id="bk-pager" aria-label="Previous and next week"></nav>
+<script src="../assets/chapter.js?v=2"></script>
 </body>
 </html>

@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-ch="week7" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Week 7: Model evaluation · MLP book</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('mlp-theme')==='dark'?'dark':'light'}catch(e){}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="../assets/book.css">
+<link rel="stylesheet" href="../assets/book.css?v=2">
 <style>
 :root{
   --page:var(--bg); --surface:var(--raised); --soft:var(--tint); --ink-2:var(--muted); --grid:var(--line-soft); --axis:#9aa3bb;
@@ -254,9 +254,19 @@ body.teach .lab > main{max-width:1240px;margin:0 auto;padding:18px clamp(12px,3v
   body.teach .top{position:static}
 }
 </style>
+<link rel="stylesheet" href="../assets/chapter.css?v=2">
 </head>
 <body data-week="week7" data-teacher>
 <header class="bk-bar" id="bk-bar"></header>
+<section class="op" aria-label="Opening">
+<canvas class="op-c" role="img" aria-label="Dots for late and on-time orders, spread by model score, with a movable threshold line."></canvas>
+<div class="op-in">
+<div class="op-text"><h1 class="op-long">Same orders, three questions: how good is each model?</h1></div>
+<p class="op-lede">You have just joined TiffinTrack, a fictional food delivery app. Three teams want predictions about the same orders. These notes are about judging those predictions, not building the models.</p>
+<div class="op-stage"></div>
+<div class="op-play"><p class="op-cap"></p><div class="op-ctl"></div></div>
+</div>
+</section>
 <noscript><p style="padding:20px">These notes need JavaScript. Open them in Chrome, Edge, Firefox or Safari.</p></noscript>
 <div class="lab">
 <div class="top">
@@ -277,10 +287,6 @@ body.teach .lab > main{max-width:1240px;margin:0 auto;padding:18px clamp(12px,3v
 
 <!-- ================= 0 THE BRIEF ================= -->
 <section id="stop0" class="stop" data-short="The brief" data-start="0" data-end="3">
-  <header>
-    <h1>Same orders, three questions: how good is each model?</h1>
-    <p>You have just joined TiffinTrack, a fictional food delivery app. Three teams want predictions about the same orders. These notes are about judging those predictions, not building the models.</p>
-  </header>
   <aside class="notes"><b>Minutes 0–3.</b>
     <ul>
       <li>Click the three questions one at a time. Ask students to name the problem type before the label appears.</li>
@@ -944,7 +950,7 @@ PredictionErrorDisplay.from_predictions(y_test, y_pred, kind="residual_vs_predic
 </div>
 <div id="tip" hidden></div>
 
-<script src="../assets/book.js"></script>
+<script src="../assets/book.js?v=2"></script>
 <script>
 (function () {
 "use strict";
@@ -2113,5 +2119,6 @@ if (location.hash && !teaching()) App.secs[App.cur].scrollIntoView({ behavior: '
 })();
 </script>
 <nav class="bk-pager" id="bk-pager" aria-label="Previous and next week"></nav>
+<script src="../assets/chapter.js?v=2"></script>
 </body>
 </html>
