@@ -305,7 +305,7 @@ svg .p-ring{fill:none;stroke:var(--ink);stroke-width:2}
   <p class="label">Learn</p>
   <ul class="pts">
     <li>Every step leaves a fitted object behind: a scaler, an encoder, a model.</li>
-    <li>New rows must pass through the same steps, in the same order.</li>
+    <li>New rows must pass through the same steps, in the same order. Otherwise the model sees shifted data, and its predictions and scores are wrong.</li>
     <li>Fit a step on test data by mistake and the score is no longer honest.</li>
   </ul>
 
@@ -345,7 +345,7 @@ model = Ridge().fit(X_train_m, y_train)</code></pre>
   <header class="part-head"><span class="eyebrow">Part 2</span><h2>ColumnTransformer</h2><p class="lede">Different columns, different treatment.</p></header>
   <p class="label">Learn</p>
   <ul class="pts">
-    <li>You give it a list of <code>(name, transformer, columns)</code>.</li>
+    <li>You give it a list of <code>(name, transformer, columns)</code>. It works on arrays (columns by position) and DataFrames (by name or position).</li>
     <li>It runs each transformer on its own columns, then places the results side by side.</li>
     <li>A column you do not list is dropped, unless <code>remainder="passthrough"</code>.</li>
     <li>Same rule as before: fit on train, transform on test.</li>
@@ -358,6 +358,20 @@ model = Ridge().fit(X_train_m, y_train)</code></pre>
     <div class="stats" id="w2-stats"></div>
     <div class="out"><div class="chips" id="w2-chips"></div></div>
     <pre class="code" id="w2-code"><code></code></pre>
+  </div>
+
+  <div class="panel">
+    <div class="ptitle"><em>Look</em><h3>A small example: weight and gender</h3></div>
+    <div class="cols2">
+      <div><p class="cap">Input, 6 × 2</p><div class="scroll"><table class="tbl"><thead><tr><th>weight</th><th>gender</th></tr></thead><tbody><tr><td>20.0</td><td>male</td></tr><tr><td>11.2</td><td>female</td></tr><tr><td>15.6</td><td>female</td></tr><tr><td>13.0</td><td>male</td></tr><tr><td>18.6</td><td>male</td></tr><tr><td>16.4</td><td>female</td></tr></tbody></table></div></div>
+      <div><p class="cap">Output, 6 × 3</p><div class="scroll"><table class="tbl"><thead><tr><th>weight</th><th>female</th><th>male</th></tr></thead><tbody><tr><td>1.00</td><td>0</td><td>1</td></tr><tr><td>0.56</td><td>1</td><td>0</td></tr><tr><td>0.78</td><td>1</td><td>0</td></tr><tr><td>0.65</td><td>0</td><td>1</td></tr><tr><td>0.93</td><td>0</td><td>1</td></tr><tr><td>0.82</td><td>1</td><td>0</td></tr></tbody></table></div></div>
+    </div>
+    <pre class="code"><code>ct = ColumnTransformer(
+    [('weightScaler', MaxAbsScaler(), [0]),
+     ('genderEncoder', OneHotEncoder(dtype='int'), [1])],
+    remainder='drop', verbose_feature_names_out=False)
+ct.fit_transform(X)</code></pre>
+    <p class="cap"><code>MaxAbsScaler</code> divides each weight by 20. <code>verbose_feature_names_out=False</code> drops the <code>weightScaler__</code> prefix from output names.</p>
   </div>
 
   <details class="qc"><summary>You forget to list <code>clarity</code>. What happens?</summary><p>It is dropped, and the output has 8 fewer columns. Nothing warns you.</p></details>
@@ -386,7 +400,7 @@ X_test_t  = ct.transform(X_test)</code></pre>
   <header class="part-head"><span class="eyebrow">Part 3</span><h2>Pipeline</h2><p class="lede">Chain the steps once. Use them everywhere.</p></header>
   <p class="label">Learn</p>
   <ul class="pts">
-    <li>A pipeline is a list of <code>(name, step)</code>. Every step except the last must be a transformer.</li>
+    <li>A pipeline is a list of <code>(name, step)</code>. Every step except the last must be a transformer, with <code>fit</code> and <code>transform</code>. The last only needs <code>fit</code>.</li>
     <li><code>fit</code> sends data down the chain with <code>fit_transform</code>. <code>predict</code> uses <code>transform</code>.</li>
     <li>It acts like its last step, so <code>predict</code> and <code>score</code> just work.</li>
     <li>Settings are named <code>step__parameter</code>, with a double underscore.</li>
@@ -422,6 +436,22 @@ X_test_t  = ct.transform(X_test)</code></pre>
       <p class="cap" id="w3-foldcap"></p>
     </div>
   </div>
+
+  <h3 class="sub">Two ways to build, four ways to reach a step</h3>
+  <pre class="code"><code>pipe = Pipeline(steps=[('simpleImputer', SimpleImputer()),
+                       ('pca', PCA()),
+                       ('regressor', LinearRegression())])
+
+<i># same steps, names made for you: simpleimputer, pca, linearregression</i>
+make_pipeline(SimpleImputer(), PCA(), LinearRegression())
+
+<i># the second step</i>
+pipe.named_steps.pca
+pipe.steps[1]         <i># the ('pca', PCA()) tuple</i>
+pipe[1]
+pipe['pca']
+
+pipe.set_params(pca__n_components=2)</code></pre>
 
   <details class="qc"><summary>Why is cross-validating a whole pipeline safer than scaling first?</summary><p>If you scale before splitting into folds, the scaler has seen the held-out fold. Inside a pipeline it is refitted on the training folds only.</p></details>
 
@@ -522,6 +552,21 @@ cross_val_score(pipe, X_train, y_train, cv=5)</code></pre>
     <p class="cap" id="w5-heatcap"></p>
   </div>
 
+  <h3 class="sub">Search over whole steps</h3>
+  <p>A grid can swap the step itself, not only its settings. <code>'passthrough'</code> skips the step. This one is for a classifier:</p>
+  <pre class="code"><code>pipe = Pipeline([('imputer', SimpleImputer()), ('clf', SVC())])
+param_grid = dict(imputer=['passthrough', SimpleImputer(), KNNImputer()],
+                  clf=[SVC(), LogisticRegression()],
+                  clf__C=[0.1, 10, 100])
+grid_search = GridSearchCV(pipe, param_grid=param_grid)</code></pre>
+  <p class="cap"><code>C</code> is the inverse of regularisation: a lower value regularises more. scikit-learn 1.10 deprecates <code>C</code> on <code>LogisticRegression</code> in favour of <code>alpha = 1 / C</code>, so this grid now warns. <code>SVC</code> keeps <code>C</code>.</p>
+
+  <h3 class="sub">Cache the transformers</h3>
+  <p>A grid search can fit the same transformer on the same data many times. Set <code>memory</code> to a folder, or a <code>joblib.Memory</code>, and the fitted transformer is reused. The last step is never cached.</p>
+  <pre class="code"><code>pipe = Pipeline(steps=[('simpleImputer', SimpleImputer()), ('pca', PCA(2)),
+                       ('regressor', LinearRegression())],
+                memory='/path/to/cache/dir')</code></pre>
+
   <details class="qc"><summary>Write the setting name for the polynomial degree.</summary><p><code>prep__num__poly__degree</code>: the step <code>prep</code>, its branch <code>num</code>, the step <code>poly</code>, then the parameter.</p></details>
 
   <div class="try" id="h5">
@@ -568,6 +613,18 @@ grid = {"prep__num__poly__degree": [1, 2],
     <pre class="code" id="w6-code"><code></code></pre>
   </div>
 
+  <h3 class="sub">Give each branch its own columns</h3>
+  <p>A <code>ColumnTransformer</code> inside a branch picks the columns it works on.</p>
+  <pre class="code"><code>num_pipeline = Pipeline([
+    ('selector', ColumnTransformer([('select_first_4', 'passthrough', slice(0, 4))])),
+    ('imputer', SimpleImputer(strategy='median')),
+    ('std_scaler', StandardScaler())])
+cat_pipeline = ColumnTransformer([('onehot', OneHotEncoder(), [4])])
+full_pipeline = FeatureUnion(transformer_list=[
+    ('num_pipeline', num_pipeline),
+    ('cat_pipeline', cat_pipeline)])</code></pre>
+  <div class="note warn"><b>Slide check</b>The course slide uses <code>LabelBinarizer</code> in <code>cat_pipeline</code>. Inside a <code>ColumnTransformer</code> that raises a <code>TypeError</code>, because <code>LabelBinarizer</code> is for targets. Use <code>OneHotEncoder</code> for a feature column.</div>
+
   <details class="qc"><summary>PCA with 3 components and SelectKBest with k = 4. What is the output width?</summary><p>3 + 4 = 7 columns.</p></details>
 
   <div class="try" id="h6">
@@ -603,6 +660,33 @@ pipe_union = Pipeline([("prep", ct_poly), ("union", union), ("model", Ridge())])
     <p class="cap">More steps do not always mean a better score. Each step is a choice, and the test score is how you check it.</p>
   </div>
 
+  <h3 class="sub">Transform the target too</h3>
+  <ul class="pts">
+    <li><code>TransformedTargetRegressor</code> takes a <code>regressor</code> and a transformation for <code>y</code>.</li>
+    <li>It transforms <code>y</code> before fitting, and maps predictions back with the inverse.</li>
+    <li>Pass either <code>func</code> with <code>inverse_func</code>, or a <code>transformer</code>.</li>
+  </ul>
+  <pre class="code"><code>tt = TransformedTargetRegressor(regressor=LinearRegression(),
+                                func=np.log, inverse_func=np.exp)
+X = np.arange(4).reshape(-1, 1)
+y = np.exp(2 * X).ravel()
+tt.fit(X, y)          <i># fits a straight line to log(y)</i>
+tt.regressor_.coef_   <i># array([2.])</i></code></pre>
+
+  <h3 class="sub">See the whole chain</h3>
+  <p>In Jupyter, a composite estimator draws itself as a diagram.</p>
+  <pre class="code"><code>from sklearn import set_config
+set_config(display='diagram')   <i># already the default in current versions</i>
+full_pipeline</code></pre>
+
+  <h3 class="sub">Why pipelines pay off</h3>
+  <ul class="pts">
+    <li>One object holds imputing, scaling, encoding, training and cross-validation.</li>
+    <li>One grid search tunes every step together.</li>
+    <li>You call only <code>fit</code> and <code>predict</code>, assuming the last step is an estimator.</li>
+    <li>No repeated preprocessing code for the test data.</li>
+  </ul>
+
   <h3 class="sub">Which tool for which job</h3>
   <div class="scroll">
   <table class="cmp">
@@ -613,6 +697,7 @@ pipe_union = Pipeline([("prep", ct_poly), ("union", union), ("model", Ridge())])
       <tr><td>Fewer columns</td><td class="m">VarianceThreshold, SelectKBest, RFE</td></tr>
       <tr><td>Tune any step from one place</td><td class="m">GridSearchCV with <code>step__param</code></td></tr>
       <tr><td>Two views of the same data, joined</td><td class="m">FeatureUnion</td></tr>
+      <tr><td>A target that needs transforming</td><td class="m">TransformedTargetRegressor</td></tr>
     </tbody>
   </table>
   </div>
