@@ -8,8 +8,8 @@
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('mlp-theme')==='dark'?'dark':'light'}catch(e){}</script>
 <script>if(matchMedia('(prefers-reduced-motion: no-preference)').matches)document.documentElement.classList.add('cv-anim')</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="assets/book.css?v=2">
-<link rel="stylesheet" href="assets/cover.css">
+<link rel="stylesheet" href="assets/book.css?v=3">
+<link rel="stylesheet" href="assets/cover.css?v=3">
 </head>
 <body>
 <header class="bk-bar" id="bk-bar"></header>
@@ -35,6 +35,7 @@
       <li class="stop" data-week="week8" style="--k:8"><a href="#week8"><span class="dot">8</span><span class="lab">Text · Images</span></a></li>
       <li class="stop" data-week="week9" style="--k:9"><a href="#week9"><span class="dot">9</span><span class="lab">Clustering</span></a></li>
       <li class="stop" data-week="week10" style="--k:10"><a href="#week10"><span class="dot">10</span><span class="lab">Recommenders</span></a></li>
+      <li class="stop" data-week="week11" style="--k:11"><a href="#week11"><span class="dot">11</span><span class="lab">Time series</span></a></li>
         </ol>
       </nav>
     </div>
@@ -140,7 +141,7 @@
     </div>
   </div>
 </article>
-<article class="wk wk-w" id="week10" data-week="week10" style="--i:10">
+<article class="wk wk-m" id="week10" data-week="week10" style="--i:10">
   <div class="wk-in">
     <div class="plate" data-viz="week10" aria-hidden="true"></div>
     <div class="wk-body">
@@ -150,10 +151,20 @@
     </div>
   </div>
 </article>
+<article class="wk wk-m" id="week11" data-week="week11" style="--i:11">
+  <div class="wk-in">
+    <div class="plate" data-viz="week11" aria-hidden="true"></div>
+    <div class="wk-body">
+      <h2><a class="wk-go" href="week11/index.html"><span class="wk-n">11</span><span class="wk-t">Time series</span><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></a></h2>
+      <p class="wk-sum">Dates in pandas, splitting a series into trend and season, and making it stationary, on twelve years of airline passengers.</p>
+      <ol class="wk-secs" aria-label="Sections in week 11, Time series"><li><a href="week11/index.html#what">What it is</a></li><li><a href="week11/index.html#dates">Dates in pandas</a></li><li><a href="week11/index.html#index">Dates as the index</a></li><li><a href="week11/index.html#resample">Resampling</a></li><li><a href="week11/index.html#windows">Shift, rolling, expanding</a></li><li><a href="week11/index.html#parts">Trend, season, noise</a></li><li><a href="week11/index.html#addmul">Add or multiply</a></li><li><a href="week11/index.html#classical">Classical decomposition</a></li><li><a href="week11/index.html#stl">STL decomposition</a></li><li><a href="week11/index.html#stationary">Stationarity</a></li><li><a href="week11/index.html#tests">ADF and KPSS</a></li><li><a href="week11/index.html#diff">Differencing</a></li><li><a href="week11/index.html#transform">Log, root, Box-Cox</a></li><li><a href="week11/index.html#detrend">Removing the trend</a></li><li><a href="week11/index.html#fix">Make it stationary</a></li><li><a href="week11/index.html#sheet">Revision</a></li><li><a href="week11/index.html#quiz">Check yourself</a></li></ol>
+    </div>
+  </div>
+</article>
   </div>
 </main>
 <nav class="bk-pager" id="bk-pager" aria-label="Start reading"></nav>
-<script src="assets/book.js?v=2"></script>
-<script src="assets/cover.js"></script>
+<script src="assets/book.js?v=3"></script>
+<script src="assets/cover.js?v=3"></script>
 </body>
 </html>

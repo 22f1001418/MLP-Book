@@ -269,6 +269,18 @@
       label(svg, 126, 22, 'films', 'small', 'end');
       label(svg, 16, 82, 'ratings ≈', 'fade');
       label(svg, 16, 97, 'users · films', 'fade');
+    },
+    // a rising, waving series separates into its trend and its season
+    week11: function (svg) {
+      var n = 72, x = function (i) { return 20 + i * 280 / (n - 1); };
+      var trend = function (i) { return 1 + i / n * 1.5; }, wave = function (i) { return Math.sin(i / 12 * 2 * Math.PI - 1.2); };
+      var path = function (f) { var d = ''; for (var i = 0; i < n; i++) d += (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + f(i).toFixed(1); return d; };
+      el('path', { d: path(function (i) { return 138 - trend(i) * (1 + wave(i) * .2) * 38; }), fill: 'none', stroke: C.sky, 'stroke-width': 1.8, 'stroke-linejoin': 'round', 'class': 'out-first' }, svg);
+      el('path', { d: path(function (i) { return 104 - trend(i) * 26; }), pathLength: 1, fill: 'none', stroke: C.yel, 'stroke-width': 2.4, 'stroke-linecap': 'round', 'class': 'draw' }, svg);
+      css(el('path', { d: path(function (i) { return 118 - wave(i) * 13; }), pathLength: 1, fill: 'none', stroke: C.grn, 'stroke-width': 2, 'stroke-linecap': 'round', 'class': 'draw' }, svg), { 'transition-delay': '220ms' });
+      label(svg, 20, 18, 'passengers', 'out-first');
+      label(svg, 20, 64, 'trend', 'fade');
+      label(svg, 20, 98, 'season', 'fade');
     }
   };
 

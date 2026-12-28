@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="en" data-ch="week11" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week 11: Time series · MLP book</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('mlp-theme')==='dark'?'dark':'light'}catch(e){}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/book.css?v=3">
+<style>:root{--deep:var(--band);--coral:#E8604C;--mist:#ffffff;--yellow:#FCFA70;
+  --card:var(--raised);--accent:var(--blue-ink);--soft:var(--blue-wash);--mark:#fde1da;--link:var(--blue-ink);
+  --c1:#E8604C;--c2:var(--blue);--c3:#6558c4;--c4:var(--warn);--grid:var(--line-soft);--dim:var(--muted);--paper:var(--raised)}
+:root[data-theme="dark"]{--coral:#f47f6c;--mark:#4a231c;--c1:#f47f6c;--c3:#a99cf0}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font:16px/1.6 var(--f-body)}
+h1,h2,h3,h4{font-family:var(--f-display);font-weight:600;line-height:1.18;margin:0}
+p{margin:0 0 12px}
+code,pre{font-family:var(--f-mono)}
+code{font-size:.9em}
+a{color:var(--link)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.progress{position:fixed;left:0;right:0;top:var(--bk-h);height:3px;z-index:99;pointer-events:none}
+.progress i{display:block;height:100%;width:0;background:var(--blue)}
+.wrap{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:44px;padding:0 16px}
+nav.side{position:sticky;top:calc(var(--bk-h) + 4px);align-self:start;max-height:calc(100vh - var(--bk-h) - 12px);overflow:auto;padding:22px 0;font-size:14px}
+nav.side a{display:flex;gap:9px;padding:3px 10px;border-radius:8px;color:var(--muted);text-decoration:none;border-left:3px solid transparent}
+nav.side a span{min-width:32px;font-variant-numeric:tabular-nums}
+nav.side a.on{background:var(--soft);color:var(--ink);border-left-color:var(--blue);font-weight:600}
+main{min-width:0;padding-bottom:80px}
+.hero{background:var(--deep);color:var(--mist);border-radius:22px;margin:24px 0;padding:32px 30px}
+.hero h1{font-size:clamp(30px,4.6vw,50px);max-width:19ch}
+.hero h1 em{font-style:normal;color:var(--yellow)}
+.hero p{max-width:62ch;margin-top:12px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:20px}
+.tiles div{background:rgba(255,255,255,.11);border-radius:12px;padding:12px}
+.tiles b{display:block;font-size:28px;color:var(--yellow);font-variant-numeric:tabular-nums;line-height:1.2}
+.tiles small{font-size:13px}
+.hero .cta{display:inline-block;margin-top:18px;background:var(--yellow);color:#121731;font-weight:700;border-radius:10px;padding:8px 18px;text-decoration:none}
+.digits{display:flex;gap:6px;margin-top:18px;flex-wrap:wrap}
+.digits canvas{width:40px;height:40px;border-radius:7px;image-rendering:pixelated;animation:pop .5s both}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.7)}}
+.about{border:1px solid var(--line);border-left:5px solid var(--coral);background:var(--card);border-radius:10px;padding:14px 18px;font-size:15px;margin-bottom:34px}
+.about p:last-child{margin:0}
+section.topic{margin:0 0 62px;opacity:0;transform:translateY(24px);transition:opacity .55s,transform .55s}
+section.topic.in{opacity:1;transform:none}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:8px}
+.num{background:var(--coral);color:#121731;border-radius:8px;padding:2px 10px;font-weight:700}
+.head h2{font-size:clamp(23px,3.1vw,32px)}
+.big{font-size:18.5px;max-width:66ch}
+.docs{background:var(--card);border:2px solid var(--deep);border-radius:14px;margin:18px 0;overflow:hidden}
+.docs>h3{background:var(--deep);color:var(--mist);font-size:17px;padding:9px 16px;border-bottom:3px solid var(--coral)}
+.docs ul{margin:12px 0;padding:0 18px 0 36px}
+.docs li{margin-bottom:8px}
+.docs li::marker{color:var(--coral)}
+.docs li a{font-size:13px;white-space:nowrap}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:7px 12px;border-top:1px solid var(--line);vertical-align:top}
+th{color:var(--accent);font-size:13px}
+.code{margin:16px 0;border-radius:14px;overflow:hidden;background:var(--code-bg);color:var(--code-ink)}
+.code header{display:flex;justify-content:space-between;align-items:center;background:#1b2554;padding:6px 14px;font-size:13px}
+.code header button{background:transparent;color:var(--mist);border:1px solid rgba(232,96,76,.8);border-radius:7px;padding:1px 10px;cursor:pointer;font-size:13px}
+pre{margin:0;padding:14px 16px;overflow:auto;font-size:12.6px;line-height:1.6}
+.code .outh{background:#1f2a5c;color:#ff9c8a;font-size:12.5px;padding:3px 14px}
+.code .out{background:#0a0f2a;color:#ffc7bc;max-height:420px}
+.code .out.wrap{white-space:pre-wrap}
+.lab{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0;min-width:0}
+.lab h4{font-size:17px;margin-bottom:8px}
+.lab canvas.plot{display:block;width:100%;border-radius:10px;background:var(--paper);border:1px solid var(--line)}
+.controls{display:flex;flex-wrap:wrap;gap:9px 18px;align-items:center;margin-bottom:12px}
+.controls label{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600}
+input[type=range]{accent-color:var(--coral);width:165px}
+select{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:4px 8px;max-width:100%}
+output{font-variant-numeric:tabular-nums;color:var(--accent);min-width:40px}
+.btn{background:var(--deep);color:var(--mist);border:0;border-radius:9px;padding:7px 15px;font-weight:600;cursor:pointer}
+.btn:active{transform:scale(.96)}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--soft);border-radius:10px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;border-radius:8px;padding:4px 11px;cursor:pointer;font-size:14px;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--deep);color:var(--mist);box-shadow:inset 0 -3px 0 var(--coral)}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.stat{background:var(--soft);border-radius:10px;padding:7px 14px;min-width:120px}
+.stat small{display:block;font-size:12.5px;color:var(--muted)}
+.stat b{font-size:21px;font-variant-numeric:tabular-nums}
+.note{font-size:14px;color:var(--muted);margin:10px 0 0}
+.see{background:var(--mark);border-radius:10px;padding:11px 16px;margin:14px 0}
+.see p:last-child{margin:0}
+.row{display:grid;grid-template-columns:110px 1fr 66px;gap:10px;align-items:center;font-size:14px;margin:5px 0}
+.track{position:relative;height:14px;background:var(--soft);border-radius:8px;overflow:hidden}
+.track i{position:absolute;top:0;height:14px;left:0;width:0;background:var(--c2);border-radius:8px;transition:all .55s cubic-bezier(.3,1.2,.5,1)}
+.row.hi .track i{background:var(--c1)}
+.row.hi{font-weight:700}
+.row b{text-align:right;font-variant-numeric:tabular-nums}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cols>div{min-width:0}
+.flow{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips span{border:1px solid var(--line);border-radius:30px;padding:3px 11px;font-size:13.5px;opacity:.38;transition:all .35s}
+.chips span.on{opacity:1;background:var(--deep);color:var(--mist);border-color:var(--deep);transform:translateY(-2px)}
+.quiz .q{margin-bottom:18px}
+.quiz .q p{font-weight:600;margin-bottom:7px}
+.quiz .opts{display:grid;gap:6px}
+.quiz .opts button{text-align:left;background:var(--soft);border:2px solid transparent;border-radius:9px;padding:7px 13px;cursor:pointer}
+.quiz .opts button.right{border-color:#2e8a57}
+.quiz .opts button.wrong{border-color:#c0392b}
+.why{font-size:14px;color:var(--muted);margin-top:5px}
+footer{border-top:1px solid var(--line);padding:20px 0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:14px}
+@media (max-width:980px){
+  .wrap{grid-template-columns:minmax(0,1fr);gap:0;padding:0 14px}
+  nav.side{top:var(--bk-h);max-height:none;z-index:10;display:flex;gap:4px;overflow-x:auto;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
+  nav.side a{white-space:nowrap;border-left:0;flex:none}
+  html{scroll-padding-top:calc(var(--bk-h) + 64px)}
+}
+@media (max-width:700px){
+  .tiles{grid-template-columns:1fr 1fr}
+  .hero{padding:24px 18px}
+  .lab{padding:11px}
+  .row{grid-template-columns:88px 1fr 56px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}section.topic{opacity:1;transform:none}}
+@media print{section.topic{opacity:1;transform:none}nav.side,.progress{display:none}}
+
+.cols>.card,.pane{background:var(--soft);border-radius:12px;padding:12px 14px;min-width:0}
+.pane h5{margin:0 0 6px;font-size:14px}
+@keyframes slide{from{opacity:0;transform:translateX(-8px)}}
+.chips span{opacity:1}
+h3.sub{font-size:20px;margin:22px 0 6px}
+.formula{background:var(--card);border-left:5px solid var(--coral);border-radius:8px;padding:12px 16px;margin:14px 0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;overflow-x:auto;white-space:pre}
+.calc{font-variant-numeric:tabular-nums}
+.watch li{margin-bottom:10px}
+@media (max-width:700px){.cols{grid-template-columns:minmax(0,1fr)}}
+.controls label{min-width:0;max-width:100%;flex-wrap:wrap}
+.controls select{min-width:0;width:auto;max-width:100%;flex:0 1 auto;text-overflow:ellipsis}
+.controls>span{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.controls>span[hidden]{display:none}
+
+.controls label{flex-wrap:wrap;max-width:100%}.controls select{min-width:0}
+
+/* week 11 */
+.parse{display:grid;gap:4px;min-height:92px;align-content:center;background:var(--soft);border-radius:12px;padding:14px 18px}
+.parse b{font:600 27px/1.15 var(--f-display)}
+.parse.bad b{font:600 18px/1.35 var(--f-body);color:var(--c1)}
+.parse span{color:var(--muted);font-size:15px}
+.six{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.six figure{margin:0;background:var(--soft);border-radius:12px;padding:10px;display:grid;gap:8px}
+.six .opts{display:flex;gap:6px}
+.six button{flex:1;border:2px solid var(--line);background:var(--raised);border-radius:9px;min-height:38px;padding:2px 6px;font-size:14px;font-weight:600;cursor:pointer}
+.six button.right{border-color:#2e8a57;background:var(--ok-soft)}
+.six button.wrong{border-color:#c0392b}
+.six figcaption{font-size:14px;color:var(--muted);min-height:3em}
+.verdict{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;margin-top:14px;font-size:14.5px}
+.verdict>div{border-radius:12px;padding:12px 14px;background:var(--soft);opacity:.75;transition:opacity .3s,background .3s}
+.verdict>.h{background:none;padding:6px 4px;opacity:1;font-weight:600;align-self:center}
+.verdict>.on{opacity:1;background:var(--yellow);color:#121731}
+.verdict b{display:block;font-size:16px}
+.recipe{margin-top:12px;border-radius:12px;color:var(--code-ink)}
+@media (max-width:700px){.six{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.verdict{grid-template-columns:1fr 1fr}.verdict>.h{grid-column:1/-1}.verdict>.h.x{display:none}.verdict>.h:nth-child(2),.verdict>.h:nth-child(3){grid-column:auto}}
+</style>
+<link rel="stylesheet" href="../assets/chapter.css?v=3">
+</head>
+<body data-week="week11">
+<header class="bk-bar" id="bk-bar"></header>
+<section class="op" aria-label="Opening">
+<canvas class="op-c" role="img" aria-label="Twelve years of monthly airline passengers, one dot per month, which separate into trend, season and remainder."></canvas>
+<div class="op-in">
+<div class="op-text"><h1 class="op-long">Time series: <em>when the order of the rows matters</em></h1></div>
+<p class="op-lede">Work with dates in pandas, split a series into trend, season and noise, then test whether it is stationary and fix it when it is not. Real data, and every step can be tried.</p>
+<div class="op-stage"></div>
+<div class="op-play"><p class="op-cap"></p><div class="op-ctl"></div></div>
+</div>
+</section>
+<div class="progress" aria-hidden="true"><i id="prog"></i></div>
+<div class="wrap"><nav class="side" aria-label="Topics"><a href="#what"><span>11.1</span>What it is</a><a href="#dates"><span>11.2</span>Dates in pandas</a><a href="#index"><span>11.3</span>Dates as the index</a><a href="#resample"><span>11.4</span>Resampling</a><a href="#windows"><span>11.5</span>Shift, rolling, expanding</a><a href="#parts"><span>11.6</span>Trend, season, noise</a><a href="#addmul"><span>11.7</span>Add or multiply</a><a href="#classical"><span>11.8</span>Classical decomposition</a><a href="#stl"><span>11.9</span>STL decomposition</a><a href="#stationary"><span>11.10</span>Stationarity</a><a href="#tests"><span>11.11</span>ADF and KPSS</a><a href="#diff"><span>11.12</span>Differencing</a><a href="#transform"><span>11.13</span>Log, root, Box-Cox</a><a href="#detrend"><span>11.14</span>Removing the trend</a><a href="#fix"><span>11.15</span>Make it stationary</a><a href="#sheet"><span>≡</span>Revision</a><a href="#quiz"><span>✓</span>Check yourself</a></nav>
+<main><div class="hero">
+<div class="tiles"><div><b data-count="144">0</b><small>months of airline passengers</small></div><div><b data-count="12">0</b><small>months in one season</small></div><div><b data-count="0.9919" data-dp="2">0</b><small>ADF p-value of the raw series</small></div><div><b data-count="0.0002" data-dp="4">0</b><small>after a log and two differences</small></div></div>
+<a class="cta" href="#what">Start reading</a></div><div class="about"><p>Week 11 notes. The topics follow the six classes; the explanations come from the official documentation and from running the code. Outputs shown under each block are real (pandas 3.1.2, statsmodels 0.15.0).</p>
+<p>Data: monthly international airline passengers, 1949 to 1960, in thousands (Box and Jenkins), and daily Apple closing prices from the <a href="https://github.com/plotly/datasets" target="_blank" rel="noopener">Plotly sample datasets</a>.</p></div><section class="topic" id="what"><div class="head"><span class="num">11.1</span><h2>What makes data a time series</h2></div><p class="big">The same thing, measured again and again, in the order it happened.</p><p>Every earlier week used <b>cross-sectional</b> data: many houses, films or digits, with no order between the rows. Shuffle those rows and nothing is lost. In a <b>time series</b> each row is a moment, so shuffling destroys the information. Temperature, sales, gold and share prices are all time series.</p><div class="lab"><h4>Four things that mark a time series</h4><div class="tablewrap"><table><tr><th>Property</th><th>What it means</th></tr><tr><td>Chronological order</td><td>Rows run from earliest to latest.</td></tr><tr><td>One spacing</td><td>Daily, weekly or monthly, but not a mixture.</td></tr><tr><td>Dependence</td><td>Earlier values say something about later ones. If yesterday was 30°, today is probably close to 30°.</td></tr><tr><td>Patterns in time</td><td>There may be a trend, a season, a cycle and noise. Section 11.6 takes these apart.</td></tr></table></div></div><div class="lab"><h4>What order is worth</h4><div class="controls"><div class="seg" id="ord" role="group" aria-label="Row order"><button type="button" data-v="time" aria-pressed="true">In order</button><button type="button" data-v="mix" aria-pressed="false">Shuffled</button></div></div><canvas class="plot" id="ordC" data-ratio="2.4" role="img" aria-label="Monthly airline passengers, in time order or shuffled"></canvas><div class="stats"><div class="stat"><small>Typical change from one row to the next</small><b id="ordGap">–</b></div><div class="stat"><small>Mean of the column</small><b id="ordMean">–</b></div></div><p class="note">Monthly airline passengers in thousands, 1949 to 1960. The mean cannot tell the two apart. The order can.</p></div><p>Two things to do with a series: <b>analysis</b> explains what happened, and <b>forecasting</b> predicts what comes next, for example to decide on a discount or an advert. These classes cover the analysis and the preparation that forecasting needs. They stop before any forecasting model.</p></section><section class="topic" id="dates"><div class="head"><span class="num">11.2</span><h2>Turning text into dates</h2></div><p class="big">A date read from a file is only text until you convert it.</p><p>From text you cannot ask for the month or sort correctly. <code>pd.to_datetime</code> converts it, and then every part of the date is available.</p><div class="code"><header><span>Python</span><button type="button" class="copy">Copy</button></header><pre><code>import pandas as pd
+
+text = [&quot;2025-07-26&quot;, &quot;2025-07-27&quot;, &quot;2025-07-28&quot;]
+a = pd.to_datetime(text)
+
+print(type(text[0]).__name__, &quot;-&gt;&quot;, type(a).__name__)
+print(&quot;year :&quot;, list(a.year))
+print(&quot;month:&quot;, list(a.month))
+print(&quot;day  :&quot;, list(a.day))</code></pre><div class="outh">Output</div><pre class="out">str -&gt; DatetimeIndex
+year : [2025, 2025, 2025]
+month: [7, 7, 7]
+day  : [26, 27, 28]</pre></div><p>pandas guesses the layout from the first value. When it guesses wrong or stops with an error, pass <code>format</code>.</p><div class="lab"><h4>Which format reads which date?</h4><div class="controls"><label>Text <select id="pText"></select></label><label>Call <select id="pFmt"></select></label></div><div id="pOut" class="parse" aria-live="polite"></div><p class="note">Results from pandas 3.1.2. Try 01/02/2025 with each call: no error appears, but the date changes.</p></div><h3 class="sub">A whole column</h3><p>For a DataFrame column, convert it and store it back. Then reach the parts through <code>.dt</code>.</p><div class="code"><header><span>Python</span><button type="button" class="copy">Copy</button></header><pre><code>df = pd.DataFrame({&quot;date&quot;: [&quot;2009-01-02&quot;, &quot;2015-06-15&quot;, &quot;2022-09-30&quot;], &quot;price&quot;: [100, 140, 210]})
+print(&quot;before:&quot;, df[&quot;date&quot;].dtype)
+
+df[&quot;date&quot;] = pd.to_datetime(df[&quot;date&quot;])
+print(&quot;after :&quot;, df[&quot;date&quot;].dtype)
+print(&quot;first :&quot;, df[&quot;date&quot;].min().date(), &quot;  last:&quot;, df[&quot;date&quot;].max().date())
+
+df[&quot;year&quot;], df[&quot;month&quot;], df[&quot;day&quot;] = df[&quot;date&quot;].dt.year, df[&quot;date&quot;].dt.month, df[&quot;date&quot;].dt.day
+print(df.to_string(index=False))
+
+try:
+    df[&quot;date&quot;].day                    # a column needs .dt first
+except AttributeError as e:
+    print(&quot;\nwithout .dt:&quot;, e)</code></pre><div class="outh">Output</div><pre class="out">before: str
+after : datetime64[us]
+first : 2009-01-02   last: 2022-09-30
+      date  price  year  month  day
+2009-01-02    100  2009      1    2
+2015-06-15    140  2015      6   15
+2022-09-30    210  2022      9   30
+
+without .dt: &#x27;Series&#x27; object has no attribute &#x27;day&#x27;</pre></div><div class="see"><p><b>Notice:</b> an index of dates gives you <code>a.month</code> directly. A column needs <code>df["date"].dt.month</code>.</p><p><b>Version note:</b> a text column shows as <code>str</code> in pandas 3 and as <code>object</code> in older versions, including the one used in class. Both mean “not a date yet”.</p></div><div class="docs"><h3>What the official documentation says</h3><ul><li><code>dayfirst=True</code> is a preference, not a rule. If the day cannot come first, pandas reads the date the other way round. <a href="https://pandas.pydata.org/docs/user_guide/timeseries.html#converting-to-timestamps" target="_blank" rel="noopener">Converting to timestamps ↗</a></li><li><code>.dt</code> gives the parts of a datetime column. <a href="https://pandas.pydata.org/docs/user_guide/timeseries.html#time-date-components" target="_blank" rel="noopener">Time and date components ↗</a></li></ul></div></section><section class="topic" id="index"><div class="head"><span class="num">11.3</span><h2>Putting the dates in the index</h2></div><p class="big">Move the dates into the index, and you can select rows by when they happened.</p><p>Resampling and decomposition both expect dates in the index. The shortest way is to do it while reading the file. The class used a Starbucks price file. This page uses daily Apple prices, because that file has a public address and you can run the code as it is.</p><div class="code"><header><span>Python</span><button type="button" class="copy">Copy</button></header><pre><code>url = &quot;https://raw.githubusercontent.com/plotly/datasets/master/finance-charts-apple.csv&quot;
+stock = pd.read_csv(url, index_col=&quot;Date&quot;, parse_dates=True)      # the name must match the file: &quot;Date&quot;, not &quot;date&quot;
+close = stock[&quot;AAPL.Close&quot;]
+
+print(type(stock.index).__name__, close.shape)
+print(close.head(3).round(2))</code></pre><div class="outh">Output</div><pre class="out">DatetimeIndex (506,)
+Date
+2015-02-17    127.83
+2015-02-18    128.72
+2015-02-19    128.45
+Name: AAPL.Close, dtype: float64</pre></div><p>If the data is already loaded, do the same in two steps: <code>df["Date"] = pd.to_datetime(df["Date"])</code>, then <code>df = df.set_index("Date")</code>. <code>set_index</code> also removes the old column, so there is nothing to drop.</p><h3 class="sub">Select by date</h3><div class="code"><header><span>Python</span><button type="button" class="copy">Copy</button></header><pre><code>print(&quot;one day     :&quot;, round(close.loc[&quot;2015-02-17&quot;], 2))      # loc: by label, here a date
+print(&quot;first row   :&quot;, round(close.iloc[0], 2))                # iloc: by position
+print(&quot;one month   :&quot;, len(close.loc[&quot;2016-03&quot;]), &quot;trading days&quot;)
+print(&quot;a date range:&quot;, close.loc[&quot;2016-01-04&quot;:&quot;2016-01-08&quot;].round(2).tolist())</code></pre><div class="outh">Output</div><pre class="out">one day     : 127.83
+first row   : 127.83
+one month   : 22 trading days
+a date range: [105.35, 102.71, 100.7, 96.45, 96.96]</pre></div><h3 class="sub">Check the order</h3><p>Converting to dates does not sort the rows. Check once, and sort if needed.</p><div class="code"><header><span>Python</span><button type="button" class="copy">Copy</button></header><pre><code>jumbled = close.head(4).iloc[[2, 0, 3, 1]]
+print(&quot;in order?&quot;, close.index.is_monotonic_increasing, &quot;/&quot;, jumbled.index.is_monotonic_increasing)
+
+jumbled = jumbled.sort_index()
+print(&quot;after sort_index:&quot;, jumbled.index.is_monotonic_increasing)</code></pre><div class="outh">Output</div><pre class="out">in order? True / False
+after sort_index: True</pre></div><h3 class="sub">Stock prices without a file</h3><p>The <code>yfinance</code> library downloads prices from Yahoo Finance. Give it a ticker symbol, a start, an end and an interval.</p><div class="code"><header><span>Python</span><button type="button" class="copy">Copy</button></header><pre><code>import yfinance as yf
+
+data = yf.download(&quot;RELIANCE.NS&quot;, start=&quot;2023-01-01&quot;, end=&quot;2025-10-01&quot;, interval=&quot;1d&quot;, progress=False)
+print(data.shape, &quot; column levels:&quot;, data.columns.nlevels)
+print(list(data.columns[:2]))
+
+flat = yf.download(&quot;RELIANCE.NS&quot;, start=&quot;2023-01-01&quot;, end=&quot;2025-10-01&quot;, progress=False, multi_level_index=False)
+print(flat.shape, &quot; column levels:&quot;, flat.columns.nlevels, list(flat.columns))</code></pre><div class="outh">Output</div><pre class="out">(678, 5)  column levels: 2
+[(&#x27;Close&#x27;, &#x27;RELIANCE.NS&#x27;), (&#x27;High&#x27;, &#x27;RELIANCE.NS&#x27;)]
+(678, 5)  column levels: 1 [&#x27;Close&#x27;, &#x27;High&#x27;, &#x27;Low&#x27;, &#x27;Open&#x27;, &#x27;Volume&#x27;]</pre></div><div class="see"><p><b>Notice:</b> the columns come back in two levels, price type and ticker. That is why the class plot showed “Ticker” in its legend. <code>multi_level_index=False</code> gives plain columns, and then <code>flat["Close"].plot()</code> works as expected.</p></div><div class="docs"><h3>What the official documentation says</h3><ul><li>A partial date such as <code>"2016-03"</code> selects everything inside it. This is called partial string indexing. <a href="https://pandas.pydata.org/docs/user_guide/timeseries.html#partial-string-indexing" target="_blank" rel="noopener">Partial string indexing ↗</a></li></ul></div></section><section class="topic" id="resample"><div class="head"><span class="num">11.4</span><h2>Time resampling</h2></div><p class="big">Change how often you look: from every day to every week, month or year.</p><p><code>resample</code> works like <code>groupby</code> for time. It puts the rows into bins, and then <b>you</b> must say how to summarise each bin: <code>mean</code>, <code>max</code>, <code>min</code> or something else. On its own it returns only the bins.</p><div class="lab"><h4>Daily prices, seen less often</h4><div class="controls"><span>Rule <div class="seg" id="rsR" role="group" aria-label="Rule"><button type="button" data-v="D" aria-pressed="false">D</button><button type="button" data-v="W" aria-pressed="false">W</button><button type="button" data-v="ME" aria-pressed="true">ME</button><button type="button" data-v="QE" aria-pressed="false">QE</button><button type="button" data-v="YE" aria-pressed="false">YE</button></div></span><span>Summary <div class="seg" id="rsA" role="group" aria-label="Summary"><button type="button" data-v="mean" aria-pressed="true">mean</button><button type="button" data-v="max" aria-pressed="false">max</button><button type="button" data-v="min" aria-pressed="false">min</button><button type="button" data-v="last" aria-pressed="false">last</button></div></span></div><canvas class="plot" id="rsC" data-ratio="2.4" role="img" aria-label="Apple closing price, daily and resampled"></canvas><div class="stats"><div class="stat"><small>Points</small><b id="rsN">–</b></div><div class="stat"><small>Lowest</small><b id="rsLo">–</b></div><div class="stat"><small>Highest</small><b id="rsHi">–</b></div></div><p class="note">Apple closing price in dollars, 17 February 2015 to 16 February 2017. The thin line is the daily data.</p></div><div class="code"><header><span>Python</span><button type="button" class="copy">Copy</button></header><pre><code>monthly = close.resample(&quot;ME&quot;).mean()          # ME = month end
+print(len(close), &quot;days -&gt;&quot;, len(monthly), &quot;months&quot;)
+print(monthly.head(3).round(2))
+
+try:
+    close.resample(&quot;M&quot;)
+except ValueError as e:
+    print(&quot;\nresample(&#x27;M&#x27;):&quot;, str(e).split(&quot;ValueError(&quot;)[-1].strip(&#x27;&quot;)&#x27;))</code></pre><div class="outh">Output</div><pre class="out">506 days -&gt; 25 months
+Date
+2015-02-28    129.70
+2015-03-31    125.97
+2015-04-30    127.29
+Freq: ME, Name: AAPL.Close, dtype: float64
+
+resample(&#x27;M&#x27;): &#x27;M&#x27; is no longer supported for offsets. Please use &#x27;ME&#x27; instead.</pre></div><div class="lab"><h4>Frequency strings to know</h4><div class="tablewrap"><table><tr><th>String</th><th>Meaning</th><th>Older name</th></tr><tr><td><code>D</code></td><td>Calendar day</td><td><code>D</code></td></tr><tr><td><code>B</code></td><td>Business day</td><td><code>B</code></td></tr><tr><td><code>W</code></td><td>Week, ending on Sunday</td><td><code>W</code></td></tr><tr><td><code>ME</code></td><td>Month end</td><td><code>M</code></td></tr><tr><td><code>QE</code></td><td>Quarter end</td><td><code>Q</code></td></tr><tr><td><code>YE</code></td><td>Year end</td><td><code>Y</code> or <code>A</code></td></tr><tr><td><code>h</code>, <code>min</code>, <code>s</code></td><td>Hour, minute, second</td><td><code>H</code>, <code>T</code>, <code>S</code></td></tr></table></div><p class="note">The same strings go into <code>pd.date_range(start, end, freq="W")</code>, which builds a list of dates.</p></div><p>To draw it as in class: <code>monthly.plot(kind="bar", figsize=(12, 5))</code>. The <code>figsize</code> is width, then height.</p><div class="see"><p><b>The class typed <code>"M"</code>.</b> pandas 3 no longer accepts it. Write <code>"ME"</code>, and <code>"YE"</code> for years. If a notebook from class stops with “no longer supported for offsets”, this is the reason.</p></div><div class="docs"><h3>What the official documentation says</h3><ul><li>The single letters <code>M</code>, <code>Q</code> and <code>Y</code> were removed for offsets in pandas 3.0, in favour of <code>ME</code>, <code>QE</code> and <code>YE</code>. <a href="https://pandas.pydata.org/docs/whatsnew/v3.0.0.html" target="_blank" rel="noopener">What's new in 3.0.0 ↗</a></li><li>The table above is part of a longer list. <a href="https://pandas.pydata.org/docs/user_guide/timeseries.html#offset-aliases" target="_blank" rel="noopener">Offset aliases ↗</a></li></ul></div></section><section class="topic" id="windows"><div class="head"><span class="num">11.5</span><h2>Shift, rolling and expanding</h2></div><p class="big">Three small tools that later sections are built from.</p><p>The first class listed these but did not get to them, so this section is short. You need them because <b>shift</b> is how differencing works (11.12) and a <b>rolling mean</b> is how the classical method finds the trend (11.8).</p><div class="code"><header><span>Python</span><button type="button" class="copy">Copy</button></header><pre><code>url = &quot;https://raw.githubusercontent.com/jbrownlee/Datasets/master/airline-passengers.csv&quot;
+air = pd.read_csv(url, index_col=&quot;Month&quot;, parse_dates=True)
+y = air[&quot;Passengers&quot;]                          # thousands of passengers, one row per month
+print(y.shape, y.index[0].date(), &quot;to&quot;, y.index[-1].date())
+
+print(pd.DataFrame({&quot;y&quot;: y, &quot;shift(1)&quot;: y.shift(1),
+                    &quot;rolling(3)&quot;: y.rolling(3).mean(), &quot;expanding&quot;: y.expanding().mean()}).head(5).round(1))</code></pre><div class="outh">Output</div><pre class="out">(144,) 1949-01-01 to 1960-12-01
+              y  shift(1)  rolling(3)  expanding
+Month                                           
+1949-01-01  112       NaN         NaN      112.0
+1949-02-01  118     112.0         NaN      115.0
+1949-03-01  132     118.0       120.7      120.7
+1949-04-01  129     132.0       126.3      122.8
+1949-05-01  121     129.0       127.3      122.4</pre></div><div class="lab"><h4>Average over a window</h4><div class="controls"><div class="seg" id="wK" role="group" aria-label="Window type"><button type="button" data-v="roll" aria-pressed="true">Rolling</button><button type="button" data-v="mid" aria-pressed="false">Rolling, centred</button><button type="button" data-v="exp" aria-pressed="false">Expanding</button></div><label>Window <input type="range" id="wN" min="2" max="24" value="3" step="1"><output id="wNo"></output></label></div><canvas class="plot" id="wC" data-ratio="2.4" role="img" aria-label="Airline passengers with a moving average"></canvas><p class="note" id="wSays" aria-live="polite"></p></div><div class="see"><p><b>Try a window of 12.</b> Every window then holds each month exactly once, so the yearly wave cancels and only the trend is left. That is the whole idea behind the next few sections.</p></div></section><section class="topic" id="parts"><div class="head"><span class="num">11.6</span><h2>What a series is made of</h2></div><p class="big">Trend, season, cycle and noise, added or multiplied together.</p><div class="lab"><h4>The parts</h4><div class="tablewrap"><table><tr><th>Part</th><th>What it looks like</th><th>Example</th></tr><tr><td>Trend</td><td>A long-term rise or fall. It does not have to be a straight line.</td><td>More people fly each year</td></tr><tr><td>Seasonality</td><td>A pattern that repeats after a <b>fixed</b>, known time.</td><td>A peak every July</td></tr><tr><td>Cycle</td><td>Rises and falls with <b>no fixed</b> length.</td><td>Business booms and slowdowns</td></tr><tr><td>Noise (residual)</td><td>What is left. It cannot be predicted from the pattern.</td><td>One unusually busy week</td></tr></table></div></div><div class="lab"><h4>Build a series</h4><div class="controls"><label>Trend <input type="range" id="bT" min="0" max="10" value="5" step="1"><output id="bTo"></output></label><label>Season <input type="range" id="bS" min="0" max="10" value="4" step="1"><output id="bSo"></output></label><label>Noise <input type="range" id="bN" min="0" max="10" value="1" step="1"><output id="bNo"></output></label><div class="seg" id="bM" role="group" aria-label="How the parts combine"><button type="button" data-v="add" aria-pressed="true">Add</button><button type="button" data-v="mul" aria-pressed="false">Multiply</button></div></div><canvas class="plot" id="bC" data-ratio="2.4" role="img" aria-label="A made-up series built from a trend, a season and noise"></canvas><p class="note" id="bSays" aria-live="polite"></p></div><div class="see"><p><b>Season or cycle?</b> Ask whether you could mark the next peak on a calendar. If you can, it is a season.</p></div><div class="docs"><h3>What the reference book says</h3><ul><li>Seasonality always has a fixed and known period. A cycle is a rise and fall without a fixed frequency. <a href="https://otexts.com/fpp3/tspatterns.html" target="_blank" rel="noopener">Forecasting: Principles and Practice, 2.3 ↗</a></li></ul></div></section><section class="topic" id="addmul"><div class="head"><span class="num">11.7</span><h2>Additive or multiplicative</h2></div><p class="big">Look at the waves. If they grow as the level grows, multiply.</p><div class="formula">additive         y = trend + season + residual
+multiplicative   y = trend × season × residual</div><p>In an additive series July is always, say, 60 thousand above the trend. In a multiplicative one July is always 20% above it, so the wave gets taller as the trend rises.</p><div class="lab"><h4>Measure the waves in the airline data</h4><div class="controls"><div class="seg" id="swK" role="group" aria-label="Measure"><button type="button" data-v="abs" aria-pressed="true">Best month − worst month</button><button type="button" data-v="rel" aria-pressed="false">The same, ÷ yearly mean</button></div></div><canvas class="plot" id="swC" data-ratio="2.8" role="img" aria-label="Size of the yearly swing for each year"></canvas><p class="note" id="swSays" aria-live="polite"></p></div><p>Often the plot does not settle it. Reliance shares, which the class also tried, show no clear wave at all. Then fit both and compare how closely each one rebuilds the data, which is what the next section does.</p><div class="docs"><h3>What the reference book says</h3><ul><li>Additive suits a series whose seasonal swings do not vary with the level. When the swings are proportional to the level, multiplicative suits better. <a href="https://otexts.com/fpp3/components.html" target="_blank" rel="noopener">FPP3, 3.2 Time series components ↗</a></li></ul></div></section><section class="topic" id="classical"><div class="head"><span class="num">11.8</span><h2>Classical decomposition</h2></div><p class="big">Find the trend, take it out, average what is left by month. The rest is noise.</p><div class="lab"><h4>What <code>seasonal_decompose</code> does</h4><div class="tablewrap"><table><tr><th>Step</th><th>Additive</th><th>Multiplicative</th></tr><tr><td>1. Trend</td><td>Centred moving average, one full period wide</td><td>The same</td></tr><tr><td>2. Remove it</td><td>y − trend</td><td>y ÷ trend</td></tr><tr><td>3. Season</td><td>Average of all Januaries, all Februaries, and so on</td><td>The same</td></tr><tr><td>4. Residual</td><td>y − trend − season</td><td>y ÷ (trend × season)</td></tr></table></div></div><div class="code"><header><span>Python</span><button type="button" class="copy">Copy</button></header><pre><code>from statsmodels.tsa.seasonal import seasonal_decompose
+
+for model in [&quot;additive&quot;, &quot;multiplicative&quot;]:
+    sd = seasonal_decompose(y, model=model, period=12)       # pass ONE column
+    rebuilt = sd.trend + sd.seasonal if model == &quot;additive&quot; else sd.trend * sd.seasonal
+    print(f&quot;{model:15} mean squared error {((y - rebuilt) ** 2).mean():6.1f}&quot;)
+
+wrong = sd.trend + sd.seasonal                               # adding the parts of a multiplicative split
+print(f&quot;{&#x27;mixed up&#x27;:15} mean squared error {((y - wrong) ** 2).mean():6.1f}&quot;)
+print(&quot;months with no trend value:&quot;, sd.trend.isna().sum())
+# sd.plot() draws all four panels</code></pre><div class="outh">Output</div><pre class="out">additive        mean squared error  371.8
+multiplicative  mean squared error   97.7
+mixed up        mean squared error 1671.5
+months with no trend value: 12</pre></div><div class="see"><p><b>Rebuild it the way you split it.</b> Multiplicative parts must be multiplied back. Here the season is a number near 1, so adding it barely moves the trend, and the error is 17 times larger.</p></div><div class="lab"><h4>Take it apart yourself</h4><div class="controls"><div class="seg" id="dD" role="group" aria-label="Data"><button type="button" data-v="air" aria-pressed="true">Airline</button><button type="button" data-v="stock" aria-pressed="false">Apple shares</button></div><div class="seg" id="dM" role="group" aria-label="Model"><button type="button" data-v="mul" aria-pressed="true">Multiplicative</button><button type="button" data-v="add" aria-pressed="false">Additive</button></div><label>Period <input type="range" id="dP" min="2" max="30" value="12" step="1"><output id="dPo"></output></label></div><canvas class="plot" id="dC" data-ratio="1.35" role="img" aria-label="The series, its trend, its season and its residual"></canvas><div class="stats"><div class="stat"><small>Mean squared error</small><b id="dE">–</b></div><div class="stat"><small>Season, low to high</small><b id="dS">–</b></div><div class="stat"><small>Rows with no trend</small><b id="dNa">–</b></div></div><p class="note" id="dSays" aria-live="polite"></p></div><div class="see"><p><b>What is <code>period</code>?</b> The number of rows in one full season: 12 for monthly data with a yearly pattern, 7 for daily data with a weekly one. Usually you know it from the calendar. Trying values is the fallback.</p><p><b>A season always comes out,</b> even when there is none. Switch to Apple shares: the season panel looks convincing at every period, but check how small it is next to the price.</p></div><div class="lab"><h4>Limits of the classical method</h4><div class="tablewrap"><table><tr><th>Limit</th><th>What it means</th></tr><tr><td>Fixed season</td><td>It assumes every year has the same pattern.</td></tr><tr><td>Outliers</td><td>One strange month leaks into that month in every year.</td></tr><tr><td>Empty ends</td><td>The centred average has no value for the first and last half period, 6 + 6 months here.</td></tr></table></div></div><div class="docs"><h3>What the official documentation says</h3><ul><li>“This is a naive decomposition. More sophisticated methods should be preferred.” <a href="https://www.statsmodels.org/stable/generated/statsmodels.tsa.seasonal.seasonal_decompose.html" target="_blank" rel="noopener">seasonal_decompose ↗</a></li></ul></div></section><section class="topic" id="stl"><div class="head"><span class="num">11.9</span><h2>STL: a season that can change</h2></div><p class="big">The same split, but the season may drift from year to year, and outliers can be ignored.</p><p>STL stands for <b>Seasonal and Trend decomposition using LOESS</b>. LOESS (locally estimated scatterplot smoothing) fits many small regressions, each on nearby points only. That is why the season can change slowly.</p><div class="code"><header><span>Python</span><button type="button" class="copy">Copy</button></header><pre><code>from statsmodels.tsa.seasonal import STL
+import numpy as np
+
+stl = STL(y).fit()                              # unlike seasonal_decompose, this one needs .fit()
+print(f&quot;STL on y       {((y - stl.trend - stl.seasonal) ** 2).mean():6.1f}&quot;)
+
+log_stl = STL(np.log(y)).fit()                  # a log turns multiplying into adding
+rebuilt = np.exp(log_stl.trend + log_stl.seasonal)
+print(f&quot;STL on log(y)  {((y - rebuilt) ** 2).mean():6.1f}&quot;)
+print(&quot;months with no trend value:&quot;, stl.trend.isna().sum())
+# stl.plot() draws the panels</code></pre><div class="outh">Output</div><pre class="out">STL on y         25.4
+STL on log(y)    27.1
+months with no trend value: 0</pre></div><p>The class left this comparison as an exercise. STL rebuilds the airline data more closely: about 25 and 27, against 97.7 for the better classical model. Part of that is simply because STL is allowed to bend more. A smaller error here means a closer fit to months it has already seen, not a better forecast.</p><div class="lab"><h4>Watch the season change</h4><div class="controls"><div class="seg" id="sK" role="group" aria-label="Method"><button type="button" data-v="cls" aria-pressed="true">Classical</button><button type="button" data-v="s7" aria-pressed="false">STL, seasonal=7</button><button type="button" data-v="s13" aria-pressed="false">STL, seasonal=13</button><button type="button" data-v="s35" aria-pressed="false">STL, seasonal=35</button></div></div><canvas class="plot" id="sC" data-ratio="2.6" role="img" aria-label="Seasonal part of the airline data"></canvas><div class="stats"><div class="stat"><small>Swing in 1949</small><b id="sA">–</b></div><div class="stat"><small>Swing in 1960</small><b id="sB">–</b></div></div><p class="note">Additive season, in thousands of passengers. A smaller <code>seasonal</code> value lets the pattern change faster. It must be odd.</p></div><div class="lab"><h4>One wild month</h4><div class="controls"><div class="seg" id="oK" role="group" aria-label="Method"><button type="button" data-v="cls" aria-pressed="true">Classical</button><button type="button" data-v="stl" aria-pressed="false">STL</button><button type="button" data-v="rob" aria-pressed="false">STL, robust=True</button></div></div><canvas class="plot" id="oC" data-ratio="2.8" role="img" aria-label="How far one wrong month moves the estimated season"></canvas><div class="stats"><div class="stat"><small>Average change in the season, other months</small><b id="oM">–</b></div><div class="stat"><small>Change in March 1949</small><b id="oF">–</b></div></div><p class="note">300 thousand passengers were added to March 1955 only. The line shows how much the estimated season moved in every month.</p></div><div class="see"><p><b>STL only adds.</b> If the waves grow with the level, take the log first and undo it with <code>np.exp</code> at the end, as in the code above.</p></div><div class="docs"><h3>What the official documentation says</h3><ul><li>Setting <code>robust</code> re-weights the data so that the fit tolerates larger errors. <a href="https://www.statsmodels.org/stable/examples/notebooks/generated/stl_decomposition.html" target="_blank" rel="noopener">STL example ↗</a></li><li>STL only provides additive decompositions. For a multiplicative one, take logs first, then transform back. <a href="https://otexts.com/fpp3/stl.html" target="_blank" rel="noopener">FPP3, 3.6 STL decomposition ↗</a></li></ul></div></section><section class="topic" id="stationary"><div class="head"><span class="num">11.10</span><h2>Stationarity</h2></div><p class="big">A series is stationary when it behaves the same way whenever you look at it.</p><p>Its mean, its variance, and the way neighbouring values move together (the covariance) do not depend on time. Many forecasting methods assume this: if the behaviour keeps changing, what was learned from the past does not carry over. A trend or a season breaks it.</p><div class="lab"><h4>Slide a window along the series</h4><div class="controls"><label>Series <select id="stK"></select></label><label>Window starts at <input type="range" id="stW" min="0" max="140" value="0" step="1"><output id="stWo"></output></label></div><canvas class="plot" id="stC" data-ratio="2.4" role="img" aria-label="A series with a movable window"></canvas><div class="stats"><div class="stat"><small>Mean</small><b id="stM">–</b></div><div class="stat"><small>Standard deviation</small><b id="stV">–</b></div><div class="stat"><small>Covariance with previous value</small><b id="stA">–</b></div></div><p class="note" id="stSays" aria-live="polite"></p></div><div class="lab"><h4>Signs that a series is not stationary</h4><div class="tablewrap"><table><tr><th>What you see</th><th>What changes</th></tr><tr><td>A clear rise or fall, or a sudden step</td><td>The mean</td></tr><tr><td>A pattern that repeats at a fixed interval</td><td>The mean, month by month (seasonality)</td></tr><tr><td>The spread gets wider or narrower</td><td>The variance</td></tr></table></div></div><div class="lab"><h4>Stationary or not?</h4><div class="six" id="game"></div><div class="stats"><div class="stat"><small>Score</small><b id="gS">–</b></div></div><p class="note">Made-up series. Each one was generated by a known rule, so the answer is certain.</p></div><div class="see"><p><b>An outlier or two is fine.</b> A stationary series can still have odd points. What matters is that it keeps returning to the same level with the same spread.</p></div><div class="docs"><h3>What the reference book says</h3><ul><li>Series with a trend or with seasonality are not stationary. White noise is. A series with cycles but no trend or season can be stationary, because the cycle has no fixed length. <a href="https://otexts.com/fpp3/stationarity.html" target="_blank" rel="noopener">FPP3, 9.1 Stationarity and differencing ↗</a></li></ul></div></section><section class="topic" id="tests"><div class="head"><span class="num">11.11</span><h2>Two tests: ADF and KPSS</h2></div><p class="big">They ask the question from opposite sides, so read each p-value carefully.</p><div class="lab"><h4>Opposite starting points</h4><div class="tablewrap"><table><tr><th></th><th>ADF</th><th>KPSS</th></tr><tr><td>Null hypothesis</td><td>Not stationary (it has a unit root)</td><td>Stationary</td></tr><tr><td>p-value below 0.05</td><td><b>Stationary</b></td><td><b>Not stationary</b></td></tr><tr><td>p-value above 0.05</td><td>No evidence that it is stationary</td><td>No evidence against stationary</td></tr><tr><td>You hope for</td><td>A small p-value</td><td>A large p-value</td></tr></table></div></div><div class="code"><header><span>Python</span><button type="button" class="copy">Copy</button></header><pre><code>import warnings
+from statsmodels.tsa.stattools import adfuller, kpss
+warnings.filterwarnings(&quot;ignore&quot;)                       # KPSS warns when p is outside 0.01 to 0.1
+
+def check(name, s):
+    s = s.dropna()                                      # neither test accepts missing values
+    a, k = adfuller(s)[1], kpss(s)[1]                   # item 1 is the p-value
+    print(f&quot;{name:22} ADF p={a:.4f} {&#x27;stationary    &#x27; if a &lt; 0.05 else &#x27;not stationary&#x27;}&quot;
+          f&quot;  KPSS p={k:.2f} {&#x27;stationary&#x27; if k &gt; 0.05 else &#x27;not stationary&#x27;}&quot;)
+
+check(&quot;airline passengers&quot;, y)</code></pre><div class="outh">Output</div><pre class="out">airline passengers     ADF p=0.9919 not stationary  KPSS p=0.01 not stationary</pre></div><p>Both tests agree that the airline series is not stationary. When they disagree, the disagreement tells you what to do. The same data, treated in four ways, lands in all four cells:</p><div class="lab"><h4>Read the two answers together</h4><div class="controls"><div class="seg" id="vK" role="group" aria-label="Series"><button type="button" data-v="raw" aria-pressed="true">As it is</button><button type="button" data-v="det" aria-pressed="false">Line removed</button><button type="button" data-v="s12" aria-pressed="false">Minus last year</button><button type="button" data-v="fix" aria-pressed="false">Log, then both differences</button></div></div><canvas class="plot" id="vC" data-ratio="3.2" role="img" aria-label="The chosen version of the airline series"></canvas><div class="verdict" id="verdict"></div></div><div class="see"><p><b>KPSS p-values stop at 0.01 and 0.1.</b> The table behind the test ends there, so 0.01 means “0.01 or less” and 0.1 means “0.1 or more”.</p><p><b>Neither test looks for a growing spread.</b> A series can pass both and still get wilder over time. Always look at the plot too.</p></div><div class="docs"><h3>What the official documentation says</h3><ul><li>The four cases above come from this page, which uses the same pair of tests. <a href="https://www.statsmodels.org/stable/examples/notebooks/generated/stationarity_detrending_adf_kpss.html" target="_blank" rel="noopener">Stationarity and detrending ↗</a></li><li>The p-value is interpolated from a table, and a boundary value is returned outside 0.01 to 0.1. <a href="https://www.statsmodels.org/stable/generated/statsmodels.tsa.stattools.kpss.html" target="_blank" rel="noopener">kpss ↗</a></li></ul></div></section><section class="topic" id="diff"><div class="head"><span class="num">11.12</span><h2>Differencing</h2></div><p class="big">Stop asking how high it is. Ask how much it changed.</p><div class="formula">first difference      d(t) = y(t) − y(t−1)
+second difference     the same again, on d
+seasonal difference   y(t) − y(t−12)          compare with the same month last year</div><div class="code"><header><span>Python</span><button type="button" class="copy">Copy</button></header><pre><code>d = y.diff()
+print(pd.DataFrame({&quot;y&quot;: y, &quot;y.diff()&quot;: d}).head(4))
+print(&quot;same as y - y.shift(1):&quot;, d.equals(y - y.shift(1)), &quot;\n&quot;)
+
+check(&quot;one difference&quot;, y.diff())
+check(&quot;two differences&quot;, y.diff().diff())
+check(&quot;minus last year&quot;, y.diff(12))</code></pre><div class="outh">Output</div><pre class="out">              y  y.diff()
+Month                    
+1949-01-01  112       NaN
+1949-02-01  118       6.0
+1949-03-01  132      14.0
+1949-04-01  129      -3.0
+same as y - y.shift(1): True 
+
+one difference         ADF p=0.0542 not stationary  KPSS p=0.10 stationary
+two differences        ADF p=0.0000 stationary      KPSS p=0.10 stationary
+minus last year        ADF p=0.0116 stationary      KPSS p=0.03 not stationary</pre></div><p>One difference removes the trend but leaves the season, and ADF gives 0.0542. That is close to 0.05, but not below it. Each difference also costs rows: one for <code>diff()</code>, twelve for <code>diff(12)</code>.</p><h3 class="sub">Going back</h3><p>A forecast of the changes is not yet a forecast of passengers. Undo the steps in reverse order: add the changes up, starting from the first real value.</p><div class="code"><header><span>Python</span><button type="button" class="copy">Copy</button></header><pre><code>logged = np.log(y)
+changes = logged.diff()                                  # 1. log   2. difference
+back = np.exp(changes.fillna(logged.iloc[0]).cumsum())   # 2. add up   1. undo the log
+print(&quot;recovered every month:&quot;, np.allclose(back, y))</code></pre><div class="outh">Output</div><pre class="out">recovered every month: True</pre></div><div class="see"><p><b>Stop at two.</b> If two rounds do not help, try something else first. Every extra round has to be undone later and adds noise.</p></div><div class="docs"><h3>What the reference book says</h3><ul><li>In practice it is almost never necessary to go beyond second-order differences. <a href="https://otexts.com/fpp3/stationarity.html#second-order-differencing" target="_blank" rel="noopener">FPP3, second-order differencing ↗</a></li></ul></div></section><section class="topic" id="transform"><div class="head"><span class="num">11.13</span><h2>Transforms: log, square root, Box-Cox</h2></div><p class="big">When the waves grow with the level, squeeze the large values more than the small ones.</p><div class="formula">log           w = log(y)
+square root   w = √y
+Box-Cox       w = (y^λ − 1) / λ       and log(y) when λ = 0</div><p>Box-Cox covers the others: λ = 1 changes nothing but the scale, λ = 0.5 acts like a square root, and λ = 0 is the log. SciPy picks the λ that makes the values look most like a normal distribution. The values must be positive.</p><div class="lab"><h4>Turn λ until the waves are even</h4><div class="controls"><label>λ <input type="range" id="lam" min="-1" max="2" value="1" step="0.05"><output id="lamo"></output></label><button type="button" class="btn" id="lamBest">Use SciPy's choice</button></div><canvas class="plot" id="lamC" data-ratio="2.4" role="img" aria-label="Airline passengers after a Box-Cox transform"></canvas><div class="stats"><div class="stat"><small>Yearly swing, last 3 years ÷ first 3</small><b id="lamA">–</b></div></div><p class="note" id="lamSays" aria-live="polite"></p></div><div class="code"><header><span>Python</span><button type="button" class="copy">Copy</button></header><pre><code>from scipy.stats import boxcox
+
+bc, lam = boxcox(y)                                # two results: the values, then lambda
+print(&quot;best lambda:&quot;, round(lam, 3), &quot;\n&quot;)
+check(&quot;log&quot;, np.log(y))
+check(&quot;square root&quot;, np.sqrt(y))
+check(&quot;Box-Cox&quot;, pd.Series(bc, index=y.index))</code></pre><div class="outh">Output</div><pre class="out">best lambda: 0.148 
+
+log                    ADF p=0.4224 not stationary  KPSS p=0.01 not stationary
+square root            ADF p=0.9188 not stationary  KPSS p=0.01 not stationary
+Box-Cox                ADF p=0.6172 not stationary  KPSS p=0.01 not stationary</pre></div><div class="see"><p><b>Why does ADF still say no?</b> A transform evens out the <b>spread</b>. It does not remove the trend or the season, so the tests still fail. It is the first step, not the only one.</p><p><b>When to use one:</b> when the spread changes with the level, as here. In class this was said both ways. If the spread is already even, a transform has little to do.</p></div><div class="docs"><h3>What the official documentation says</h3><ul><li>Logarithms can help to stabilise the variance. Differencing can help stabilise the mean. <a href="https://otexts.com/fpp3/stationarity.html#differencing" target="_blank" rel="noopener">FPP3, differencing ↗</a></li><li>The input must be positive and one-dimensional. <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.boxcox.html" target="_blank" rel="noopener">scipy.stats.boxcox ↗</a></li></ul></div></section><section class="topic" id="detrend"><div class="head"><span class="num">11.14</span><h2>Removing the trend with a line</h2></div><p class="big">Fit a straight line through time, then keep only what the line misses.</p><p>There is no input column here, so number the months 0, 1, 2 and use those as X. scikit-learn wants X to be 2-D, which is what <code>reshape(-1, 1)</code> is for.</p><div class="code"><header><span>Python</span><button type="button" class="copy">Copy</button></header><pre><code>from sklearn.linear_model import LinearRegression
+
+X = np.arange(len(y)).reshape(-1, 1)               # 144 rows, 1 column
+trend = LinearRegression().fit(X, y).predict(X)    # the straight line
+detrended = y - trend
+
+print(&quot;X:&quot;, X.shape, &quot; trend goes from&quot;, round(trend[0]), &quot;to&quot;, round(trend[-1]), &quot;\n&quot;)
+check(&quot;detrended&quot;, detrended)
+check(&quot;detrended, then diff&quot;, detrended.diff())</code></pre><div class="outh">Output</div><pre class="out">X: (144, 1)  trend goes from 90 to 470 
+
+detrended              ADF p=0.2437 not stationary  KPSS p=0.10 stationary
+detrended, then diff   ADF p=0.0542 not stationary  KPSS p=0.10 stationary</pre></div><div class="lab"><h4>Before and after</h4><div class="controls"><div class="seg" id="tK" role="group" aria-label="View"><button type="button" data-v="fit" aria-pressed="true">Series and line</button><button type="button" data-v="left" aria-pressed="false">What is left</button></div></div><canvas class="plot" id="tC" data-ratio="2.4" role="img" aria-label="Airline passengers with a fitted line, or with the line removed"></canvas><p class="note" id="tSays" aria-live="polite"></p></div><div class="see"><p><b>Notice:</b> the climb is gone, but the season and the growing spread are still there. KPSS is satisfied and ADF is not. Differencing afterwards gives exactly the same 0.0542 as differencing alone, because the difference of a straight line is a constant.</p></div><p>You could subtract a season in the same way, for example the seasonal part from 11.8. The class skipped it. <code>diff(12)</code> is the simpler tool for the same job.</p></section><section class="topic" id="fix"><div class="head"><span class="num">11.15</span><h2>Putting it together</h2></div><p class="big">Even out the spread, remove the season, remove the trend. Then test, and look.</p><div class="lab"><h4>The workbench</h4><div class="controls"><span>Transform <div class="seg" id="fT" role="group" aria-label="Transform"><button type="button" data-v="raw" aria-pressed="true">None</button><button type="button" data-v="sqrt" aria-pressed="false">√</button><button type="button" data-v="log" aria-pressed="false">log</button><button type="button" data-v="bc" aria-pressed="false">Box-Cox</button></div></span><span>Line <div class="seg" id="fL" role="group" aria-label="Remove a straight line"><button type="button" data-v="0" aria-pressed="true">Keep</button><button type="button" data-v="1" aria-pressed="false">Remove</button></div></span><span>Minus last year <div class="seg" id="fS" role="group" aria-label="Seasonal difference"><button type="button" data-v="0" aria-pressed="true">No</button><button type="button" data-v="1" aria-pressed="false">Yes</button></div></span><span>diff() <div class="seg" id="fD" role="group" aria-label="Number of differences"><button type="button" data-v="0" aria-pressed="true">0</button><button type="button" data-v="1" aria-pressed="false">1</button><button type="button" data-v="2" aria-pressed="false">2</button></div></span></div><canvas class="plot" id="fC" data-ratio="2.4" role="img" aria-label="The airline series after the chosen steps"></canvas><div class="stats"><div class="stat"><small>ADF p-value</small><b id="fA">–</b></div><div class="stat"><small>KPSS p-value</small><b id="fK">–</b></div><div class="stat"><small>Spread, last 3 years ÷ first 3</small><b id="fR">–</b></div></div><p class="note" id="fSays" aria-live="polite"></p><pre class="code recipe"><code id="fCode"></code></pre></div><div class="code"><header><span>Python</span><button type="button" class="copy">Copy</button></header><pre><code>ready = np.log(y).diff(12).diff()                  # spread, then season, then trend
+check(&quot;log, diff(12), diff&quot;, ready)
+print(&quot;rows left:&quot;, ready.dropna().shape[0], &quot;of&quot;, len(y))</code></pre><div class="outh">Output</div><pre class="out">log, diff(12), diff    ADF p=0.0002 stationary      KPSS p=0.10 stationary
+rows left: 131 of 144</pre></div><div class="see"><p><b>Compare two recipes that both pass:</b> <code>diff().diff()</code> on the raw numbers, and the log with both differences. In the first the spread at the end is about three times the spread at the start. In the second it is not. The tests alone would not have told you.</p></div></section><section class="topic" id="sheet"><div class="head"><span class="num">≡</span><h2>One-page revision</h2></div><div class="lab"><div class="tablewrap"><table><tr><th>You see</th><th>Do this</th><th>In code</th></tr><tr><td>Dates stored as text</td><td>Convert, then move to the index</td><td><code>pd.to_datetime</code>, <code>set_index</code></td></tr><tr><td>Too much detail</td><td>Resample and summarise</td><td><code>y.resample("ME").mean()</code></td></tr><tr><td>Several patterns at once</td><td>Decompose</td><td><code>seasonal_decompose</code>, <code>STL(y).fit()</code></td></tr><tr><td>Waves that grow with the level</td><td>Multiplicative model, or take the log</td><td><code>np.log(y)</code>, <code>boxcox(y)</code></td></tr><tr><td>A repeating season</td><td>Seasonal difference</td><td><code>y.diff(12)</code></td></tr><tr><td>A trend</td><td>Difference, or subtract a line</td><td><code>y.diff()</code>, <code>y - trend</code></td></tr><tr><td>You think it is done</td><td>Run both tests and plot it</td><td><code>adfuller(s)[1]</code>, <code>kpss(s)[1]</code></td></tr></table></div></div><div class="lab"><h4>ADF and KPSS together</h4><div class="tablewrap"><table><tr><th>ADF says</th><th>KPSS says</th><th>So</th><th>Next step</th></tr><tr><td>Not stationary</td><td>Not stationary</td><td>Not stationary</td><td>Transform and difference</td></tr><tr><td>Not stationary</td><td>Stationary</td><td>Trend stationary</td><td>Remove the trend, test again</td></tr><tr><td>Stationary</td><td>Not stationary</td><td>Difference stationary</td><td>Difference, test again</td></tr><tr><td>Stationary</td><td>Stationary</td><td>Stationary</td><td>Ready to model</td></tr></table></div></div><div class="lab watch"><h4>Where to be careful (class shortcut, and what holds in practice)</h4><ul>
+<li><b><code>resample("M")</code>.</b> Removed in pandas 3. Use <code>"ME"</code> and <code>"YE"</code>.</li>
+<li><b>Trend + season for every model.</b> Only for the additive one. Multiplicative parts are multiplied: the error on the airline data is 97.7 that way and 1,671.5 the other way.</li>
+<li><b>Period as a number to tune.</b> It is the length of the season in rows. Monthly data with a yearly pattern means 12.</li>
+<li><b>“The p-value is close to 0.05.”</b> 0.0542 is still above it. Add a step instead of rounding.</li>
+<li><b>Transforms and trend.</b> Log, root and Box-Cox even out the spread. They do not make a rising series flat.</li>
+<li><b>Opposite tests.</b> A small p-value is good news from ADF and bad news from KPSS.</li>
+<li><b>Missing values.</b> <code>diff</code> leaves gaps at the start, and the tests stop with an error on them. Use <code>dropna()</code> first.</li></ul></div></section><section class="topic quiz" id="quiz"><div class="head"><span class="num">✓</span><h2>Check yourself</h2></div><div class="lab"><div id="quizBox"></div><div class="stats"><div class="stat"><small>Score</small><b id="score">–</b></div></div></div></section>
+<footer><span>MLP weekly notes · Week 11</span><a href="#what">Back to the first topic</a></footer></main></div>
+<script src="../assets/book.js?v=3"></script>
+<script>
+const D={"air":[112,118,132,129,121,135,148,148,136,119,104,118,115,126,141,135,125,149,170,170,158,133,114,140,145,150,178,163,172,178,199,199,184,162,146,166,171,180,193,181,183,218,230,242,209,191,172,194,196,196,236,235,229,243,264,272,237,211,180,201,204,188,235,227,234,264,302,293,259,229,203,229,242,233,267,269,270,315,364,347,312,274,237,278,284,277,317,313,318,374,413,405,355,306,271,306,315,301,356,348,355,422,465,467,404,347,305,336,340,318,362,348,363,435,491,505,404,359,310,337,360,342,406,396,420,472,548,559,463,407,362,405,417,391,419,461,472,535,622,606,508,461,390,432],"close":[127.83,128.72,128.45,129.5,133.0,132.17,128.79,130.42,128.46,129.09,129.36,128.54,126.41,126.6,127.14,124.51,122.24,124.45,123.59,124.95,127.04,128.47,127.5,125.9,127.21,126.69,123.38,124.24,123.25,126.37,124.43,124.25,125.32,127.35,126.01,125.6,126.56,127.1,126.85,126.3,126.78,126.17,124.75,127.6,126.91,128.62,129.67,130.28,132.65,130.56,128.64,125.15,128.95,128.7,125.8,125.01,125.26,127.62,126.32,125.87,126.01,128.95,128.77,130.19,130.07,130.06,131.39,132.54,129.62,132.04,131.78,130.28,130.54,129.96,130.12,129.36,128.65,127.8,127.42,128.88,128.59,127.17,126.92,127.6,127.3,127.88,126.6,127.61,127.03,128.11,127.5,126.75,124.53,125.43,126.6,126.44,126.0,125.69,122.57,120.07,123.28,125.66,125.61,126.82,128.51,129.62,132.07,130.75,125.22,125.16,124.5,122.77,123.38,122.99,122.37,121.3,118.44,114.64,115.4,115.13,115.52,119.72,113.49,115.24,115.15,115.96,117.16,116.5,115.01,112.65,105.76,103.12,103.74,109.69,112.92,113.29,112.76,107.72,112.34,110.37,109.27,112.31,110.15,112.57,114.21,115.31,116.28,116.41,113.92,113.45,115.21,113.4,114.32,115.0,114.71,112.44,109.06,110.3,109.58,110.38,110.78,111.31,110.78,109.5,112.12,111.6,111.79,110.21,111.86,111.04,111.73,113.77,113.76,115.5,119.08,115.28,114.55,119.27,120.53,119.5,121.18,122.57,122.0,120.92,121.06,120.57,116.77,116.11,115.72,112.34,114.18,113.69,117.29,118.78,119.3,117.75,118.88,118.03,117.81,118.3,117.34,116.28,115.2,119.03,118.28,118.23,115.62,116.17,113.18,112.48,110.49,111.34,108.98,106.03,107.33,107.23,108.61,108.03,106.82,108.74,107.32,105.26,105.35,102.71,100.7,96.45,96.96,98.53,99.96,97.39,99.52,97.13,96.66,96.79,96.3,101.42,99.44,99.99,93.42,94.09,97.34,96.43,94.48,96.35,96.6,94.02,95.01,94.99,94.27,93.7,93.99,96.64,98.12,96.26,96.04,96.88,94.69,96.1,96.76,96.91,96.69,100.53,100.75,101.5,103.01,101.87,101.03,101.12,101.17,102.26,102.52,104.58,105.97,105.8,105.92,105.91,106.72,106.13,105.67,105.19,107.68,109.56,108.99,109.99,111.12,109.81,110.96,108.54,108.66,109.02,110.44,112.04,112.1,109.85,107.48,106.91,107.13,105.97,105.68,105.08,104.35,97.82,94.83,93.74,93.64,95.18,94.19,93.24,92.72,92.79,93.42,92.51,90.34,90.52,93.88,93.49,94.56,94.2,95.22,96.43,97.9,99.62,100.41,100.35,99.86,98.46,97.72,97.92,98.63,99.03,98.94,99.65,98.83,97.34,97.46,97.14,97.55,95.33,95.1,95.91,95.55,96.1,93.4,92.04,93.59,94.4,95.6,95.89,94.99,95.53,95.94,96.68,96.98,97.42,96.87,98.79,98.78,99.83,99.87,99.96,99.43,98.66,97.34,96.67,102.95,104.34,104.21,106.05,104.48,105.79,105.87,107.48,108.37,108.81,108.0,107.93,108.18,109.48,109.38,109.22,109.08,109.36,108.51,108.85,108.03,107.57,106.94,106.82,106.0,106.1,106.73,107.73,107.7,108.36,105.52,103.13,105.44,107.95,111.77,115.57,114.92,113.58,113.57,113.55,114.62,112.71,112.88,113.09,113.95,112.18,113.05,112.52,113.0,113.05,113.89,114.06,116.05,116.3,117.34,116.98,117.63,117.55,117.47,117.12,117.06,116.6,117.65,118.25,115.59,114.48,113.72,113.54,111.49,111.59,109.83,108.84,110.41,111.06,110.88,107.79,108.43,105.71,107.11,109.99,109.95,110.06,111.73,111.8,111.23,111.79,111.57,111.46,110.52,109.49,109.9,109.11,109.95,111.03,112.12,113.95,113.3,115.19,115.19,115.82,115.97,116.64,116.95,117.06,116.29,116.52,117.26,116.76,116.73,115.82,116.15,116.02,116.61,117.91,118.99,119.11,119.75,119.25,119.04,120.0,119.99,119.78,120.0,120.08,119.97,121.88,121.94,121.95,121.63,121.35,128.75,128.53,129.08,130.29,131.53,132.04,132.42,132.12,133.29,135.02,135.51,135.35],"days":[16483,16484,16485,16486,16489,16490,16491,16492,16493,16496,16497,16498,16499,16500,16503,16504,16505,16506,16507,16510,16511,16512,16513,16514,16517,16518,16519,16520,16521,16524,16525,16526,16527,16531,16532,16533,16534,16535,16538,16539,16540,16541,16542,16545,16546,16547,16548,16549,16552,16553,16554,16555,16556,16559,16560,16561,16562,16563,16566,16567,16568,16569,16570,16573,16574,16575,16576,16577,16581,16582,16583,16584,16587,16588,16589,16590,16591,16594,16595,16596,16597,16598,16601,16602,16603,16604,16605,16608,16609,16610,16611,16612,16615,16616,16617,16618,16622,16623,16624,16625,16626,16629,16630,16631,16632,16633,16636,16637,16638,16639,16640,16643,16644,16645,16646,16647,16650,16651,16652,16653,16654,16657,16658,16659,16660,16661,16664,16665,16666,16667,16668,16671,16672,16673,16674,16675,16678,16679,16680,16681,16682,16686,16687,16688,16689,16692,16693,16694,16695,16696,16699,16700,16701,16702,16703,16706,16707,16708,16709,16710,16713,16714,16715,16716,16717,16720,16721,16722,16723,16724,16727,16728,16729,16730,16731,16734,16735,16736,16737,16738,16741,16742,16743,16744,16745,16748,16749,16750,16751,16752,16755,16756,16757,16758,16759,16762,16763,16764,16766,16769,16770,16771,16772,16773,16776,16777,16778,16779,16780,16783,16784,16785,16786,16787,16790,16791,16792,16793,16797,16798,16799,16800,16804,16805,16806,16807,16808,16811,16812,16813,16814,16815,16819,16820,16821,16822,16825,16826,16827,16828,16829,16832,16833,16834,16835,16836,16839,16840,16841,16842,16843,16847,16848,16849,16850,16853,16854,16855,16856,16857,16860,16861,16862,16863,16864,16867,16868,16869,16870,16871,16874,16875,16876,16877,16878,16881,16882,16883,16884,16888,16889,16890,16891,16892,16895,16896,16897,16898,16899,16902,16903,16904,16905,16906,16909,16910,16911,16912,16913,16916,16917,16918,16919,16920,16923,16924,16925,16926,16927,16930,16931,16932,16933,16934,16937,16938,16939,16940,16941,16944,16945,16946,16947,16948,16952,16953,16954,16955,16958,16959,16960,16961,16962,16965,16966,16967,16968,16969,16972,16973,16974,16975,16976,16979,16980,16981,16982,16983,16987,16988,16989,16990,16993,16994,16995,16996,16997,17000,17001,17002,17003,17004,17007,17008,17009,17010,17011,17014,17015,17016,17017,17018,17021,17022,17023,17024,17025,17028,17029,17030,17031,17032,17035,17036,17037,17038,17039,17042,17043,17044,17045,17046,17050,17051,17052,17053,17056,17057,17058,17059,17060,17063,17064,17065,17066,17067,17070,17071,17072,17073,17074,17077,17078,17079,17080,17081,17084,17085,17086,17087,17088,17091,17092,17093,17094,17095,17098,17099,17100,17101,17102,17105,17106,17107,17108,17109,17112,17113,17114,17115,17116,17119,17120,17121,17122,17123,17126,17127,17128,17130,17133,17134,17135,17136,17137,17140,17141,17142,17143,17144,17147,17148,17149,17150,17151,17154,17155,17156,17157,17158,17162,17163,17164,17165,17169,17170,17171,17172,17175,17176,17177,17178,17179,17183,17184,17185,17186,17189,17190,17191,17192,17193,17196,17197,17198,17199,17200,17203,17204,17205,17206,17207,17210,17211,17212,17213],"lam":0.148,"tests":{"raw000":[0.9919,0.01],"raw001":[0.0542,0.1],"raw002":[0.0,0.1],"raw010":[0.0116,0.0341],"raw011":[0.0,0.1],"raw012":[0.0,0.1],"raw100":[0.2437,0.1],"raw101":[0.0542,0.1],"raw102":[0.0,0.1],"raw110":[0.0116,0.0341],"raw111":[0.0,0.1],"raw112":[0.0,0.1],"sqrt000":[0.9188,0.01],"sqrt001":[0.0208,0.1],"sqrt002":[0.0,0.1],"sqrt010":[0.0033,0.1],"sqrt011":[0.0005,0.1],"sqrt012":[0.0,0.1],"sqrt100":[0.0175,0.1],"sqrt101":[0.0208,0.1],"sqrt102":[0.0,0.1],"sqrt110":[0.0033,0.1],"sqrt111":[0.0005,0.1],"sqrt112":[0.0,0.1],"log000":[0.4224,0.01],"log001":[0.0711,0.1],"log002":[0.0,0.1],"log010":[0.0724,0.1],"log011":[0.0002,0.1],"log012":[0.0004,0.1],"log100":[0.185,0.1],"log101":[0.0711,0.1],"log102":[0.0,0.1],"log110":[0.0724,0.1],"log111":[0.0002,0.1],"log112":[0.0004,0.1],"bc000":[0.6172,0.01],"bc001":[0.0487,0.1],"bc002":[0.0,0.1],"bc010":[0.0525,0.1],"bc011":[0.0003,0.1],"bc012":[0.0005,0.1],"bc100":[0.102,0.1],"bc101":[0.0487,0.1],"bc102":[0.0,0.1],"bc110":[0.0525,0.1],"bc111":[0.0003,0.1],"bc112":[0.0005,0.1]},"texts":["2025-07-28","28/07/2025","07/28/2025","01/02/2025","28 July 2025"],"fmts":["pd.to_datetime(text)","format=\"%d/%m/%Y\"","format=\"%m/%d/%Y\"","format=\"%Y-%m-%d\"","dayfirst=True"],"parse":[["2025-07-28","!time data \"2025-07-28\" doesn't match format \"%d/%m/%Y\"","!time data \"2025-07-28\" doesn't match format \"%m/%d/%Y\"","2025-07-28","2025-07-28"],["2025-07-28","2025-07-28","!time data \"28/07/2025\" doesn't match format \"%m/%d/%Y\"","!time data \"28/07/2025\" doesn't match format \"%Y-%m-%d\"","2025-07-28"],["2025-07-28","!time data \"07/28/2025\" doesn't match format \"%d/%m/%Y\"","2025-07-28","!time data \"07/28/2025\" doesn't match format \"%Y-%m-%d\"","2025-07-28"],["2025-01-02","2025-02-01","2025-01-02","!time data \"01/02/2025\" doesn't match format \"%Y-%m-%d\"","2025-02-01"],["2025-07-28","!time data \"28 July 2025\" doesn't match format \"%d/%m/%Y\"","!time data \"28 July 2025\" doesn't match format \"%m/%d/%Y\"","!time data \"28 July 2025\" doesn't match format \"%Y-%m-%d\"","2025-07-28"]],"stl":{"cls":[-24.75,-36.19,-2.24,-8.04,-4.51,35.4,63.83,62.82,16.52,-20.64,-53.59,-28.62,-24.75,-36.19,-2.24,-8.04,-4.51,35.4,63.83,62.82,16.52,-20.64,-53.59,-28.62,-24.75,-36.19,-2.24,-8.04,-4.51,35.4,63.83,62.82,16.52,-20.64,-53.59,-28.62,-24.75,-36.19,-2.24,-8.04,-4.51,35.4,63.83,62.82,16.52,-20.64,-53.59,-28.62,-24.75,-36.19,-2.24,-8.04,-4.51,35.4,63.83,62.82,16.52,-20.64,-53.59,-28.62,-24.75,-36.19,-2.24,-8.04,-4.51,35.4,63.83,62.82,16.52,-20.64,-53.59,-28.62,-24.75,-36.19,-2.24,-8.04,-4.51,35.4,63.83,62.82,16.52,-20.64,-53.59,-28.62,-24.75,-36.19,-2.24,-8.04,-4.51,35.4,63.83,62.82,16.52,-20.64,-53.59,-28.62,-24.75,-36.19,-2.24,-8.04,-4.51,35.4,63.83,62.82,16.52,-20.64,-53.59,-28.62,-24.75,-36.19,-2.24,-8.04,-4.51,35.4,63.83,62.82,16.52,-20.64,-53.59,-28.62,-24.75,-36.19,-2.24,-8.04,-4.51,35.4,63.83,62.82,16.52,-20.64,-53.59,-28.62,-24.75,-36.19,-2.24,-8.04,-4.51,35.4,63.83,62.82,16.52,-20.64,-53.59,-28.62],"s7":[-11.02,-2.84,8.88,2.09,-6.44,7.57,21.85,19.49,9.44,-11.58,-27.66,-10.95,-12.37,-6.03,9.59,0.91,-4.92,10.72,25.9,25.47,9.06,-13.26,-31.89,-14.0,-14.03,-9.85,10.16,0.16,-3.49,13.91,30.38,31.6,8.86,-14.96,-36.41,-17.28,-15.61,-14.36,10.9,-0.15,-1.2,17.3,35.34,37.87,8.91,-16.13,-40.22,-20.3,-18.02,-22.4,8.44,-0.53,-1.21,22.31,45.86,44.89,10.28,-17.89,-46.06,-24.06,-20.74,-29.95,5.27,-0.95,-2.12,28.1,59.4,52.2,13.42,-21.11,-54.25,-28.05,-23.8,-36.61,1.99,-4.42,-3.98,36.05,73.21,61.91,17.44,-25.13,-61.8,-32.3,-27.37,-42.22,-1.95,-9.98,-7.42,44.48,85.61,76.94,20.95,-27.95,-68.72,-37.87,-32.07,-49.15,-4.94,-15.54,-8.79,50.1,96.44,95.09,22.33,-30.41,-75.09,-44.81,-35.81,-56.6,-12.5,-15.97,-6.18,52.4,110.01,108.54,22.83,-30.94,-82.27,-49.84,-38.99,-63.77,-22.07,-15.68,-3.59,54.95,124.41,121.17,22.93,-30.96,-90.15,-55.55,-41.94,-70.63,-31.91,-14.59,-0.41,57.1,139.04,132.96,22.89,-31.04,-98.28,-60.94],"s13":[-9.16,0.96,12.92,4.04,-3.2,4.57,14.1,15.7,6.32,-10.4,-25.1,-9.78,-11.55,-4.97,11.37,2.55,-3.17,9.5,23.09,23.48,7.83,-12.64,-30.89,-13.52,-14.01,-10.99,9.69,0.93,-3.28,14.57,32.36,31.5,9.46,-14.94,-36.79,-17.33,-16.53,-17.03,7.93,-0.85,-3.51,19.75,41.81,39.76,11.18,-17.31,-42.76,-21.21,-19.08,-23.01,6.12,-2.79,-3.82,25.0,51.27,48.27,12.9,-19.7,-48.75,-25.17,-21.65,-29.05,4.3,-4.67,-4.05,30.38,60.78,57.14,14.67,-21.91,-54.55,-29.13,-24.86,-35.97,1.38,-7.26,-4.66,35.94,72.06,68.66,16.67,-24.22,-60.96,-33.89,-28.36,-43.0,-3.68,-9.63,-4.8,40.99,84.93,81.34,18.51,-26.25,-68.17,-39.08,-31.8,-49.92,-9.14,-11.82,-4.91,46.17,97.97,93.85,20.41,-28.2,-75.47,-44.29,-35.28,-56.82,-14.67,-14.1,-5.04,51.39,111.02,106.62,22.3,-30.12,-82.76,-49.58,-38.81,-63.71,-20.28,-16.47,-5.14,56.53,124.05,119.66,24.12,-31.98,-90.04,-54.95,-42.37,-70.6,-26.04,-18.78,-5.08,61.51,137.11,132.87,25.83,-33.77,-97.32,-60.35],"s35":[-7.45,2.44,18.07,5.36,-3.04,4.93,9.65,9.2,6.1,-11.27,-23.77,-8.13,-10.47,-4.07,14.81,3.22,-3.27,10.06,20.5,19.59,7.88,-13.39,-30.16,-12.58,-13.5,-10.58,11.49,1.06,-3.51,15.19,31.4,30.04,9.66,-15.49,-36.57,-17.06,-16.53,-17.1,8.11,-1.09,-3.73,20.31,42.35,40.54,11.43,-17.59,-42.99,-21.56,-19.58,-23.61,4.69,-3.24,-3.94,25.42,53.33,51.09,13.19,-19.68,-49.44,-26.07,-22.62,-30.13,1.22,-5.38,-4.14,30.51,64.33,61.67,14.95,-21.75,-55.89,-30.59,-25.68,-36.68,-2.37,-7.49,-4.31,35.6,75.44,72.34,16.7,-23.81,-62.38,-35.15,-28.74,-43.25,-6.07,-9.59,-4.48,40.69,86.65,83.07,18.45,-25.85,-68.92,-39.74,-31.82,-49.83,-9.81,-11.69,-4.65,45.79,97.92,93.85,20.21,-27.9,-75.47,-44.34,-34.9,-56.43,-13.59,-13.81,-4.84,50.91,109.23,104.69,21.98,-29.95,-82.05,-48.97,-38.0,-63.04,-17.41,-15.95,-5.04,56.03,120.6,115.6,23.76,-32.0,-88.65,-53.61,-41.11,-69.66,-21.28,-18.1,-5.24,61.16,132.02,126.58,25.54,-34.05,-95.26,-58.28]},"spike":{"cls":[-2.27,-2.27,25.0,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,25.0,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,25.0,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,25.0,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,25.0,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,25.0,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,25.0,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,25.0,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,25.0,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,25.0,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,25.0,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,25.0,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27,-2.27],"stl":[-0.53,-0.46,-0.39,-0.32,-0.24,-0.16,-0.06,0.06,0.2,0.35,0.51,0.64,-0.28,-0.26,-0.24,-0.22,-0.2,-0.15,-0.08,0.01,0.1,0.18,0.25,0.29,0.05,0.03,0.0,-0.04,-0.08,-0.09,-0.09,-0.08,-0.09,-0.12,-0.19,-0.27,0.48,0.38,0.25,0.09,-0.09,-0.29,-0.5,-0.74,-1.01,-1.31,-1.61,-1.88,-2.1,-2.27,27.59,-2.59,-2.8,-3.11,-3.53,-4.03,-4.56,-5.07,-5.53,-5.91,-6.19,-6.39,70.39,-6.63,-6.72,-6.82,-6.94,-7.05,-7.12,-7.14,-7.11,-7.08,-7.08,-7.12,79.0,-7.12,-7.09,-7.09,-7.12,-7.14,-7.12,-7.05,-6.94,-6.81,-6.71,-6.63,70.38,-6.4,-6.21,-5.93,-5.54,-5.07,-4.55,-4.02,-3.52,-3.11,-2.8,-2.61,27.55,-2.33,-2.2,-2.02,-1.79,-1.53,-1.29,-1.07,-0.89,-0.73,-1.37,-1.2,9.58,-0.9,-0.76,-0.62,-0.49,-0.37,-0.27,-0.21,-0.16,-0.1,0.05,0.17,-2.3,0.39,0.47,0.52,0.53,0.52,0.49,0.46,0.44,0.45,1.05,1.11,-10.31,1.23,1.26,1.24,1.17,1.08,0.98,0.92,0.89,0.89],"rob":[-0.19,-0.06,-1.26,-0.01,-0.07,0.03,0.02,0.0,0.03,0.01,-0.04,0.02,-0.47,-0.34,2.9,-0.33,-0.36,-0.36,-0.4,-0.41,-0.4,-0.41,-0.47,-0.45,-0.77,-0.62,7.09,-0.67,-0.66,-0.76,-0.82,-0.83,-0.82,-0.84,-0.91,-0.93,-1.12,-0.97,11.56,-1.1,-0.92,-1.19,-1.27,-1.28,-1.26,-1.27,-1.35,-1.4,-1.63,-1.38,15.71,-1.68,-1.68,-1.97,-2.04,-2.2,-2.26,-2.36,-2.56,-2.72,-2.95,-2.58,33.56,-2.96,-2.85,-2.75,-2.58,-2.56,-2.39,-2.28,-2.22,-2.13,-2.12,-1.68,19.51,-1.69,-1.47,-0.76,-0.72,-0.66,-0.02,-0.08,0.2,0.32,0.42,0.68,-13.29,1.05,1.08,1.81,0.93,0.91,1.4,0.76,0.87,1.22,0.71,0.55,-8.37,0.5,0.4,1.31,0.17,0.1,0.43,-0.14,0.16,2.91,-0.51,-0.66,1.84,-0.95,-0.55,0.24,-0.57,-0.78,0.08,-0.33,0.78,3.54,-0.79,-0.84,-0.39,-1.08,-0.49,0.01,-0.42,-1.0,0.36,0.06,1.59,4.62,-0.94,-0.95,-2.16,-1.22,-0.47,-0.36,-0.29,-1.3,0.59,0.44,2.41,5.83]}};
+</script>
+<script>const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const text = (id, v) => { $("#" + id).textContent = v; };
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const range = (n, from = 0) => Array.from({ length: n }, (_, i) => i + from);
+const pct = (v, d = 1) => (v * 100).toFixed(d) + "%";
+
+/* ---------- canvas plumbing ---------- */
+const stages = {};
+let COL = {};
+function readColours() {
+  const s = getComputedStyle(document.documentElement), v = n => s.getPropertyValue(n).trim();
+  COL = { c1: v("--c1"), c2: v("--c2"), c3: v("--c3"), c4: v("--c4"), grid: v("--grid"), dim: v("--dim"), ink: v("--ink"), soft: v("--soft") };
+}
+function stage(id, draw) {
+  const c = $("#" + id);
+  const s = stages[id] = { el: c, W: 0, H: 0, draw() {
+    const w = c.clientWidth; if (!w) return;
+    const q = +c.dataset.ratio, h = w / (w > 480 ? q : q < 1.5 ? .75 : Math.min(q, 1.45)), d = devicePixelRatio || 1;
+    if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + "px"; }
+    const g = c.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+    g.font = "12px Figtree, sans-serif"; s.W = w; s.H = h; draw(g, w, h);
+  } };
+  return s;
+}
+const redraw = () => Object.values(stages).forEach(s => s.draw());
+const jobs = new Map();
+function tween(key, ms, step) {
+  cancelAnimationFrame(jobs.get(key));
+  if (RM) return step(1);
+  let t0;
+  const f = t => { t0 ??= t; const k = clamp((t - t0) / ms, 0, 1); step(1 - (1 - k) ** 3); if (k < 1) jobs.set(key, requestAnimationFrame(f)); };
+  jobs.set(key, requestAnimationFrame(f));
+}
+const onView = (node, fn) => { const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); fn(); } }); io.observe(node); };
+function player(btn, fn, ms) {
+  let t = null; const label = btn.textContent;
+  const stop = () => { clearInterval(t); t = null; btn.textContent = label; };
+  return { stop, toggle(start) { if (t) return stop(); start(); btn.textContent = "Stop"; t = setInterval(() => { if (!fn()) stop(); }, RM ? 1 : ms); } };
+}
+function seg(id, fn) {
+  const box = $("#" + id);
+  box.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $$("button", box).forEach(x => x.setAttribute("aria-pressed", x === b)); fn(b.dataset.v); });
+}
+const val = id => $(`#${id} [aria-pressed="true"]`).dataset.v;
+function slider(id, fmt, fn) {
+  const i = $("#" + id), o = $("#" + id + "o"), set = () => o.textContent = fmt(+i.value);
+  i.addEventListener("input", () => { set(); fn(+i.value); }); set();
+  return { get v() { return +i.value; }, set v(x) { i.value = x; set(); } };
+}
+function select(id, names, fn, initial) {
+  const s = $("#" + id); s.innerHTML = names.map(n => `<option>${n}</option>`).join(""); if (initial) s.value = initial; s.onchange = () => fn(s.value); return s;
+}
+
+/* line chart: o = {x:[min,max], y:[min,max], xlab, series:[{xs,ys,c,label,dash}], mark, ticks:[[pos,label]], fy} */
+function chart(g, W, H, o) {
+  const l = 48, r = 14, t = 28, b = 34;
+  const X = v => l + (v - o.x[0]) / (o.x[1] - o.x[0]) * (W - l - r);
+  const Y = v => H - b - (clamp(v, o.y[0], o.y[1]) - o.y[0]) / (o.y[1] - o.y[0]) * (H - t - b);
+  const fy = o.fy || (v => v.toFixed(2));
+  g.strokeStyle = COL.grid; g.fillStyle = COL.dim; g.lineWidth = 1; g.textAlign = "right";
+  for (let i = 0; i <= 4; i++) { const v = o.y[0] + i / 4 * (o.y[1] - o.y[0]); g.beginPath(); g.moveTo(l, Y(v)); g.lineTo(W - r, Y(v)); g.stroke(); g.fillText(fy(v), l - 6, Y(v) + 4); }
+  g.textAlign = "center";
+  (o.ticks || [0, .25, .5, .75, 1].map(k => { const v = o.x[0] + k * (o.x[1] - o.x[0]); return [v, Math.round(v * 100) / 100]; })).forEach(([v, s]) => { g.textAlign = X(v) < l + 8 ? "left" : "center"; g.fillText(s, X(v), H - b + 15); });
+  g.textAlign = "center";
+  g.fillText(o.xlab, (l + W - r) / 2, H - 5);
+  if (o.mark != null) { g.strokeStyle = COL.dim; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(X(o.mark), t); g.lineTo(X(o.mark), H - b); g.stroke(); g.setLineDash([]); }
+  let lx = l;
+  o.series.forEach(s => {
+    const c = COL[s.c] || s.c;
+    g.strokeStyle = c; g.lineWidth = s.w || 2.5; g.setLineDash(s.dash || []); g.lineJoin = "round"; g.beginPath();
+    let started = false, last = null;
+    s.xs.forEach((x, i) => { if (s.ys[i] == null) { started = false; return; } g[started ? "lineTo" : "moveTo"](X(x), Y(s.ys[i])); started = true; last = i; });
+    g.stroke(); g.setLineDash([]);
+    if (o.mark != null) { const i = s.xs.indexOf(o.mark); if (i >= 0) last = i; }
+    g.fillStyle = c;
+    if (last != null) { g.beginPath(); g.arc(X(s.xs[last]), Y(s.ys[last]), 4, 0, 7); g.fill(); }
+    if (s.label) { g.fillRect(lx, 9, 14, 4); g.textAlign = "left"; g.fillText(s.label, lx + 19, 15); lx += g.measureText(s.label).width + 36; }
+  });
+  g.textAlign = "left";
+}
+/* horizontal bars; items = [name, value, shown, highlight] */
+function bars(id, items, signed) {
+  const box = $("#" + id);
+  if (box.children.length !== items.length) box.innerHTML = items.map(() => `<div class="row"><span></span><div class="track"><i></i></div><b></b></div>`).join("");
+  const max = Math.max(...items.map(x => Math.abs(x[1]))) || 1;
+  items.forEach(([name, v, shown, hi], i) => {
+    const row = box.children[i], bar = $("i", row), w = Math.abs(v) / max * (signed ? 50 : 100);
+    $("span", row).textContent = name; $("b", row).textContent = shown; row.classList.toggle("hi", !!hi);
+    bar.style.width = w + "%"; bar.style.left = signed ? (v < 0 ? 50 - w : 50) + "%" : "0";
+  });
+}
+
+/* ---------- chrome ---------- */
+(function () {
+  readColours();
+  document.addEventListener("bk:theme", () => { readColours(); redraw(); dispatchEvent(new Event("themed")); });
+  const links = $$("nav.side a"), secs = $$("section.topic"), nav = $("nav.side");
+  let cur;
+  const onScroll = () => {
+    const max = document.body.scrollHeight - innerHeight;
+    $("#prog").style.width = (max > 0 ? scrollY / max * 100 : 0) + "%";
+    let now = null; secs.forEach(s => { if (s.getBoundingClientRect().top < innerHeight * .4) now = s.id; });
+    if (now === cur) return; cur = now;
+    links.forEach(a => { const on = a.hash === "#" + now; a.classList.toggle("on", on); if (on && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: a.offsetLeft - nav.clientWidth / 2 + a.offsetWidth / 2 }); });
+  };
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -6% 0px" });
+  secs.forEach(s => io.observe(s));
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(redraw, 120); });
+  $$("[data-count]").forEach((e, i) => tween("count" + i, 1400, k => { const v = k * +e.dataset.count, dp = +(e.dataset.dp || 0); e.textContent = dp ? v.toFixed(dp) : Math.round(v).toLocaleString("en-US"); }));
+  $$(".copy").forEach(b => b.onclick = async () => {
+    try { await navigator.clipboard.writeText($("code", b.closest(".code")).textContent); b.textContent = "Copied"; } catch (e) { b.textContent = "Select and copy"; }
+    setTimeout(() => b.textContent = "Copy", 1500);
+  });
+})();
+
+/* ---------- series maths (checked against pandas and statsmodels) ---------- */
+const AIR = D.air, N = AIR.length, MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const idx = range(N), YEARS = [0, 24, 48, 72, 96, 120].map(i => [i, 1949 + i / 12]);
+const ok = a => a.filter(v => v != null);
+const mean = a => { const b = ok(a); return b.reduce((s, v) => s + v, 0) / b.length; };
+const sd = a => { const b = ok(a), m = mean(b); return Math.sqrt(b.reduce((s, v) => s + (v - m) ** 2, 0) / (b.length - 1)); };
+const span = (a, pad = .06) => { const b = ok(a), lo = Math.min(...b), hi = Math.max(...b), p = (hi - lo) * pad || 1; return [lo - p, hi + p]; };
+const lag = (a, k) => a.map((v, i) => i < k || v == null || a[i - k] == null ? null : v - a[i - k]);
+function rolling(a, n, centred) {
+  return a.map((_, i) => { const e = centred ? i + Math.floor((n - 1) / 2) : i, s = e - n + 1; return s < 0 || e >= a.length ? null : mean(a.slice(s, e + 1)); });
+}
+function line(a) {
+  const m = (a.length - 1) / 2, my = mean(a); let sxy = 0, sxx = 0;
+  a.forEach((v, i) => { sxy += (i - m) * (v - my); sxx += (i - m) ** 2; });
+  return a.map((_, i) => my + sxy / sxx * (i - m));
+}
+function decompose(a, p, mul) {
+  const h = Math.floor(p / 2), w = p % 2 ? Array(p).fill(1 / p) : range(p + 1).map(i => (i === 0 || i === p ? .5 : 1) / p);
+  const trend = a.map((_, i) => i < h || i + h >= a.length ? null : w.reduce((s, c, j) => s + c * a[i - h + j], 0));
+  const rest = a.map((v, i) => trend[i] == null ? null : mul ? v / trend[i] : v - trend[i]);
+  let av = range(p).map(k => mean(rest.filter((_, i) => i % p === k)));
+  const m = mean(av); av = av.map(v => mul ? v / m : v - m);
+  const season = a.map((_, i) => av[i % p]);
+  const resid = rest.map((v, i) => v == null ? null : mul ? v / season[i] : v - season[i]);
+  return { trend, season, resid, fit: trend.map((t, i) => t == null ? null : mul ? t * season[i] : t + season[i]) };
+}
+const boxcox = (a, l) => a.map(v => Math.abs(l) < 1e-9 ? Math.log(v) : (v ** l - 1) / l);
+const swings = a => range(12).map(k => { const y = a.slice(k * 12, k * 12 + 12); return Math.max(...y) - Math.min(...y); });
+const spread = a => { const b = ok(a); return sd(b.slice(-36)) / sd(b.slice(0, 36)); };
+const big = v => Math.abs(v) >= 100 ? Math.round(v).toLocaleString("en-US") : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2);
+const fyFor = r => { const w = r[1] - r[0]; return v => w > 40 ? Math.round(v) : w > 4 ? v.toFixed(1) : v.toFixed(2); };
+function seeded(s) { return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const gauss = r => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
+/* one line chart over the 144 months */
+const months = (g, W, H, series, o = {}) => { const all = series.flatMap(s => s.ys), y = o.y || span(all); chart(g, W, H, { x: [0, N - 1], y, fy: fyFor(y), xlab: o.xlab || "year", ticks: o.ticks || YEARS, series: series.map(s => ({ xs: idx, ...s })) }); };
+
+/* ---------- 11.1 ---------- */
+(function () {
+  const r = seeded(4), mix = AIR.slice();
+  for (let i = N - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [mix[i], mix[j]] = [mix[j], mix[i]]; }
+  let cur = AIR.slice();
+  const s = stage("ordC", (g, W, H) => months(g, W, H, [{ ys: cur, c: "c2" }], { y: [80, 650], xlab: "row number", ticks: [0, 24, 48, 72, 96, 120, 143].map(v => [v, v]) }));
+  const say = a => { text("ordGap", Math.round(mean(a.slice(1).map((v, i) => Math.abs(v - a[i])))) + " thousand"); text("ordMean", mean(a).toFixed(1)); };
+  seg("ord", v => { const from = cur.slice(), to = v === "mix" ? mix : AIR; say(to); tween("ord", 700, k => { cur = to.map((t, i) => from[i] + (t - from[i]) * k); s.draw(); }); });
+  say(AIR); s.draw();
+})();
+
+/* ---------- 11.2 ---------- */
+(function () {
+  const T = select("pText", D.texts, show, "01/02/2025"), F = select("pFmt", D.fmts, show);
+  function show() {
+    const v = D.parse[T.selectedIndex][F.selectedIndex], box = $("#pOut"), bad = v[0] === "!";
+    box.classList.toggle("bad", bad);
+    if (bad) { box.replaceChildren(el("b", { textContent: "ValueError" }), el("span", { textContent: v.slice(1) })); return; }
+    const [y, m, d] = v.split("-").map(Number);
+    box.replaceChildren(el("b", { textContent: `${d} ${new Date(2000, m - 1, 1).toLocaleString("en-GB", { month: "long" })} ${y}` }), el("span", { textContent: `year ${y}, month ${m}, day ${d}` }));
+  }
+  show();
+})();
+
+/* ---------- 11.4 ---------- */
+const DAY = 864e5, iso = t => new Date(t * DAY).toISOString().slice(0, 10);
+function resample(rule, how) {                 /* labels are bin ends, as pandas gives for W, ME, QE and YE */
+  const bins = new Map();
+  D.days.forEach((t, i) => {
+    const d = new Date(t * DAY), y = d.getUTCFullYear(), m = d.getUTCMonth();
+    const end = rule === "D" ? t : rule === "W" ? t + (7 - d.getUTCDay()) % 7 : Date.UTC(y, rule === "ME" ? m + 1 : rule === "QE" ? (Math.floor(m / 3) + 1) * 3 : 12, 0) / DAY;
+    if (!bins.has(end)) bins.set(end, []); bins.get(end).push(D.close[i]);
+  });
+  const f = { mean, max: a => Math.max(...a), min: a => Math.min(...a), last: a => a[a.length - 1] }[how];
+  return [...bins].map(([t, a]) => [t, f(a)]);
+}
+(function () {
+  const x0 = D.days[0], x1 = Date.UTC(2017, 11, 31) / DAY, y = [85, 140];
+  let pts;
+  const s = stage("rsC", (g, W, H) => {
+    const hi = Math.max(D.days[D.days.length - 1] + 12, ...pts.map(p => p[0]));
+    const ticks = ["2015-04-01", "2015-10-01", "2016-04-01", "2016-10-01", "2017-04-01", "2017-10-01"].map(d => [Date.parse(d) / DAY, MONTHS[+d.slice(5, 7) - 1] + " " + d.slice(0, 4)]).filter(t => t[0] < hi).filter((_, i) => W > 520 || i % 2 === 0);
+    chart(g, W, H, { x: [x0, Math.min(hi, x1)], y, fy: v => "$" + Math.round(v), xlab: "", ticks, series: [{ xs: D.days, ys: D.close, c: "dim", w: 1, label: "daily" }, { xs: pts.map(p => p[0]), ys: pts.map(p => p[1]), c: "c1", w: 2.5, label: val("rsR") + ", " + val("rsA") }] });
+    if (pts.length < 60) { const X = v => 48 + (v - x0) / (Math.min(hi, x1) - x0) * (W - 62), Y = v => H - 34 - (v - y[0]) / (y[1] - y[0]) * (H - 62); g.fillStyle = COL.c1; pts.forEach(p => { g.beginPath(); g.arc(X(p[0]), Y(p[1]), 4, 0, 7); g.fill(); }); }
+  });
+  const show = () => { pts = resample(val("rsR"), val("rsA")); const v = pts.map(p => p[1]); text("rsN", v.length); text("rsLo", "$" + Math.min(...v).toFixed(2)); text("rsHi", "$" + Math.max(...v).toFixed(2)); s.draw(); };
+  seg("rsR", show); seg("rsA", show); show();
+})();
+
+/* ---------- 11.5 ---------- */
+(function () {
+  let avg;
+  const s = stage("wC", (g, W, H) => months(g, W, H, [{ ys: AIR, c: "dim", w: 1.3, label: "passengers" }, { ys: avg, c: "c1", w: 3, label: "average" }], { y: [80, 650] }));
+  const w = slider("wN", v => v, show);
+  function show() {
+    const k = val("wK"), n = w.v; $("#wN").disabled = k === "exp";
+    avg = k === "exp" ? AIR.map((_, i) => mean(AIR.slice(0, i + 1))) : rolling(AIR, n, k === "mid");
+    const empty = avg.filter(v => v == null).length;
+    text("wSays", k === "exp" ? "The window starts at the first month and keeps growing, so it reacts more and more slowly." :
+      (k === "mid" ? "Each average sits in the middle of its window, so it does not lag behind. " : "Each average uses the current month and the ones before it, so it lags behind the data. ") + `${empty} month${empty === 1 ? " has" : "s have"} no value.` + (n % 12 === 0 ? " The window covers whole years, so the yearly wave is gone." : ""));
+    s.draw();
+  }
+  seg("wK", show); show();
+})();
+
+/* ---------- 11.6 ---------- */
+(function () {
+  const r = seeded(12), e = idx.map(() => gauss(r)); let ys;
+  const s = stage("bC", (g, W, H) => months(g, W, H, [{ ys, c: "c2" }], { y: span([...ys, 0, 200], .02), xlab: "month", ticks: YEARS.map(t => [t[0], t[0]]) }));
+  const T = slider("bT", v => v, show), S = slider("bS", v => v, show), Z = slider("bN", v => v, show);
+  function show() {
+    const mul = val("bM") === "mul";
+    ys = idx.map(i => { const t = 100 + T.v * i / 4, q = S.v * Math.sin(i / 12 * 2 * Math.PI), z = Z.v * e[i]; return mul ? t * (1 + q / 22) * (1 + z / 60) : t + q * 4.5 + z * 1.8; });
+    const top = k => { const y = ys.slice(k * 12, k * 12 + 12); return Math.max(...y) - Math.min(...y); };
+    text("bSays", `${mul ? "Trend × season × noise" : "Trend + season + noise"}. High to low in the first year: ${Math.round(top(0))}. In the last year: ${Math.round(top(11))}.`); s.draw();
+  }
+  seg("bM", show); show();
+})();
+
+/* ---------- 11.7 ---------- */
+(function () {
+  const abs = swings(AIR), rel = abs.map((v, k) => v / mean(AIR.slice(k * 12, k * 12 + 12))); let grow = 1;
+  const s = stage("swC", (g, W, H) => {
+    const isRel = val("swK") === "rel", v = isRel ? rel : abs, m = isRel ? .6 : 250, bw = (W - 16) / 12;
+    g.textAlign = "center";
+    v.forEach((q, i) => { const h = q / m * (H - 54) * grow, x = 8 + i * bw; g.fillStyle = isRel ? COL.c2 : COL.c1; g.fillRect(x + bw * .14, H - 24 - h, bw * .72, h); g.fillStyle = COL.dim; g.fillText(isRel ? Math.round(q * 100) + "%" : q, x + bw / 2, H - 30 - h); g.fillText(W < 520 ? "’" + (49 + i) : 1949 + i, x + bw / 2, H - 8); });
+    g.textAlign = "left";
+  });
+  function show() {
+    text("swSays", val("swK") === "rel" ? `As a share of the year's mean the swing runs from ${Math.round(Math.min(...rel) * 100)}% to ${Math.round(Math.max(...rel) * 100)}%. Much steadier, though still creeping up. This points to a multiplicative model.` : `The swing grows from ${abs[0]} to ${abs[11]} thousand, ${(abs[11] / abs[0]).toFixed(1)} times as much. An additive model assumes that it stays the same.`);
+    tween("sw", 600, k => { grow = k; s.draw(); });
+  }
+  seg("swK", show); show();
+})();
+
+/* ---------- 11.8 ---------- */
+(function () {
+  const P = slider("dP", v => v, show); let a, r, mul;
+  const s = stage("dC", (g, W, H) => {
+    const stock = val("dD") === "stock", n = a.length, X = i => 48 + i / (n - 1) * (W - 62), hh = (H - 26) / 4;
+    [["data", a, "c2"], ["trend", r.trend, "c1"], ["season", r.season, "c3"], ["residual", r.resid, "c4"]].forEach(([name, v, c], k) => {
+      const [lo, hi] = span(v, .1), top = k * hh + 20, bot = (k + 1) * hh - 6, Y = q => bot - (q - lo) / (hi - lo) * (bot - top), fy = fyFor([lo, hi]);
+      g.strokeStyle = COL.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(48, bot); g.lineTo(W - 14, bot); g.moveTo(48, top); g.lineTo(W - 14, top); g.stroke();
+      g.fillStyle = COL.dim; g.textAlign = "right"; g.fillText(fy(hi), 42, top + 5); g.fillText(fy(lo), 42, bot + 1);
+      g.textAlign = "left"; g.fillStyle = COL[c]; g.font = "600 13px Figtree, sans-serif"; g.fillText(name, 48, top - 6); g.font = "12px Figtree, sans-serif";
+      g.strokeStyle = COL[c]; g.lineWidth = 1.8; g.lineJoin = "round"; g.beginPath(); let on = false;
+      v.forEach((q, i) => { if (q == null) { on = false; return; } g[on ? "lineTo" : "moveTo"](X(i), Y(q)); on = true; }); g.stroke();
+    });
+    g.fillStyle = COL.dim; g.textAlign = "center";
+    (stock ? [0, 100, 200, 300, 400, 500].map(i => [i, "day " + i]) : YEARS).forEach(([i, t]) => g.fillText(t, X(i), H - 6)); g.textAlign = "left";
+  });
+  function show() {
+    const stock = val("dD") === "stock"; a = stock ? D.close : AIR; mul = val("dM") === "mul"; r = decompose(a, P.v, mul);
+    const mse = mean(a.map((v, i) => r.fit[i] == null ? null : (v - r.fit[i]) ** 2)), lo = Math.min(...r.season), hi = Math.max(...r.season);
+    text("dE", mse >= 1000 ? Math.round(mse).toLocaleString("en-US") : mse.toFixed(1)); text("dNa", r.trend.filter(v => v == null).length);
+    text("dS", mul ? `×${lo.toFixed(3)} to ×${hi.toFixed(3)}` : `${lo.toFixed(1)} to +${hi.toFixed(1)}`);
+    const size = mul ? hi - lo : (hi - lo) / mean(a);
+    text("dSays", stock ? `The season moves the price by about ${(size * 100).toFixed(1)}% in total. Nothing in the calendar suggests this period, so do not trust it.` : P.v === 12 ? "One period is one year. The season is clean and the residual is small." : P.v === 24 ? "Two years. The yearly pattern is still inside it, so this also works, but it needs more data." : "This does not match the yearly rhythm, so part of the season ends up in the trend or in the residual.");
+    s.draw();
+  }
+  seg("dD", show); seg("dM", show); show();
+})();
+
+/* ---------- 11.9 ---------- */
+(function () {
+  const s = stage("sC", (g, W, H) => months(g, W, H, [{ ys: D.stl[val("sK")], c: "c3" }], { y: [-110, 190] }));
+  const show = () => { const w = swings(D.stl[val("sK")]); text("sA", Math.round(w[0])); text("sB", Math.round(w[11])); s.draw(); };
+  seg("sK", show); show();
+  const at = 74, o = stage("oC", (g, W, H) => months(g, W, H, [{ ys: D.spike[val("oK")], c: "c1", w: 2 }], { y: [-100, 200] }));
+  const say = () => { const v = D.spike[val("oK")]; text("oM", mean(v.map((q, i) => i === at ? null : Math.abs(q))).toFixed(1)); text("oF", (v[2] >= 0 ? "+" : "") + v[2].toFixed(1)); o.draw(); };
+  seg("oK", say); say();
+})();
+
+/* ---------- 11.10 ---------- */
+const MADE = (function () {
+  const r = seeded(31), n = 180, e = () => gauss(r), make = f => { const a = []; for (let i = 0; i < n; i++) a.push(f(i, a[i - 1] || 0)); return a; };
+  return {
+    noise: ["White noise", make(() => e()), 1, "Same level, same spread, no memory. Stationary."],
+    back: ["Pulled back to the middle", make((i, p) => .7 * p + e()), 1, "Neighbours are alike, but it always returns to the same level. Stationary."],
+    trend: ["Steady rise", make(i => i * .045 + e()), 0, "The mean climbs. Not stationary."],
+    season: ["Repeating wave", make(i => 3 * Math.sin(i / 20 * 2 * Math.PI) + e() * .6), 0, "The mean depends on where you are in the wave. Not stationary."],
+    wide: ["Growing spread", make(i => e() * (.3 + i / 60)), 0, "The mean stays put, but the spread grows. Not stationary."],
+    step: ["Sudden step", make(i => (i < 95 ? 5 : 0) + e()), 0, "The level drops partway. Not stationary."],
+    walk: ["Random walk", make((i, p) => p + e()), 0, "Each value starts from the last one and nothing pulls it back, so the level wanders. Not stationary."],
+  };
+})();
+(function () {
+  const keys = Object.keys(MADE), WIN = 40;
+  const sel = select("stK", keys.map(k => MADE[k][0]), show, "Steady rise"), w = slider("stW", v => v, show);
+  let a;
+  const s = stage("stC", (g, W, H) => {
+    const y = span(a), X = i => 48 + i / 179 * (W - 62), Y = v => H - 34 - (v - y[0]) / (y[1] - y[0]) * (H - 62), p = a.slice(w.v, w.v + WIN), m = mean(p), d = sd(p);
+    g.fillStyle = COL.soft; g.fillRect(X(w.v), 28, X(w.v + WIN - 1) - X(w.v), H - 62);
+    chart(g, W, H, { x: [0, 179], y, fy: v => v.toFixed(1), xlab: "time", ticks: [0, 40, 80, 120, 160].map(v => [v, v]), series: [{ xs: range(180), ys: a, c: "c2", w: 1.6 }, { xs: [w.v, w.v + WIN - 1], ys: [m, m], c: "c1", w: 3, label: "mean in the window" }] });
+    g.strokeStyle = COL.c1; g.lineWidth = 1.5; g.setLineDash([4, 4]); [m - d, m + d].forEach(v => { g.beginPath(); g.moveTo(X(w.v), Y(v)); g.lineTo(X(w.v + WIN - 1), Y(v)); g.stroke(); }); g.setLineDash([]);
+  });
+  function show() {
+    const k = keys[sel.selectedIndex]; a = MADE[k][1];
+    const p = a.slice(w.v, w.v + WIN), m = mean(p);
+    text("stM", m.toFixed(2)); text("stV", sd(p).toFixed(2)); text("stA", (p.slice(1).reduce((q, v, i) => q + (v - m) * (p[i] - m), 0) / WIN).toFixed(2));
+    text("stSays", MADE[k][3] + " Small wobbles in the numbers are normal, because a window holds only 40 points."); s.draw();
+  }
+  show();
+  /* the six small charts */
+  let right = 0, done = 0;
+  ["season", "back", "wide", "walk", "noise", "step"].forEach((k, i) => {
+    const [, ys, yes, why] = MADE[k], id = "game" + i, cv = el("canvas", { id, className: "plot" }); cv.dataset.ratio = 1.7; cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "Small chart " + (i + 1));
+    const cap = el("figcaption", { textContent: "Chart " + (i + 1) }), bs = [["Stationary", 1], ["Not", 0]].map(([t, v]) => { const b = el("button", { type: "button", textContent: t }); b.dataset.v = v; b.setAttribute("aria-label", `Chart ${i + 1}: ${v ? "stationary" : "not stationary"}`); return b; });
+    const fig = el("figure", {}, cv, el("div", { className: "opts" }, ...bs), cap); $("#game").append(fig);
+    cap.setAttribute("aria-live", "polite");
+    bs.forEach(b => b.onclick = () => { if (fig.dataset.done) return; fig.dataset.done = 1; done++; const good = +b.dataset.v === yes; right += good; b.classList.add(good ? "right" : "wrong"); bs[yes ? 0 : 1].classList.add("right"); cap.textContent = why; text("gS", `${right} / ${done}`); });
+    stage(id, (g, W, H) => { const [lo, hi] = span(ys, .08); g.strokeStyle = COL.c2; g.lineWidth = 1.5; g.lineJoin = "round"; g.beginPath(); ys.forEach((v, j) => g[j ? "lineTo" : "moveTo"](6 + j / 179 * (W - 12), H - 6 - (v - lo) / (hi - lo) * (H - 12))); g.stroke(); }).draw();
+  });
+})();
+
+/* ---------- the airline series after a chain of steps; p-values come from statsmodels ---------- */
+function steps(t, L, S, d) {
+  let a = t === "log" ? AIR.map(Math.log) : t === "sqrt" ? AIR.map(Math.sqrt) : t === "bc" ? boxcox(AIR, D.lam) : AIR.slice();
+  if (+L) { const f = line(a); a = a.map((v, i) => v - f[i]); }
+  if (+S) a = lag(a, 12);
+  for (let i = 0; i < +d; i++) a = lag(a, 1);
+  return a;
+}
+const pA = p => p < .0001 ? "< 0.0001" : p.toFixed(4), pK = p => p >= .1 ? "0.1 or more" : p <= .01 ? "0.01 or less" : p.toFixed(3);
+
+/* ---------- 11.11 ---------- */
+(function () {
+  const V = { raw: ["raw", 0, 0, 0], det: ["raw", 1, 0, 0], s12: ["raw", 0, 1, 0], fix: ["log", 0, 1, 1] };
+  $("#verdict").innerHTML = '<div class="h x"></div><div class="h">KPSS: stationary</div><div class="h">KPSS: not stationary</div><div class="h">ADF: stationary</div><div data-c="11"><b>Stationary</b>Ready to model.</div><div data-c="10"><b>Difference stationary</b>Difference it, then test again.</div><div class="h">ADF: not stationary</div><div data-c="01"><b>Trend stationary</b>Remove the trend, then test again.</div><div data-c="00"><b>Not stationary</b>Transform and difference.</div>';
+  const s = stage("vC", (g, W, H) => months(g, W, H, [{ ys: steps(...V[val("vK")]), c: "c2", w: 1.8 }]));
+  const p = el("p", { className: "note" }); p.setAttribute("aria-live", "polite"); $("#vC").after(p);
+  function show() {
+    const [a, k] = D.tests[V[val("vK")].join("")], c = `${+(a < .05)}${+(k > .05)}`;
+    p.textContent = `ADF p-value ${pA(a)}: ${a < .05 ? "stationary" : "not stationary"}. KPSS p-value ${pK(k)}: ${k > .05 ? "stationary" : "not stationary"}.`;
+    $$("[data-c]", $("#verdict")).forEach(x => x.classList.toggle("on", x.dataset.c === c)); s.draw();
+  }
+  seg("vK", show); show();
+})();
+
+/* ---------- 11.13 ---------- */
+(function () {
+  let ys; const s = stage("lamC", (g, W, H) => months(g, W, H, [{ ys, c: "c2" }]));
+  const L = slider("lam", v => v.toFixed(2), () => show(L.v));
+  function show(l) {
+    ys = boxcox(AIR, l); const w = swings(ys), q = (w[9] + w[10] + w[11]) / (w[0] + w[1] + w[2]);
+    text("lamA", q.toFixed(2));
+    text("lamSays", Math.abs(q - 1) < .15 ? "The waves are about the same height from start to end." : q > 1 ? "The waves still grow with the level. Move λ down." : "Squeezed too hard: now the early waves are taller. Move λ up."); s.draw();
+  }
+  $("#lamBest").onclick = () => { L.v = .15; $("#lamo").textContent = D.lam; show(D.lam); };
+  show(1);
+})();
+
+/* ---------- 11.14 ---------- */
+(function () {
+  const f = line(AIR), left = AIR.map((v, i) => v - f[i]); let k = 0;
+  const s = stage("tC", (g, W, H) => {
+    const ys = AIR.map((v, i) => v - f[i] * k), l = f.map(v => v * (1 - k)); months(g, W, H, [{ ys, c: "c2", label: k > .5 ? "passengers − line" : "passengers" }, { ys: l, c: "c1", w: 3, label: k > .5 ? "zero" : "fitted line" }], { y: [80 - 230 * k, 650 - 430 * k] });
+  });
+  function show() {
+    const to = val("tK") === "left" ? 1 : 0, from = k;
+    text("tSays", to ? `Centred on zero now. The spread in the last three years is ${spread(left).toFixed(1)} times the spread in the first three.` : `The line rises by ${(f[1] - f[0]).toFixed(2)} thousand passengers a month.`);
+    tween("trend", 700, q => { k = from + (to - from) * q; s.draw(); });
+  }
+  seg("tK", show); show();
+})();
+
+/* ---------- 11.15 ---------- */
+(function () {
+  let ys; const s = stage("fC", (g, W, H) => months(g, W, H, [{ ys, c: "c2", w: 1.8 }]));
+  function show() {
+    const t = val("fT"), L = val("fL"), S = val("fS"), d = val("fD"), [a, k] = D.tests[t + L + S + d], q = (ys = steps(t, L, S, d), spread(ys));
+    text("fA", pA(a)); text("fK", pK(k)); text("fR", "×" + q.toFixed(1));
+    const A = a < .05, K = k > .05, wide = q > 1.6;
+    text("fSays", A && K ? (wide ? "Both tests pass, but the spread still grows. Try a transform." : "Both tests pass and the spread is steady. This one is ready.") : !A && !K ? "Neither test is satisfied yet." : A ? "ADF passes, KPSS does not. Difference it." : "KPSS passes, ADF does not. A trend or a season is still in there.");
+    $("#fCode").textContent = "s = " + { raw: "y", sqrt: "np.sqrt(y)", log: "np.log(y)", bc: "pd.Series(boxcox(y)[0], index=y.index)" }[t] +
+      (+L ? "\nX = np.arange(len(s)).reshape(-1, 1)\ns = s - LinearRegression().fit(X, s).predict(X)" : "") + (+S ? "\ns = s.diff(12)" : "") + "\ns = s.diff()".repeat(+d) + (+S || +d ? "\ns = s.dropna()" : "");
+    s.draw();
+  }
+  ["fT", "fL", "fS", "fD"].forEach(i => seg(i, show)); show();
+})();
+
+/* ---------- quiz ---------- */
+(function () {
+  /* question, options (first is correct), reason */
+  const Q = [
+    ["What makes a table a time series?", ["The order of the rows carries information", "It has a column called date", "It has more than 100 rows"], "Shuffle a time series and you lose what you were studying."],
+    ["In pandas 3, how do you get monthly averages of y?", ["y.resample(\"ME\").mean()", "y.resample(\"M\").mean()", "y.resample(\"ME\")"], "\"M\" was removed, and without mean() you only have the bins."],
+    ["Your dates are in a column, not in the index. How do you get the month?", ["df[\"date\"].dt.month", "df[\"date\"].month", "df.month[\"date\"]"], "A column needs .dt. A DatetimeIndex does not."],
+    ["What is the difference between a season and a cycle?", ["A season has a fixed, known length", "A cycle is always longer than ten years", "A season has no trend"], "You can mark the next seasonal peak on a calendar."],
+    ["The waves get taller as the level rises. Which model fits better?", ["Multiplicative", "Additive", "Neither can handle it"], "The swing is a share of the level, so multiply."],
+    ["You decomposed with model=\"multiplicative\". How do you rebuild the series without the noise?", ["trend × seasonal", "trend + seasonal", "trend − seasonal"], "Put the parts together the way they were taken apart."],
+    ["What should period be for monthly data with a yearly pattern?", ["12", "1", "365"], "Period counts rows in one season."],
+    ["What can STL do that classical decomposition cannot?", ["Let the season change over the years", "Fit a multiplicative model directly", "Forecast the next year"], "STL is additive only. For multiplicative data, take the log first."],
+    ["ADF gives p = 0.99. What does that suggest?", ["The series is not stationary", "The series is almost certainly stationary", "The test failed to run"], "The null of ADF is “not stationary”, and nothing here speaks against it."],
+    ["KPSS gives p = 0.01. What does that suggest?", ["The series is not stationary", "The series is stationary", "There is no trend"], "KPSS starts from “stationary”, and a small p-value rejects it."],
+    ["KPSS says stationary, ADF says not. What do you do next?", ["Remove the trend and test again", "Nothing, it is ready", "Apply a square root"], "This combination is read as trend stationary."],
+    ["y is 112, 118, 132. What does y.diff() give?", ["NaN, 6, 14", "6, 14, NaN", "112, 6, 14"], "Each value minus the one before. The first has nothing before it."],
+    ["You took np.log(y), and ADF still says not stationary. Why?", ["A log evens out the spread but keeps the trend", "A log needs negative values", "ADF does not work on logs"], "Difference it as well."],
+  ];
+  let right = 0, done = 0;
+  $("#quizBox").innerHTML = Q.map((q, i) => {
+    const order = q[1].map((o, j) => [o, j]).sort((a, b) => ((a[1] + i) % 3) - ((b[1] + i) % 3));
+    return `<div class="q" data-i="${i}"><p>${i + 1}. ${q[0]}</p><div class="opts">${order.map(([o, j]) => `<button type="button" data-ok="${j === 0 ? 1 : 0}">${o}</button>`).join("")}</div><div class="why"></div></div>`;
+  }).join("");
+  $$(".q").forEach(box => box.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b || box.dataset.done) return;
+    box.dataset.done = 1; done++;
+    const ok = b.dataset.ok === "1"; right += ok;
+    b.classList.add(ok ? "right" : "wrong"); $('[data-ok="1"]', box).classList.add("right");
+    $(".why", box).textContent = (ok ? "Correct. " : "Not quite. ") + Q[box.dataset.i][2];
+    text("score", `${right} / ${done}`);
+  }));
+})();
+</script>
+<nav class="bk-pager" id="bk-pager" aria-label="Previous and next week"></nav>
+<script src="../assets/chapter.js?v=3"></script>
+</body>
+</html>

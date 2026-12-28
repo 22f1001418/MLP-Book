@@ -13,7 +13,8 @@
     { id: 'week8', n: 8, k: '8a', title: 'Text classification' },
     { id: 'week8-images', n: 8, k: '8b', title: 'Image classification' },
     { id: 'week9', n: 9, k: '9', title: 'Clustering' },
-    { id: 'week10', n: 10, k: '10', title: 'Recommender systems' }
+    { id: 'week10', n: 10, k: '10', title: 'Recommender systems' },
+    { id: 'week11', n: 11, k: '11', title: 'Time series' }
   ];
   var root = document.documentElement, body = document.body;
   var page = body.dataset.week || '';                      // folder name, empty on the cover

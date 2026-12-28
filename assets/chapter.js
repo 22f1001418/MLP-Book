@@ -1,6 +1,6 @@
 /* The inside of a chapter: the opening scene, the spine and the ending.
    The opening starts as the week's number, drawn in dots. The dots then become that week's data and run its
-   idea. Weeks 5, 6, 8b and 10 use the real data already on their page. */
+   idea. Weeks 5, 6, 8b, 10 and 11 use the real data already on their page. */
 (function () {
   'use strict';
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -622,6 +622,58 @@
       });
     };
     show(0); P.later(5000, function () { kind = 'g'; show(0); }); P.later(10000, function () { kind = 'c'; show(0); });
+  } };
+
+  /* Week 11: one dot per month of airline passengers. Each dot is three dots stacked, and they part into trend, season and rest. */
+  SCENES.week11 = { n: 432, hit: true, make: function (F, P) {
+    var y = D.air, n = y.length, view = 0, hot = -1, i;
+    var names = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    var trend = [], season = [], rest = [], ready = [], sums = new Array(12).fill(0), cnt = new Array(12).fill(0), logs = y.map(Math.log);
+    for (i = 0; i < n; i++) {                                // classical decomposition, multiplicative, period 12
+      var t = null; if (i >= 6 && i + 6 < n) { t = (y[i - 6] + y[i + 6]) / 2; for (var j = i - 5; j < i + 6; j++) t += y[j]; t /= 12; sums[i % 12] += y[i] / t; cnt[i % 12]++; }
+      trend.push(t); ready.push(i > 12 ? logs[i] - logs[i - 1] - logs[i - 12] + logs[i - 13] : null);
+    }
+    var av = sums.map(function (s, k) { return s / cnt[k]; }), m = av.reduce(function (a, b) { return a + b; }, 0) / 12;
+    for (i = 0; i < n; i++) { season.push(av[i % 12] / m); rest.push(trend[i] == null ? null : y[i] / trend[i] / season[i]); }
+    var X = function (k) { return F.R.x + 8 + k / (n - 1) * (F.R.w - 16); };
+    var lane = function (v, lo, hi, a, b) { return F.R.y + F.R.h * (b - (v - lo) / (hi - lo) * (b - a)); };
+    var spot = function (part, k) {                          // where dot number k of a part sits, or null when it has no value
+      if (view === 0) return lane(y[k], 90, 640, .04, .92);
+      if (view === 2) return ready[k] == null ? null : lane(ready[k], -.16, .16, .08, .9);
+      return part === 0 ? (trend[k] == null ? null : lane(trend[k], 110, 500, .07, .38)) : part === 1 ? lane(season[k], .78, 1.24, .47, .7) : rest[k] == null ? null : lane(rest[k], .88, 1.12, .8, .93);
+    };
+    F.layout = function () {
+      var big = F.R.w < 420 ? 2.7 : 4;
+      for (var k = 0; k < F.n; k++) {
+        var part = k / n | 0, q = k % n, v = spot(part, q), top = part === 2;
+        F.to(k, X(q), v == null ? F.ty[k] || F.R.y + F.R.h / 2 : v, v == null ? 0 : view === 1 ? (part === 2 ? big * .62 : big * .8) : top ? big : big * .6, view === 1 ? [YEL, WHITE, wh(.75)][part] : hot === q ? YEL : WHITE);
+      }
+    };
+    F.under = function (g) {
+      var R = F.R; g.lineJoin = 'round'; g.lineWidth = 1.5; g.strokeStyle = wh(.42);
+      (view === 1 ? [0, 1, 2] : [2]).forEach(function (part) {
+        g.beginPath(); var on = false;
+        for (var k = 0; k < n; k++) { var d = part * n + k; if (spot(part, k) == null) { on = false; continue; } g[on ? 'lineTo' : 'moveTo'](F.x[d], F.y[d]); on = true; }
+        g.stroke();
+      });
+      if (view === 1) [['trend', .05], ['season', .45], ['what is left', .78]].forEach(function (l) { F.label(l[0], R.x + 8, R.y + R.h * l[1], { w: 600 }); });
+      [0, 48, 96, 143].forEach(function (k, q) { F.label(String(q < 3 ? 1949 + k / 12 : 1960), X(k), R.y + R.h - 2, { a: q === 3 ? 'right' : q ? 'center' : 'left', w: 500, s: 14 }); });
+    };
+    F.over = function (g) {
+      if (hot < 0 || view) return;
+      g.strokeStyle = YEL; g.lineWidth = 3; g.beginPath(); g.arc(X(hot), spot(2, hot), 10, 0, TAU); g.stroke();
+    };
+    var says = ['Airline passengers, one dot per month. It climbs, it peaks every summer, and the peaks get taller.',
+      'The same dots, taken apart: trend × season × what is left. Multiply them and you get the series back.',
+      'Take the log, subtract last year, then subtract last month. No climb and no summer peak, and both tests now call it stationary.'];
+    var mark = P.choice(['The series', 'Taken apart', 'Made stationary'], function (k) { show(k); });
+    function show(k) { view = k; hot = -1; mark(k); P.say(says[k]); F.layout(); F.go(); }
+    P.move = function (x) {
+      if (view) return;
+      var k = clamp(Math.round((x - F.R.x - 8) / (F.R.w - 16) * (n - 1)), 0, n - 1); if (k === hot) return;
+      P.touch(); hot = k; F.layout(); P.say(names[k % 12] + ' ' + (1949 + (k / 12 | 0)) + ': ' + num(y[k] * 1000) + ' passengers' + (k > 11 ? ', against ' + num(y[k - 12] * 1000) + ' a year earlier.' : '.')); F.go();
+    };
+    show(0); P.later(3200, function () { show(1); }); P.later(8200, function () { show(2); }); P.later(12600, function () { show(0); });
   } };
 
   /* ---------- open the chapter ---------- */
