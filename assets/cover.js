@@ -323,6 +323,66 @@
   var w8 = document.getElementById('week8-images');
   if (w8 && stops.week8) pair(w8, stops.week8);
 
+  // the credit: dots start anywhere and settle into the name; the pointer pushes them, a click scatters them again
+  function credit() {
+    var box = document.getElementById('made'); if (!box) return;
+    var name = box.querySelector('.made-name'), cv = box.querySelector('canvas'), g = cv.getContext('2d');
+    var pts = [], W = 0, H = 0, rad = 3, raf = 0, met = still, seen = false, mx = -1e4, my = -1e4;
+    function scatter(p) { p.x = Math.random() * W; p.y = Math.random() * H; p.vx = p.vy = 0; }
+    function build() {
+      var b = box.getBoundingClientRect(), n = name.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1), font = getComputedStyle(name);
+      if (!b.width) return;
+      W = b.width; H = b.height; cv.width = Math.round(W * d); cv.height = Math.round(H * d); g.setTransform(d, 0, 0, d, 0, 0);
+      var size = parseFloat(font.fontSize), text = name.textContent, c = document.createElement('canvas'), t = c.getContext('2d', { willReadFrequently: true });
+      var face = function () { t.font = '600 ' + size + 'px Fraunces, Georgia, serif'; t.fontKerning = 'none'; };
+      face(); var ink = t.measureText(text), left = ink.actualBoundingBoxLeft + size * .02;   // the canvas can set the name wider than the page does, so measure it here
+      c.width = Math.ceil(left + ink.actualBoundingBoxRight + size * .03); c.height = Math.ceil(n.height); face();
+      var base = n.height / 2 + size * .3, px, x, y, s = Math.max(3.4, size / 34), old = pts;
+      t.lineWidth = size * .022; t.lineJoin = 'round'; t.fillText(text, left, base); t.strokeText(text, left, base); px = t.getImageData(0, 0, c.width, c.height).data;
+      var high = base - t.measureText('x').actualBoundingBoxAscent * 1.12;
+      var dotted = text.split('').map(function (ch, i) { return /[ij]/.test(ch) ? [t.measureText(text.slice(0, i)).width, t.measureText(text.slice(0, i + 1)).width] : null; }).filter(Boolean);
+      pts = []; rad = s * .37;
+      for (y = s / 2; y < c.height; y += s) for (x = s / 2; x < c.width; x += s) {
+        if (px[((y | 0) * c.width + (x | 0)) * 4 + 3] < 120) continue;
+        var o = old[pts.length], p = { tx: n.left - b.left + x, ty: n.top - b.top + y, k: .02 + Math.random() * .035, hot: y < high && dotted.some(function (r) { return x - left >= r[0] && x - left <= r[1]; }) };
+        if (o) { p.x = o.x; p.y = o.y; p.vx = p.vy = 0; } else scatter(p);
+        pts.push(p);
+      }
+      if (still) pts.forEach(function (p) { p.x = p.tx; p.y = p.ty; });
+      draw(); wake();
+    }
+    function draw() {
+      g.clearRect(0, 0, W, H);
+      [false, true].forEach(function (hot) {                 // the dots of i, i and j carry the book's yellow
+        g.fillStyle = hot ? C.yel : '#fff'; g.beginPath();
+        pts.forEach(function (p) { if (p.hot === hot) { g.moveTo(p.x + rad, p.y); g.arc(p.x, p.y, rad, 0, 7); } });
+        g.fill();
+      });
+    }
+    function step() {
+      raf = 0; var most = 0;
+      pts.forEach(function (p) {
+        var ax = (p.tx - p.x) * p.k, ay = (p.ty - p.y) * p.k, dx = p.x - mx, dy = p.y - my, q = Math.sqrt(dx * dx + dy * dy) || 1;
+        if (q < 70) { ax += dx / q * (1 - q / 70) * 5; ay += dy / q * (1 - q / 70) * 5; }
+        p.vx = (p.vx + ax) * .78; p.vy = (p.vy + ay) * .78; p.x += p.vx; p.y += p.vy;
+        most = Math.max(most, Math.abs(p.vx) + Math.abs(p.vy));
+      });
+      draw(); if (most > .04) wake();
+    }
+    function wake() { if (!raf && met && seen && !still) raf = requestAnimationFrame(step); }
+    var ready = document.fonts && document.fonts.load ? document.fonts.load('600 100px Fraunces', 'Kshitij') : Promise.resolve();
+    ready.catch(function () {}).then(function () {
+      box.classList.add('dots'); build();
+      new ResizeObserver(build).observe(box);
+      new IntersectionObserver(function (e) { var r = e[e.length - 1]; seen = r.isIntersecting; if (r.intersectionRatio > .45) met = true; wake(); }, { threshold: [0, .5] }).observe(box);
+    });
+    if (still) return;
+    box.addEventListener('pointermove', function (e) { var b = box.getBoundingClientRect(); mx = e.clientX - b.left; my = e.clientY - b.top; wake(); });
+    ['pointerleave', 'pointercancel'].forEach(function (ev) { box.addEventListener(ev, function () { mx = my = -1e4; wake(); }); });
+    name.addEventListener('click', function () { mx = my = -1e4; pts.forEach(scatter); wake(); });
+  }
+  credit();
+
   // continue where you left off
   var last = null;
   try { last = localStorage.getItem('mlp-last'); } catch (e) { /* storage blocked */ }
