@@ -91,6 +91,10 @@ output{font-variant-numeric:tabular-nums;min-width:38px;color:var(--accent)}
 .keys p{margin:0}
 details.code{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 details.code summary{cursor:pointer;font-weight:600;color:var(--accent)}
+details.deep{margin-top:10px}
+details.deep h3{font-size:18px;margin:22px 0 8px}
+details.deep ul,details.deep ol{margin:0 0 12px;padding-left:20px}
+details.deep .scroll{margin-bottom:10px}
 pre{background:var(--code);color:var(--codeink);border-radius:10px;padding:14px;overflow:auto;font-size:13px;line-height:1.6;margin:10px 0 2px}
 
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:8px}
@@ -199,7 +203,7 @@ footer{border-top:1px solid var(--line);padding:20px 0;display:flex;flex-wrap:wr
 <main>
 <div class="hero"><canvas id="heroC" aria-hidden="true"></canvas>
 <h1>Thirteen ideas, <em>one habit</em></h1>
-<p>Fit a model, check it on data it has not seen, improve it. This week is about the idea behind each method. The same ideas serve both number and group answers, except where a label says otherwise.</p>
+<p>Fit a model, check it on data it has not seen, improve it. This week is about the idea behind each method. The same ideas serve both number and group answers, except where a label says otherwise. Under most topics, a <b>course slides</b> panel holds the scikit-learn settings.</p>
 <div class="flow" id="flow">
 <button type="button"><b>1. Data</b><small>examples with known answers</small></button>
 <button type="button"><b>2. Fit</b><small>the model learns a pattern</small></button>
@@ -218,10 +222,12 @@ X_train, X_test, y_train, y_test = train_test_split(X, y, random_state=0)
 
 rng = np.random.default_rng(0)
 y_train_num = X_train @ [2.0, -1.0, 0.5, 0.0, 0.0] + rng.normal(0, 0.3, len(X_train))
+y_test_num = X_test @ [2.0, -1.0, 0.5, 0.0, 0.0] + rng.normal(0, 0.3, len(X_test))
 y_train_multi = np.digitize(y_train_num, [-1, 1])                  # 3 groups
 Y_train_tags = (X_train[:, :3] &gt; 0).astype(int)                    # 3 yes/no tags
 X_train_counts = CountVectorizer().fit_transform(
     np.where(y_train == 1, &quot;free offer now&quot;, &quot;meeting at lunch&quot;))</code></pre></details>
+<p style="margin:-24px 0 40px"><button class="btn alt" id="deepAll" type="button">Open all course-slide panels</button></p>
 <noscript><p>The interactive parts of this page need JavaScript.</p></noscript>
 <section class="topic" id="linear">
 <div class="head"><span class="num">4.1</span><h2>Linear models</h2><span class="badge">numbers and groups</span></div>
@@ -238,6 +244,62 @@ X_train_counts = CountVectorizer().fit_transform(
 LinearRegression().fit(X_train, y_train_num)
 # the answer is a group (despite the name, this is a classifier)
 LogisticRegression().fit(X_train, y_train)</code></pre></details>
+<details class="code deep"><summary>From the course slides: baseline, the two solvers, every SGDRegressor setting</summary><h3>Start with a baseline</h3>
+<p><code>DummyRegressor</code> ignores the inputs. A real model has to beat it. Its <code>strategy</code> is <code>"mean"</code>, <code>"median"</code>, <code>"quantile"</code> (also pass <code>quantile=</code>) or <code>"constant"</code> (also pass <code>constant=</code>).</p>
+<pre><code>from sklearn.dummy import DummyRegressor
+
+dummy = DummyRegressor(strategy=&quot;mean&quot;).fit(X_train, y_train_num)
+print(dummy.score(X_test, y_test_num))      # about 0: the bar to beat</code></pre>
+<h3>The model, and what it minimises</h3>
+<p>Prediction: <b>ŷ = w₀ + w₁x₁ + w₂x₂ + … + wₘxₘ = wᵀx</b>, where w₀ is the intercept (bias). Training picks the weights that minimise the squared error <b>J(w) = ½ Σ (ŷ − y)²</b>.</p>
+<div class="scroll"><table><tr><th></th><th><code>LinearRegression</code></th><th><code>SGDRegressor</code></th></tr><tr><td>How it solves</td><td>In one go (normal equation, computed with SVD)</td><td>Step by step (stochastic gradient descent)</td></tr><tr><td>Good for</td><td>Small and medium data</td><td>Large training sets (over about 10,000 rows)</td></tr><tr><td>Cost</td><td>Linear in rows, about the square of the number of features: twice the features, about 4× the work</td><td>About epochs × rows × non-zero features per row</td></tr><tr><td>Settings</td><td>Very few</td><td>Many (below)</td></tr><tr><td>Scaling inputs</td><td>Not required</td><td>Strongly recommended</td></tr><tr><td>Several targets at once</td><td>Yes</td><td>No, wrap it in <code>MultiOutputRegressor</code></td></tr></table></div>
+<p>Predicting costs little for both: it grows in step with rows and features. For small data, the scikit-learn user guide suggests <code>Ridge</code> or <code>Lasso</code> instead of SGD.</p>
+<pre><code>from sklearn.linear_model import LinearRegression
+
+lin = LinearRegression().fit(X_train, y_train_num)
+lin.coef_, lin.intercept_                   # the weights w1..wm, and w0
+lin.predict(X_test)                         # X must be (rows, features); sparse is fine
+lin.score(X_test, y_test_num)               # R squared</code></pre>
+<p class="note"><b>Slide check.</b> Older slides show <code>LinearRegression(normalize=True)</code>. That argument was removed in scikit-learn 1.2: put a <code>StandardScaler</code> in a pipeline instead. <code>coef_</code> and <code>intercept_</code> work the same for every linear estimator.</p>
+<h3>Scale before SGD</h3>
+<pre><code>from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import SGDRegressor
+
+sgd = Pipeline([(&quot;feature_scaling&quot;, StandardScaler()),
+                (&quot;sgd_regressor&quot;, SGDRegressor(random_state=42))])
+sgd.fit(X_train, y_train_num)</code></pre>
+<p>Word frequencies and 0/1 indicator columns already have a natural scale and can be left alone. Features produced by PCA are best multiplied by one constant so that the average row has L2 norm 1.</p>
+<h3>SGDRegressor settings</h3>
+<div class="scroll"><table><tr><th>Setting</th><th>Default</th><th>What it does</th></tr><tr><td><code>loss</code></td><td><code>"squared_error"</code></td><td>Ordinary least squares. <code>"huber"</code> is less swayed by outliers; <code>"epsilon_insensitive"</code> and its squared form also exist.</td></tr><tr><td><code>penalty</code></td><td><code>"l2"</code></td><td>Also <code>"l1"</code>, <code>"elasticnet"</code> or <code>None</code>. Strength is <code>alpha</code> (0.0001).</td></tr><tr><td><code>max_iter</code></td><td>1000</td><td>Most epochs (full passes over the data). A first guess: <code>np.ceil(10**6 / n_rows)</code>, since SGD often settles after about a million samples.</td></tr><tr><td><code>shuffle</code></td><td><code>True</code></td><td>Shuffle the rows after each epoch.</td></tr><tr><td><code>random_state</code></td><td><code>None</code></td><td>Set it, so a run can be repeated.</td></tr><tr><td><code>warm_start</code></td><td><code>False</code></td><td>Start the next <code>fit</code> from the current weights.</td></tr><tr><td><code>average</code></td><td><code>False</code></td><td>Averaged SGD (below).</td></tr></table></div>
+<h3>Learning-rate schedules</h3>
+<div class="scroll"><table><tr><th><code>learning_rate</code></th><th>Step size at update t</th><th>Notes</th></tr><tr><td><code>"invscaling"</code></td><td><code>eta0 / t**power_t</code></td><td>Default for regression, with <code>eta0=0.01</code>, <code>power_t=0.25</code>. Shrinks all the time.</td></tr><tr><td><code>"constant"</code></td><td><code>eta0</code></td><td>The same step throughout.</td></tr><tr><td><code>"adaptive"</code></td><td>starts at <code>eta0</code></td><td>Held while the loss keeps falling. Each time it stalls, divided by 5. Training stops once it drops below 10⁻⁶.</td></tr><tr><td><code>"optimal"</code></td><td><code>1 / (alpha * (t0 + t))</code></td><td>Default for classification. <code>t</code> counts single-sample updates; <code>t0</code> comes from a rule of thumb by Léon Bottou.</td></tr></table></div>
+<pre><code>from sklearn.linear_model import SGDRegressor
+
+SGDRegressor(learning_rate=&quot;constant&quot;, eta0=1e-2)
+SGDRegressor(learning_rate=&quot;adaptive&quot;, eta0=1e-2)</code></pre>
+<h3>When does SGD stop?</h3>
+<p>The test runs once per epoch. After <code>n_iter_no_change</code> epochs (default 5) in a row without an improvement of at least <code>tol</code>, training stops. It always stops at <code>max_iter</code>.</p>
+<div class="scroll"><table><tr><th><code>early_stopping</code></th><th>Fitted on</th><th>Watches</th></tr><tr><td><code>False</code> (default)</td><td>All the training data</td><td>The training loss</td></tr><tr><td><code>True</code></td><td>The rest, after holding out <code>validation_fraction</code> (default 0.1)</td><td>The score on the held-out part</td></tr></table></div>
+<pre><code>from sklearn.linear_model import SGDRegressor
+
+SGDRegressor(loss=&quot;squared_error&quot;, max_iter=500, tol=1e-3, n_iter_no_change=5)
+SGDRegressor(early_stopping=True, validation_fraction=0.2,
+             max_iter=500, tol=1e-3, n_iter_no_change=5)</code></pre>
+<h3>Averaged SGD</h3>
+<p>Plain SGD keeps the weights from the last update. Averaged SGD reports the average of the weights (and intercept) over the updates. <code>average=True</code> averages all of them; <code>average=10</code> starts once 10 samples have been seen. It allows a larger, even constant, step, and tends to help most with many features and a higher <code>eta0</code>.</p>
+<h3>Watching the loss epoch by epoch</h3>
+<p>With <code>warm_start=True</code> and <code>max_iter=1</code>, each <code>fit</code> call continues where the last one stopped.</p>
+<pre><code>from sklearn.linear_model import SGDRegressor
+from sklearn.metrics import mean_squared_error
+
+step = SGDRegressor(max_iter=1, tol=None, warm_start=True, penalty=None,
+                    learning_rate=&quot;constant&quot;, eta0=0.0005, random_state=42)
+history = []
+for epoch in range(200):
+    step.fit(X_train, y_train_num)          # one more epoch
+    history.append(mean_squared_error(y_test_num, step.predict(X_test)))</code></pre>
+<p class="note"><b>Slide check.</b> The slide writes <code>tol=-np.infty</code>. <code>np.infty</code> no longer exists in NumPy 2; use <code>tol=None</code> (or <code>-np.inf</code>). Use a validation set here, not your final test set.</p></details>
 </section><section class="topic" id="eval">
 <div class="head"><span class="num">4.2</span><h2>Model evaluation</h2><span class="badge">every model</span></div>
 <p class="big">Judge a model on examples it has never seen.</p><p class="analogy">A student who memorised last year's paper scores full marks on it and still may not understand the subject. A model is the same, so we hold some examples back and use them only for testing.</p>
@@ -256,6 +318,49 @@ from sklearn.linear_model import LogisticRegression
 X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.2, random_state=0)
 scores = cross_val_score(LogisticRegression(), X_tr, y_tr, cv=5)
 print(scores.mean(), scores.std())</code></pre></details>
+<details class="code deep"><summary>From the course slides: R², regression metrics, cross-validation tools, learning curves</summary><h3>The four steps</h3>
+<ol><li>Split the data into train and test.</li><li>Fit on the training part.</li><li>Measure the training (empirical) error.</li><li>Measure the test (generalisation) error, and compare the two.</li></ol>
+<h3>What <code>score</code> returns for regression: R²</h3>
+<p><b>R² = 1 − u / v</b>. Here u = Σ (y − ŷ)² is the model's squared error (residual sum of squares) and v = Σ (y − ȳ)² is the squared error of always guessing the mean (total sum of squares).</p>
+<ul><li><b>1.0</b> is the best possible: no error at all.</li><li><b>0.0</b> means no better than always predicting the mean.</li><li>It can be <b>negative</b>, because a model can be arbitrarily worse than that.</li></ul>
+<h3>Regression metrics</h3>
+<p>All are in <code>sklearn.metrics</code> and take <code>(y_true, y_pred)</code>. A <b>score</b> is better when higher, an <b>error</b> when lower. Search tools always maximise, so error names carry a <code>neg_</code> prefix.</p>
+<div class="scroll"><table><tr><th>Function</th><th><code>scoring=</code> name</th><th>Use it when</th></tr><tr><td><code>mean_absolute_error</code></td><td><code>neg_mean_absolute_error</code></td><td>You want the typical miss, in the target's units.</td></tr><tr><td><code>mean_squared_error</code></td><td><code>neg_mean_squared_error</code></td><td>Big misses should count much more.</td></tr><tr><td><code>root_mean_squared_error</code></td><td><code>neg_root_mean_squared_error</code></td><td>The same, back in the target's units.</td></tr><tr><td><code>mean_squared_log_error</code></td><td><code>neg_mean_squared_log_error</code></td><td>Targets grow exponentially (population, sales). No negative values. Under-estimates cost more: when the truth is 100, guessing 50 costs 0.47 and guessing 150 costs 0.16.</td></tr><tr><td><code>mean_absolute_percentage_error</code></td><td><code>neg_mean_absolute_percentage_error</code></td><td>Relative error matters.</td></tr><tr><td><code>median_absolute_error</code></td><td><code>neg_median_absolute_error</code></td><td>Outliers should not dominate.</td></tr><tr><td><code>max_error</code></td><td><code>neg_max_error</code></td><td>The worst case matters. One target only, no multi-output.</td></tr><tr><td><code>r2_score</code></td><td><code>r2</code></td><td>Same number as <code>score</code>.</td></tr></table></div>
+<pre><code>from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error, max_error
+
+lin = LinearRegression().fit(X_train, y_train_num)
+mean_absolute_error(y_test_num, lin.predict(X_test))
+max_error(y_train_num, lin.predict(X_train))     # worst miss on the training data</code></pre>
+<h3>Why one split is not enough</h3>
+<p>Train and test may agree on one split and not on another. A small test set gives an unstable number, and by chance the easy examples may all land in it, which makes the model look better than it is. Repeating the split also shows how much the score <b>varies</b>.</p>
+<div class="scroll"><table><tr><th>Splitter</th><th>What it does</th></tr><tr><td><code>KFold(n_splits=5)</code></td><td>5 blocks; train on 4, test on 1, five times. <code>cv=5</code> does this for a regressor.</td></tr><tr><td><code>RepeatedKFold</code></td><td>K-fold several times with different shuffles.</td></tr><tr><td><code>LeaveOneOut()</code></td><td>Each row is the test set once. Same as <code>KFold(n_splits=n_rows)</code>.</td></tr><tr><td><code>ShuffleSplit(n_splits, test_size)</code></td><td>Any number of random train/test splits (random permutation cross-validation).</td></tr></table></div>
+<pre><code>from sklearn.model_selection import (cross_val_score, cross_validate,
+                                     KFold, LeaveOneOut, ShuffleSplit)
+from sklearn.linear_model import LinearRegression
+
+lin = LinearRegression()
+cross_val_score(lin, X_train, y_train_num, cv=KFold(n_splits=5, shuffle=True, random_state=42))
+cross_val_score(lin, X_train, y_train_num, cv=LeaveOneOut(),
+                scoring=&quot;neg_mean_absolute_error&quot;)
+
+cv = ShuffleSplit(n_splits=40, test_size=0.3, random_state=0)
+results = cross_validate(lin, X_train, y_train_num, cv=cv,
+                         scoring=[&quot;neg_mean_absolute_error&quot;, &quot;neg_mean_squared_error&quot;],
+                         return_train_score=True, return_estimator=True)
+print(results.keys())</code></pre>
+<p><code>cross_val_score</code> takes one metric and returns the test scores. <code>cross_validate</code> takes several and returns a dictionary: <code>fit_time</code>, <code>score_time</code>, <code>test_score</code>, plus <code>train_score</code> and <code>estimator</code> if asked. With several metrics the keys become <code>test_&lt;metric&gt;</code> and <code>train_&lt;metric&gt;</code>.</p>
+<p class="note"><b>Slide check.</b> <code>KFold(random_state=42)</code> without <code>shuffle=True</code> raises an error. Snippets importing <code>linear_regression</code> mean <code>LinearRegression</code>. <code>ShuffleSplit</code> ignores class proportions; use <code>StratifiedShuffleSplit</code> to keep them.</p>
+<h3>Does more data help? Learning curves</h3>
+<pre><code>from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import learning_curve
+
+sizes, train_scores, test_scores = learning_curve(
+    LinearRegression(), X_train, y_train_num, train_sizes=[0.2, 0.5, 1.0],
+    cv=5, scoring=&quot;neg_mean_absolute_error&quot;)
+train_errors, test_errors = -train_scores, -test_scores   # scores back to errors</code></pre>
+<p>Plot both against the number of training rows. Both high and close together: <b>underfitting</b>. A wide gap: <b>overfitting</b>. Both low and close: a good fit.</p>
+<p>The same diagnosis works against model size. Fit models with more and more features, plot training and test error for each, and look for where they part. Put any other hyperparameter on that axis to choose its value (<code>validation_curve</code> does this).</p></details>
 </section><section class="topic" id="poly">
 <div class="head"><span class="num">4.3</span><h2>Polynomial regression</h2><span class="badge">numbers and groups</span></div>
 <p class="big">Keep the simple model, but hand it new columns such as x² and x³. Now it can bend.</p><p class="analogy">A straight ruler cannot trace a curve, but a flexible one can. Each higher power adds a little more flexibility. The same trick curves the boundary between groups.</p>
@@ -273,6 +378,28 @@ from sklearn.linear_model import LinearRegression
 model = make_pipeline(PolynomialFeatures(degree=3, include_bias=False),
                       StandardScaler(), LinearRegression())
 model.fit(X_train, y_train_num)</code></pre></details>
+<details class="code deep"><summary>From the course slides: the two-step recipe and what degree 2 really creates</summary><p><b>Polynomial regression = polynomial transformation + linear regression.</b> First build the new columns, then fit a linear model on them, by either solver. In a pipeline, switching solver changes one line.</p>
+<pre><code>from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.linear_model import LinearRegression, SGDRegressor
+
+poly_model = Pipeline([(&quot;polynomial_transform&quot;, PolynomialFeatures(degree=2)),
+                       (&quot;linear_regression&quot;, LinearRegression())])
+poly_model.fit(X_train, y_train_num)
+
+poly_sgd = Pipeline([(&quot;polynomial_transform&quot;, PolynomialFeatures(degree=2)),
+                     (&quot;sgd_regression&quot;, SGDRegressor(random_state=0))])
+poly_sgd.fit(X_train, y_train_num)</code></pre>
+<h3>Degree 2 on two features</h3>
+<p>[x₁, x₂] becomes [1, x₁, x₂, x₁², x₁x₂, x₂²]:</p>
+<div class="scroll"><table><tr><th>Input row</th><th>1</th><th>x₁</th><th>x₂</th><th>x₁²</th><th>x₁x₂</th><th>x₂²</th></tr><tr><td>[0, 1]</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td></tr><tr><td>[2, 3]</td><td>1</td><td>2</td><td>3</td><td>4</td><td>6</td><td>9</td></tr><tr><td>[4, 5]</td><td>1</td><td>4</td><td>5</td><td>16</td><td>20</td><td>25</td></tr></table></div>
+<p>Sometimes powers of a single feature are not needed, only the products of different ones. <code>interaction_only=True</code> gives [1, x₁, x₂, x₁x₂] and leaves out x₁² and x₂².</p>
+<pre><code>import numpy as np
+from sklearn.preprocessing import PolynomialFeatures
+
+A = np.arange(6).reshape(3, 2)
+PolynomialFeatures(degree=2).fit_transform(A)                          # 6 columns
+PolynomialFeatures(degree=2, interaction_only=True).fit_transform(A)   # 4 columns</code></pre></details>
 </section><section class="topic" id="regul">
 <div class="head"><span class="num">4.4</span><h2>Regularization</h2><span class="badge">numbers and groups</span></div>
 <p class="big">Charge the model a price for large weights, so it only bends when the data really insists.</p><p class="analogy">It is like packing with a luggage fee. <b>Ridge</b> (L2) makes you take a little less of everything. <b>Lasso</b> (L1) makes you leave some things at home entirely.</p>
@@ -282,12 +409,34 @@ model.fit(X_train, y_train_num)</code></pre></details>
  <div class="weights" id="regW"></div>
  <div class="stats"><div class="stat"><small>Weights switched off</small><b id="regOff">–</b></div><div class="stat"><small>Error on training data</small><b id="regTr">–</b></div><div class="stat"><small>Error on new data</small><b id="regTe">–</b></div></div></div>
 <p class="try"><b>Try this.</b> Raise the penalty slowly with <b>Ridge</b>, then repeat with <b>Lasso</b>. Which one drops weights to exactly zero?</p>
-<div class="keys"><div><h4>What it does</h4><p>Trades a little training accuracy for steadier behaviour on new data.</p></div><div><h4>Knob to turn</h4><p><code>alpha</code>: bigger means stronger. In LogisticRegression and SVM it is <code>C</code>, where <b>smaller</b> means stronger.</p></div><div><h4>Watch out</h4><p>Scale your inputs first, or the penalty treats them unfairly. <b>Elastic Net</b> mixes L1 and L2.</p></div></div>
+<div class="keys"><div><h4>What it does</h4><p>Trades a little training accuracy for steadier behaviour on new data.</p></div><div><h4>Knob to turn</h4><p><code>alpha</code>: bigger means stronger. In LogisticRegression and SVM it is <code>C</code>, where <b>smaller</b> means stronger. (From scikit-learn 1.10, LogisticRegression deprecates <code>C</code> in favour of <code>alpha = 1/C</code>.)</p></div><div><h4>Watch out</h4><p>Scale your inputs first, or the penalty treats them unfairly. <b>Elastic Net</b> mixes L1 and L2.</p></div></div>
 <details class="code"><summary>In scikit-learn</summary><pre><code>from sklearn.linear_model import Ridge, Lasso, ElasticNet
 
 Ridge(alpha=1.0).fit(X_train, y_train_num)
 Lasso(alpha=0.1).fit(X_train, y_train_num)          # can zero out weights
 ElasticNet(alpha=0.1, l1_ratio=0.5).fit(X_train, y_train_num)</code></pre></details>
+<details class="code deep"><summary>From the course slides: Ridge, Lasso, elastic net and built-in alpha search</summary><p><b>Penalised loss = squared error + alpha × penalty</b>, with alpha the regularisation rate.</p>
+<div class="scroll"><table><tr><th>Penalty</th><th>Dedicated estimator</th><th>With SGD</th><th>Picks alpha itself</th></tr><tr><td>L2, sum of squared weights</td><td><code>Ridge</code></td><td><code>penalty="l2"</code></td><td><code>RidgeCV</code></td></tr><tr><td>L1, sum of absolute weights</td><td><code>Lasso</code> (coordinate descent), <code>LassoLars</code> (least angle regression)</td><td><code>penalty="l1"</code></td><td><code>LassoCV</code></td></tr><tr><td>Both</td><td><code>ElasticNet</code></td><td><code>penalty="elasticnet"</code></td><td><code>ElasticNetCV</code></td></tr></table></div>
+<p>Elastic net mixes them: <b>(1 − l1_ratio) × L2 + l1_ratio × L1</b>. With <code>l1_ratio=0.3</code>, L2 carries 0.7 of the weight. All of these support <code>fit</code>, <code>predict</code> and <code>score</code> like any other linear model.</p>
+<p class="note"><b>Slide check.</b> The slides call <code>Ridge</code> and <code>SGDRegressor(penalty="l2")</code> equivalent. They fit the same kind of model, but the same <code>alpha</code> is not the same strength: <code>Ridge</code> adds up the errors while SGD averages them, so <code>Ridge(alpha=n_rows * a)</code> matches SGD with <code>alpha=a</code>.</p>
+<h3>Choosing alpha</h3>
+<p>Either use a <code>CV</code> estimator, or run a grid or random search over <code>Ridge</code>, <code>Lasso</code> or <code>SGDRegressor</code>. For <code>RidgeCV</code>: <code>alphas</code> is the list to try (larger means stronger); <code>cv=None</code> uses a fast leave-one-out, an integer sets the number of folds, and you can also pass a splitter or your own (train, test) index pairs. The chosen value is in <code>alpha_</code>, next to <code>coef_</code> and <code>intercept_</code>.</p>
+<pre><code>from sklearn.linear_model import RidgeCV, LassoCV, ElasticNetCV
+
+ridge = RidgeCV(alphas=[0.001, 0.1, 1, 10]).fit(X_train, y_train_num)
+ridge.alpha_                                          # the winner
+LassoCV(cv=5).fit(X_train, y_train_num).alpha_
+ElasticNetCV(l1_ratio=0.3, cv=5).fit(X_train, y_train_num).alpha_</code></pre>
+<p class="note"><b>Slide check.</b> A slide says the chosen value is in <code>alphas</code>; it is <code>alpha_</code>. Stratified folds apply to classifiers such as <code>RidgeClassifierCV</code>, not to <code>RidgeCV</code>.</p>
+<h3>On top of polynomial features</h3>
+<pre><code>from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.linear_model import Ridge, Lasso, SGDRegressor
+
+for reg in (Ridge(alpha=1e-3), Lasso(alpha=1e-3),
+            SGDRegressor(penalty=&quot;elasticnet&quot;, l1_ratio=0.3, random_state=0)):
+    Pipeline([(&quot;polynomial_transform&quot;, PolynomialFeatures(degree=2)),
+              (&quot;model&quot;, reg)]).fit(X_train, y_train_num)</code></pre></details>
 </section><section class="topic" id="tune">
 <div class="head"><span class="num">4.5</span><h2>Hyperparameter tuning</h2><span class="badge">every model</span></div>
 <p class="big">The model learns its parameters. You choose its hyperparameters, and tuning is how you choose well.</p><p class="analogy">An oven learns nothing about your cake. You pick the temperature and time, bake, taste and adjust. Tuning is that loop, with cross-validation doing the tasting.</p>
@@ -306,6 +455,32 @@ print(search.best_params_, search.best_score_)
 
 RandomizedSearchCV(KNeighborsClassifier(), grid, n_iter=5, cv=5,
                    random_state=0).fit(X_train, y_train)</code></pre></details>
+<details class="code deep"><summary>From the course slides: the five-step recipe, search options and shortcuts</summary><p>A <b>hyperparameter</b> is not learned during <code>fit</code>; you pass it to the constructor, like <code>degree</code> or the learning rate. Pick the values with the best cross-validation score. A search has five ingredients: an estimator, a parameter space, a way of choosing candidates, a cross-validation scheme and a score.</p>
+<h3>The recipe</h3>
+<ol><li>Split into training, validation and test sets.</li><li>For each combination of values, train a model on the training set. This makes many models.</li><li>Score each on the validation set and keep the best values.</li><li>Retrain with those values on training + validation together.</li><li>Score once on the test set, which played no part until now.</li></ol>
+<p>With <code>GridSearchCV</code> and <code>RandomizedSearchCV</code>, cross-validation does steps 2 and 3, and <code>refit=True</code> (the default) does step 4. So give <code>fit</code> everything except the test set.</p>
+<h3>Grid or randomised?</h3>
+<div class="scroll"><table><tr><th></th><th>Grid search</th><th>Randomised search</th></tr><tr><td>You give</td><td>Exact values for each parameter</td><td>Values or distributions to sample from</td></tr><tr><td>Budget</td><td>Grows with every parameter and value added</td><td><code>n_iter</code> candidates, however many parameters there are</td></tr></table></div>
+<pre><code>from scipy import stats
+from sklearn.model_selection import GridSearchCV, RandomizedSearchCV
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+from sklearn.linear_model import SGDRegressor
+
+# which polynomial degree? address a step&#x27;s setting as step__name
+pipe = Pipeline([(&quot;poly&quot;, PolynomialFeatures()), (&quot;scale&quot;, StandardScaler()),
+                 (&quot;sgd&quot;, SGDRegressor(random_state=0))])
+grid = GridSearchCV(pipe, {&quot;poly__degree&quot;: [2, 3, 4, 5]}, cv=5,
+                    scoring=&quot;neg_mean_squared_error&quot;,
+                    return_train_score=True, n_jobs=-1).fit(X_train, y_train_num)
+
+# sample from distributions
+space = {&quot;average&quot;: [True, False],
+         &quot;l1_ratio&quot;: stats.uniform(0, 1),
+         &quot;alpha&quot;: stats.loguniform(1e-4, 1)}
+RandomizedSearchCV(SGDRegressor(penalty=&quot;elasticnet&quot;, random_state=0), space,
+                   n_iter=20, cv=5, random_state=0).fit(X_train, y_train_num)</code></pre>
+<ul><li><code>n_jobs=-1</code> runs the fits in parallel on all cores.</li><li><code>error_score</code> is what a failed fit scores. The default, <code>np.nan</code>, warns and carries on; <code>0</code> scores it as zero; <code>"raise"</code> stops the search.</li><li><code>RidgeCV</code>, <code>LassoCV</code> and <code>ElasticNetCV</code> try a whole range of alpha almost as cheaply as one value.</li></ul></details>
 </section><section class="topic" id="multi">
 <div class="head"><span class="num">4.6</span><h2>Multi-learning: more than one answer</h2><span class="badge">shape of the answer</span></div>
 <p class="big">Sometimes there are many possible groups, many tags at once, or several things to predict together.</p><p class="analogy">Ask about one film. “Which language?” has exactly one answer. “Which genres?” can have several. “What rating, how long, which age band?” is several questions at once.</p>
@@ -342,6 +517,14 @@ ClassifierChain(base).fit(X_train, Y_train_tags)</code></pre></details>
 
 GaussianNB().fit(X_train, y_train)
 MultinomialNB(alpha=1.0).fit(X_train_counts, y_train)</code></pre></details>
+<details class="code deep"><summary>From the course slides: the independence assumption and all five classes</summary><p>Naive Bayes applies Bayes' theorem and assumes the features are independent once the class is known: <b>P(xᵢ | y, all other features) = P(xᵢ | y)</b>. That is why it is so fast to train and to use.</p>
+<div class="scroll"><table><tr><th>Your features are…</th><th>Class</th></tr><tr><td>Numbers, measured on a continuous scale</td><td><code>GaussianNB</code></td></tr><tr><td>Counts, as in text (multinomial)</td><td><code>MultinomialNB</code></td></tr><tr><td>Counts, with imbalanced classes. Often clearly better than <code>MultinomialNB</code> on text</td><td><code>ComplementNB</code></td></tr><tr><td>Yes/no flags (multivariate Bernoulli)</td><td><code>BernoulliNB</code></td></tr><tr><td>Categories, each feature with its own categorical distribution</td><td><code>CategoricalNB</code> (encode as 0, 1, 2… first)</td></tr></table></div>
+<p>All live in <code>sklearn.naive_bayes</code> and use <code>fit</code> and <code>predict</code>.</p>
+<pre><code>from sklearn.naive_bayes import BernoulliNB, CategoricalNB, ComplementNB
+
+ComplementNB().fit(X_train_counts, y_train)
+BernoulliNB().fit(X_train &gt; 0, y_train)
+CategoricalNB().fit((X_train &gt; 0).astype(int), y_train)</code></pre></details>
 </section><section class="topic" id="knn">
 <div class="head"><span class="num">4.8</span><h2>K nearest neighbours</h2><span class="badge">numbers and groups</span></div>
 <p class="big">To answer for a new point, look at the k most similar examples and copy them.</p><p class="analogy">New in town and choosing a restaurant? Ask the few neighbours whose taste is closest to yours. They vote on a choice, or you average their ratings.</p>
@@ -354,6 +537,20 @@ MultinomialNB(alpha=1.0).fit(X_train_counts, y_train)</code></pre></details>
 
 KNeighborsClassifier(n_neighbors=5, weights=&quot;distance&quot;).fit(X_train, y_train)
 KNeighborsRegressor(n_neighbors=5).fit(X_train, y_train_num)</code></pre></details>
+<details class="code deep"><summary>From the course slides: every parameter, and neighbours within a radius</summary><p>This is <b>instance-based</b> (non-generalising) learning: no model is built, the training rows are stored, and each new point is decided by a majority vote of its neighbours.</p>
+<div class="scroll"><table><tr><th></th><th><code>KNeighborsClassifier</code></th><th><code>RadiusNeighborsClassifier</code></th></tr><tr><td>Neighbours are</td><td>The k closest (<code>n_neighbors</code>, default 5)</td><td>All within distance r (<code>radius</code>, default 1.0)</td></tr><tr><td>Use it</td><td>Most of the time; the best k depends on the data</td><td>When data is unevenly sampled: sparse areas get fewer voters</td></tr></table></div>
+<div class="scroll"><table><tr><th>Setting (both classes)</th><th>Default</th><th>Choices</th></tr><tr><td><code>weights</code></td><td><code>"uniform"</code></td><td><code>"distance"</code> (weight = 1 / distance), or your own function of the distance array.</td></tr><tr><td><code>algorithm</code></td><td><code>"auto"</code></td><td><code>"ball_tree"</code>, <code>"kd_tree"</code>, <code>"brute"</code> (check every row). <code>auto</code> picks from the data.</td></tr><tr><td><code>leaf_size</code></td><td>30</td><td>For the trees: affects build and query speed, and memory.</td></tr><tr><td><code>metric</code></td><td><code>"minkowski"</code></td><td><code>"euclidean"</code>, <code>"manhattan"</code>, <code>"chebyshev"</code>, <code>"seuclidean"</code>, <code>"mahalanobis"</code>, or a function.</td></tr><tr><td><code>p</code></td><td>2</td><td>Power in Minkowski distance: 1 is Manhattan, 2 is Euclidean.</td></tr></table></div>
+<pre><code>import numpy as np
+from sklearn.neighbors import KNeighborsClassifier, RadiusNeighborsClassifier
+
+# your own weights: take distances, return an array of the same shape
+def fade(distances):
+    return np.exp(-distances)          # nearer counts for more
+
+KNeighborsClassifier(n_neighbors=3, weights=fade).fit(X_train, y_train).score(X_test, y_test)
+RadiusNeighborsClassifier(radius=3.0, outlier_label=&quot;most_frequent&quot;).fit(X_train, y_train).predict(X_test)</code></pre>
+<p>A point with no neighbour inside the radius raises an error unless you set <code>outlier_label</code>.</p>
+<p class="note"><b>Slide check.</b> The slide's example weight function returns the distances themselves, which gives <i>farther</i> neighbours more say. Return something that shrinks with distance. <code>"wminkowski"</code> has been removed: use <code>"minkowski"</code> with <code>metric_params={"w": ...}</code>.</p></details>
 </section><section class="topic" id="svm">
 <div class="head"><span class="num">4.9</span><h2>Support vector machines</h2><span class="badge">numbers and groups</span></div>
 <p class="big">Separate groups with the widest possible street. Only the points on its edges or inside it shape the road.</p><p class="analogy">Draw a road between two villages so it stays as far from both as possible. Houses far from the road could move and nothing would change. The ones that matter are the <b>support vectors</b>. When no straight road works, a <b>kernel</b> looks at the map from another angle.</p>
@@ -370,6 +567,29 @@ from sklearn.svm import SVC, SVR
 
 make_pipeline(StandardScaler(), SVC(kernel=&quot;rbf&quot;, C=1.0, gamma=&quot;scale&quot;)).fit(X_train, y_train)
 make_pipeline(StandardScaler(), SVR(kernel=&quot;rbf&quot;)).fit(X_train, y_train_num)</code></pre></details>
+<details class="code deep"><summary>From the course slides: SVC, NuSVC, LinearSVC and their settings</summary><p>An SVM builds a separating hyperplane (or several), and can be used for classification, regression and outlier detection. <code>X</code> has shape (rows, features); the labels <code>y</code> may be strings or integers.</p>
+<div class="scroll"><table><tr><th>Class</th><th>Built on</th><th>Notes</th></tr><tr><td><code>SVC</code></td><td>libsvm</td><td>Kernels; strength set by <code>C</code>.</td></tr><tr><td><code>NuSVC</code></td><td>libsvm</td><td>The same idea; strength set by <code>nu</code> instead of <code>C</code>.</td></tr><tr><td><code>LinearSVC</code></td><td>liblinear</td><td>Linear only. Faster, scales better to many rows, takes dense or sparse input.</td></tr></table></div>
+<h3>SVC settings</h3>
+<div class="scroll"><table><tr><th>Setting</th><th>Default</th><th>Meaning</th></tr><tr><td><code>C</code></td><td>1.0</td><td>Must be positive. Regularisation strength is <i>inversely</i> proportional to it (squared L2 penalty).</td></tr><tr><td><code>kernel</code></td><td><code>"rbf"</code></td><td><code>"linear"</code>, <code>"poly"</code>, <code>"sigmoid"</code>, <code>"precomputed"</code>, or a function that builds the kernel matrix.</td></tr><tr><td><code>degree</code></td><td>3</td><td>For <code>poly</code>.</td></tr><tr><td><code>gamma</code></td><td><code>"scale"</code></td><td>For <code>rbf</code>, <code>poly</code>, <code>sigmoid</code>. <code>scale</code> = 1 / (features × X.var()); <code>auto</code> = 1 / features; or a number.</td></tr><tr><td><code>coef0</code></td><td>0.0</td><td>Constant term in the <code>poly</code> and <code>sigmoid</code> kernels.</td></tr></table></div>
+<p>After fitting, <code>support_</code> gives the row numbers of the support vectors, <code>support_vectors_</code> the rows themselves, and <code>n_support_</code> how many each class has.</p>
+<h3>NuSVC</h3>
+<p><code>nu</code> lies in (0, 1], default 0.5. It is an upper bound on the fraction of margin errors and a lower bound on the fraction of support vectors. The other settings match <code>SVC</code>.</p>
+<h3>LinearSVC</h3>
+<div class="scroll"><table><tr><th>Setting</th><th>Default</th><th>Notes</th></tr><tr><td><code>penalty</code></td><td><code>"l2"</code></td><td><code>"l1"</code> gives a sparse <code>coef_</code>.</td></tr><tr><td><code>loss</code></td><td><code>"squared_hinge"</code></td><td><code>"hinge"</code> is the standard SVM loss. <code>l1</code> with <code>hinge</code> is not supported.</td></tr><tr><td><code>dual</code></td><td><code>"auto"</code></td><td>Solve the dual or the primal problem. With more rows than features, the primal (<code>False</code>) is preferred.</td></tr><tr><td><code>C</code>, <code>fit_intercept</code></td><td>1.0, <code>True</code></td><td>Regularisation; whether to learn an intercept.</td></tr></table></div>
+<h3>More than two classes</h3>
+<p><code>SVC</code> and <code>NuSVC</code> train <b>one-vs-one</b>. <code>decision_function_shape</code> (<code>"ovr"</code> by default, or <code>"ovo"</code>) changes only the shape of <code>decision_function</code>'s output. <code>LinearSVC</code> trains <b>one-vs-rest</b>, or <code>multi_class="crammer_singer"</code>.</p>
+<div class="scroll"><table><tr><th>Strengths</th><th>Weaknesses</th></tr><tr><td>Work well with many features, even more features than rows.</td><td>No probabilities directly; getting them needs an extra, costly cross-validation.</td></tr><tr><td>Keep only the support vectors, so they are memory-light.</td><td>With far more features than rows, choose the kernel and <code>C</code> carefully to avoid overfitting.</td></tr><tr><td>Different kernels can be plugged in.</td><td>Kernel versions slow down as rows grow.</td></tr></table></div>
+<pre><code>from sklearn.svm import SVC, NuSVC, LinearSVC
+from sklearn.calibration import CalibratedClassifierCV
+
+clf = SVC().fit(X_train, y_train)
+clf.support_, clf.support_vectors_, clf.n_support_
+NuSVC(nu=0.5).fit(X_train, y_train)
+LinearSVC(penalty=&quot;l1&quot;, dual=False).fit(X_train, y_train).coef_
+
+# probabilities
+CalibratedClassifierCV(SVC(), ensemble=False).fit(X_train, y_train).predict_proba(X_test)</code></pre>
+<p class="note"><b>Slide check.</b> <code>SVC(probability=True)</code> is deprecated since scikit-learn 1.9; wrap the model in <code>CalibratedClassifierCV</code> as above.</p></details>
 </section><section class="topic" id="tree">
 <div class="head"><span class="num">4.10</span><h2>Decision trees</h2><span class="badge">numbers and groups</span></div>
 <p class="big">Ask one yes/no question at a time until the answer is clear.</p><p class="analogy">It is the game of twenty questions. The tree picks the question that sorts the examples most cleanly, then repeats inside each branch.</p>
@@ -384,6 +604,30 @@ make_pipeline(StandardScaler(), SVR(kernel=&quot;rbf&quot;)).fit(X_train, y_trai
 tree = DecisionTreeClassifier(max_depth=3, random_state=0).fit(X_train, y_train)
 print(export_text(tree))
 DecisionTreeRegressor(max_depth=3).fit(X_train, y_train_num)</code></pre></details>
+<details class="code deep"><summary>From the course slides: tree algorithms, parameters, plotting and pruning</summary><p>Decision trees are <b>non-parametric</b> supervised models, for classification and regression, that predict using rules learned from the features.</p>
+<div class="scroll"><table><tr><th>Algorithm</th><th>What sets it apart</th></tr><tr><td>ID3</td><td>Iterative Dichotomiser 3; grows a multiway tree.</td></tr><tr><td>C4.5</td><td>Successor to ID3; turns the trained tree into if-then rules.</td></tr><tr><td>C5.0</td><td>Quinlan's later, proprietary version; less memory, smaller rule sets.</td></tr><tr><td>CART</td><td>Classification And Regression Trees; handles numeric targets, no rule sets. scikit-learn uses an optimised form of this.</td></tr></table></div>
+<p class="note"><b>Slide check.</b> The slides say scikit-learn trees do not support categorical features. Since version 1.10 they do, through <code>categorical_features</code> (binary classification and single-output regression, up to 255 categories per feature).</p>
+<h3>Parameters</h3>
+<p><code>DecisionTreeClassifier</code> and <code>DecisionTreeRegressor</code> share these; they differ in <code>criterion</code>, the measure of a good split.</p>
+<div class="scroll"><table><tr><th>Setting</th><th>Default</th><th>Meaning</th></tr><tr><td><code>splitter</code></td><td><code>"best"</code></td><td>Or <code>"random"</code>: how the split at each node is chosen.</td></tr><tr><td><code>max_depth</code></td><td><code>None</code></td><td><code>None</code> grows until every leaf is pure or too small to split.</td></tr><tr><td><code>min_samples_split</code></td><td>2</td><td>Rows needed to split a node. A fraction means that share of the rows.</td></tr><tr><td><code>min_samples_leaf</code></td><td>1</td><td>Rows every leaf must keep. Integer or fraction.</td></tr><tr><td><code>criterion</code> (classifier)</td><td><code>"gini"</code></td><td><code>"entropy"</code> or <code>"log_loss"</code>.</td></tr><tr><td><code>criterion</code> (regressor)</td><td><code>"squared_error"</code></td><td><code>"absolute_error"</code>, <code>"poisson"</code>. <code>"friedman_mse"</code> is deprecated (same as squared error).</td></tr></table></div>
+<h3>Drawing the tree</h3>
+<p><code>sklearn.tree.plot_tree</code> takes the fitted tree, <code>max_depth</code> (how much to draw), <code>feature_names</code>, <code>class_names</code> (in ascending label order) and <code>label</code> (where to show the text labels, default <code>"all"</code>). Needs matplotlib.</p>
+<pre><code>from sklearn.tree import DecisionTreeClassifier, plot_tree
+
+tree = DecisionTreeClassifier(max_depth=3, random_state=0).fit(X_train, y_train)
+plot_tree(tree, max_depth=3, feature_names=[&quot;a&quot;, &quot;b&quot;, &quot;c&quot;, &quot;d&quot;, &quot;e&quot;],
+          class_names=[&quot;no&quot;, &quot;yes&quot;], filled=True)</code></pre>
+<h3>Pruning, before and after</h3>
+<ul><li><b>Pre-pruning:</b> limit growth with <code>max_depth</code>, <code>min_samples_split</code>, <code>min_samples_leaf</code>, chosen by a search such as <code>GridSearchCV</code>.</li><li><b>Post-pruning:</b> grow the tree freely, then cut back with minimal cost-complexity pruning, controlled by <code>ccp_alpha</code>.</li></ul>
+<pre><code>from sklearn.model_selection import GridSearchCV
+from sklearn.tree import DecisionTreeClassifier
+
+full = DecisionTreeClassifier(random_state=0)
+alphas = full.cost_complexity_pruning_path(X_train, y_train).ccp_alphas
+search = GridSearchCV(full, {&quot;ccp_alpha&quot;: alphas}, cv=5).fit(X_train, y_train)
+print(search.best_params_)</code></pre>
+<h3>Practical tips</h3>
+<ul><li>Trees overfit when features are many and rows are few. Check that ratio.</li><li>Reduce dimensions first (PCA or feature selection) to give the tree a better chance of finding useful splits.</li><li>Start by drawing a tree with <code>max_depth=3</code> to see how it fits, then go deeper.</li><li>Balance the classes before training, or the tree leans toward the common one.</li><li><code>min_samples_split</code> / <code>min_samples_leaf</code> make several rows back every decision. Too small overfits; too large stops it learning.</li></ul></details>
 </section><section class="topic" id="bag">
 <div class="head"><span class="num">4.11</span><h2>Voting, bagging and random forest</h2><span class="badge">numbers and groups</span></div>
 <p class="big">Many imperfect models that make different mistakes can beat one clever model.</p><p class="analogy">A panel of judges. <b>Voting</b> asks different kinds of judges. <b>Bagging</b> asks the same kind of judge, each shown a different sample of the evidence. A <b>random forest</b> is bagged trees that may also only ask about some inputs at each step.</p>
@@ -412,6 +656,27 @@ VotingClassifier([(&quot;lr&quot;, LogisticRegression()), (&quot;nb&quot;, Gauss
 BaggingClassifier(DecisionTreeClassifier(), n_estimators=50).fit(X_train, y_train)
 RandomForestClassifier(n_estimators=200, oob_score=True,
                        random_state=0).fit(X_train, y_train)</code></pre></details>
+<details class="code deep"><summary>From the course slides: voting, bagging and random forest parameters</summary><h3>Voting</h3>
+<p><code>VotingClassifier</code> and <code>VotingRegressor</code> take <code>estimators</code> (a list of (name, model) pairs) and <code>weights</code>, and offer <code>fit</code>, <code>predict</code>, <code>transform</code> / <code>fit_transform</code> and <code>score</code>. The classifier also takes <code>voting="hard"</code> (default) or <code>"soft"</code>.</p>
+<h3>Bagging</h3>
+<p><code>BaggingClassifier</code> and <code>BaggingRegressor</code> fit one base model on each of many random subsets.</p>
+<div class="scroll"><table><tr><th>Setting</th><th>Default</th><th>Meaning</th></tr><tr><td><code>estimator</code></td><td>a decision tree</td><td>The base model. (Formerly <code>base_estimator</code>.)</td></tr><tr><td><code>n_estimators</code></td><td>10</td><td>How many base models.</td></tr><tr><td><code>max_samples</code></td><td><code>None</code> (all rows)</td><td>Rows drawn for each model. A count, or a fraction.</td></tr><tr><td><code>max_features</code></td><td>1.0</td><td>Features given to each model, drawn without replacement by default.</td></tr><tr><td><code>bootstrap</code></td><td><code>True</code></td><td>Draw rows with replacement.</td></tr><tr><td><code>bootstrap_features</code></td><td><code>False</code></td><td>Draw features with replacement.</td></tr><tr><td><code>oob_score</code></td><td><code>False</code></td><td>Estimate the generalisation score on out-of-bag rows. Needs <code>bootstrap=True</code>.</td></tr></table></div>
+<h3>Random forest</h3>
+<p><code>RandomForestClassifier</code> and <code>RandomForestRegressor</code> take two kinds of settings. The bagging ones: <code>n_estimators</code> (100), <code>bootstrap</code> (<code>False</code> gives every tree the whole dataset), <code>oob_score</code>, <code>max_samples</code> (<code>None</code> = as many as there are rows, or a count, or a fraction from 0 to 1) and <code>random_state</code>.</p>
+<div class="scroll"><table><tr><th><code>max_features</code> (tried at each split)</th><th>Features considered</th></tr><tr><td>an integer</td><td>that many</td></tr><tr><td>a fraction</td><td>that share of the features</td></tr><tr><td><code>"sqrt"</code> (classifier default)</td><td>√features</td></tr><tr><td><code>"log2"</code></td><td>log₂(features)</td></tr><tr><td><code>None</code>, or 1.0 (regressor default)</td><td>all of them</td></tr></table></div>
+<p>The tree ones: <code>criterion</code> (<code>gini</code> / <code>squared_error</code>), <code>max_depth</code>, <code>min_samples_split</code>, <code>min_impurity_decrease</code> (split only if impurity falls by at least this much) and <code>ccp_alpha</code> (pruning).</p>
+<p>A fitted forest has <code>estimators_</code> (the trees) and <code>feature_importances_</code>, and offers <code>predict</code>, <code>decision_path</code> and, for classification, <code>predict_proba</code> and <code>predict_log_proba</code>.</p>
+<pre><code>from sklearn.ensemble import VotingRegressor, BaggingRegressor, RandomForestClassifier
+from sklearn.linear_model import LinearRegression
+from sklearn.tree import DecisionTreeRegressor
+
+VotingRegressor([(&quot;lin&quot;, LinearRegression()), (&quot;tree&quot;, DecisionTreeRegressor(max_depth=3))],
+                weights=[2, 1]).fit(X_train, y_train_num)
+BaggingRegressor(n_estimators=50, oob_score=True, random_state=0).fit(X_train, y_train_num).oob_score_
+
+rf = RandomForestClassifier(oob_score=True, random_state=0).fit(X_train, y_train)
+rf.oob_score_, rf.feature_importances_, len(rf.estimators_)</code></pre>
+<p class="note"><b>Slide check.</b> The default number of trees in a random forest is 100 for both tasks (not 10 for classification), <code>max_features="auto"</code> has been removed, and the voting classes take <code>estimators</code>, not <code>base_estimator</code>.</p></details>
 </section><section class="topic" id="boost">
 <div class="head"><span class="num">4.12</span><h2>Boosting: AdaBoost and gradient boosting</h2><span class="badge">numbers and groups</span></div>
 <p class="big">Build small models one after another, each working on what the earlier ones got wrong.</p><p class="analogy">Revising for an exam: after each practice paper you spend the next session on your mistakes. <b>AdaBoost</b> gives missed examples more weight. <b>Gradient boosting</b> trains the next model on the remaining errors.</p>
@@ -429,6 +694,21 @@ AdaBoostClassifier(n_estimators=100, learning_rate=0.5).fit(X_train, y_train)
 GradientBoostingClassifier(n_estimators=100, learning_rate=0.1).fit(X_train, y_train)
 GradientBoostingRegressor(max_depth=2).fit(X_train, y_train_num)
 HistGradientBoostingClassifier().fit(X_train, y_train)</code></pre></details>
+<details class="code deep"><summary>From the course slides: AdaBoost and gradient boosting settings, and XGBoost</summary><h3>AdaBoost</h3>
+<div class="scroll"><table><tr><th>Setting</th><th><code>AdaBoostClassifier</code></th><th><code>AdaBoostRegressor</code></th></tr><tr><td><code>estimator</code> (formerly <code>base_estimator</code>)</td><td>tree of depth 1</td><td>tree of depth 3</td></tr><tr><td><code>n_estimators</code> (most rounds)</td><td>50</td><td>50</td></tr><tr><td><code>learning_rate</code> (weight of each model)</td><td>1.0</td><td>1.0</td></tr></table></div>
+<p>A higher <code>learning_rate</code> lets each model contribute more, so it trades off against <code>n_estimators</code>. The main things to tune are <code>n_estimators</code> and the complexity of the base model (<code>max_depth</code>, <code>min_samples_split</code>).</p>
+<p>After fitting: <code>estimator_</code> (the base model), <code>estimators_</code> (all fitted ones), <code>estimator_weights_</code> and <code>estimator_errors_</code> (each one's weight and error).</p>
+<h3>Gradient boosting</h3>
+<p><code>GradientBoostingClassifier</code> (binary and multiclass) and <code>GradientBoostingRegressor</code>. The two settings that matter most are <code>n_estimators</code> (100) and <code>learning_rate</code> (0.1).</p>
+<pre><code>from sklearn.ensemble import AdaBoostClassifier
+
+ada = AdaBoostClassifier(random_state=0).fit(X_train, y_train)
+ada.estimator_, len(ada.estimators_), ada.estimator_weights_[:3], ada.estimator_errors_[:3]</code></pre>
+<h3>XGBoost</h3>
+<p>The course demonstrates XGBoost in a Colab notebook. It is a separate library (<code>pip install xgboost</code>), a fast, regularised form of gradient boosting whose classes work like scikit-learn ones.</p>
+<pre><code>from xgboost import XGBClassifier
+
+XGBClassifier(n_estimators=100, learning_rate=0.1, max_depth=3).fit(X_train, y_train).predict(X_test)</code></pre></details>
 </section><section class="topic" id="mlp">
 <div class="head"><span class="num">4.13</span><h2>Neural networks: the multi-layer perceptron</h2><span class="badge">numbers and groups</span></div>
 <p class="big">Stack layers of weighted sums with a bend after each one, and the model builds its own features.</p><p class="analogy">A team in a relay. The first layer spots simple patterns, the next combines them, and the last gives the answer. Learning passes the error backwards so every connection knows which way to adjust.</p>
@@ -448,6 +728,20 @@ make_pipeline(StandardScaler(), MLPClassifier(hidden_layer_sizes=(16, 8),
               activation=&quot;relu&quot;, max_iter=2000, random_state=0)).fit(X_train, y_train)
 make_pipeline(StandardScaler(), MLPRegressor(max_iter=2000,
               random_state=0)).fit(X_train, y_train_num)</code></pre></details>
+<details class="code deep"><summary>From the course slides: MLPClassifier and MLPRegressor settings</summary><p>A multi-layer perceptron learns a non-linear function. <code>MLPClassifier</code> handles multiclass (softmax output) and multilabel problems; <code>MLPRegressor</code> handles single and multi-output regression. <code>X</code> is (rows, features), <code>y</code> is (rows,) or (rows, outputs).</p>
+<div class="scroll"><table><tr><th></th><th><code>MLPClassifier</code></th><th><code>MLPRegressor</code></th></tr><tr><td>Output layer</td><td>logistic or softmax</td><td>no activation</td></tr><tr><td>Loss</td><td>cross-entropy (log loss) only</td><td>squared error by default</td></tr><tr><td><code>predict</code> gives</td><td>labels (also <code>predict_proba</code>)</td><td>numbers</td></tr><tr><td><code>score</code> gives</td><td>accuracy</td><td>R²</td></tr></table></div>
+<h3>Settings (shared by both)</h3>
+<div class="scroll"><table><tr><th>Setting</th><th>Default</th><th>Meaning</th></tr><tr><td><code>hidden_layer_sizes</code></td><td>(100,)</td><td>One entry per hidden layer: <code>(15, 10, 5)</code> is three layers with 15, 10 and 5 neurons.</td></tr><tr><td><code>activation</code></td><td><code>"relu"</code></td><td><code>relu</code> max(0, x); <code>tanh</code>; <code>logistic</code> 1 / (1 + e⁻ˣ); <code>identity</code> x (no bend).</td></tr><tr><td><code>alpha</code></td><td>0.0001</td><td>L2 penalty strength.</td></tr><tr><td><code>solver</code></td><td><code>"adam"</code></td><td>Or <code>"sgd"</code>, or <code>"lbfgs"</code> (no mini-batches).</td></tr><tr><td><code>batch_size</code></td><td><code>"auto"</code></td><td>min(200, rows). For <code>sgd</code> and <code>adam</code>.</td></tr><tr><td><code>learning_rate_init</code></td><td>0.001</td><td>Starting step for <code>sgd</code> and <code>adam</code>.</td></tr><tr><td><code>learning_rate</code></td><td><code>"constant"</code></td><td>Schedule, <code>sgd</code> only: also <code>"invscaling"</code>, <code>"adaptive"</code>.</td></tr><tr><td><code>power_t</code></td><td>0.5</td><td>Exponent for <code>invscaling</code> (<code>sgd</code>).</td></tr><tr><td><code>momentum</code></td><td>0.9</td><td><code>sgd</code> only.</td></tr><tr><td><code>shuffle</code></td><td><code>True</code></td><td>Shuffle rows each iteration (<code>sgd</code>, <code>adam</code>).</td></tr><tr><td><code>max_iter</code></td><td>200</td><td>Most iterations (epochs for <code>sgd</code> and <code>adam</code>).</td></tr></table></div>
+<h3>Looking inside</h3>
+<p><code>coefs_</code> is a list of weight matrices and <code>intercepts_</code> a list of bias vectors, one of each per step between layers (number of layers − 1). Entry i of <code>coefs_</code> connects layer i to layer i+1; entry i of <code>intercepts_</code> is the bias of layer i+1.</p>
+<pre><code>from sklearn.neural_network import MLPClassifier
+
+mlp = MLPClassifier(hidden_layer_sizes=(15, 10, 5), max_iter=2000, random_state=0).fit(X_train, y_train)
+[w.shape for w in mlp.coefs_]        # [(5, 15), (15, 10), (10, 5), (5, 1)]
+[b.shape for b in mlp.intercepts_]   # [(15,), (10,), (5,), (1,)]
+mlp.predict(X_test[:2])
+mlp.predict_proba(X_test[:2])</code></pre>
+<p class="note"><b>Slide check.</b> The slide gives <code>max_iter</code>'s default as 500; it is 200.</p></details>
 </section>
 <section class="topic" id="pick">
 <div class="head"><span class="num">★</span><h2>Which one should I try?</h2></div>
@@ -458,7 +752,7 @@ make_pipeline(StandardScaler(), MLPRegressor(max_iter=2000,
 <section class="topic quiz" id="quiz">
 <div class="head"><span class="num">✓</span><h2>Check yourself</h2></div>
 <div class="lab"><div id="quizBox"></div><div class="stats"><div class="stat"><small>Score</small><b id="score">0</b></div></div></div>
-<p class="note">Coming in later weeks: the parts specific to regression and to classification.</p>
+<p class="note">Weeks 5 and 6 put these methods to work on real data: California house prices, then handwritten digits.</p>
 </section>
 <footer><span>MLP · Week 4 notes</span><a href="#">Back to top ↑</a></footer>
 </main>
@@ -1645,6 +1939,12 @@ const pct = v => Math.round(v * 100) + "%";
     text("score", `${right} / ${done}` + (done === Q.length ? " · finished" : ""));
   });
 })();
+
+$("#deepAll").addEventListener("click", e => {
+  const all = $$("details.deep"), open = all.some(d => !d.open);
+  all.forEach(d => d.open = open);
+  e.target.textContent = (open ? "Close" : "Open") + " all course-slide panels";
+});
 
 redrawAll();
 if (document.fonts) document.fonts.ready.then(redrawAll);
