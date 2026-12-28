@@ -161,8 +161,21 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body)}
 /* ---------- previous and next, when there is no chapter ending ---------- */
 .bk-pager:empty{display:none}
 
+/* ---------- the credit, last thing on every page ---------- */
+.bk-made{position:relative;background:var(--code-bg);color:#fff;font:500 16px/1.4 var(--f-body);overflow:hidden}
+.bk-made-in{max-width:1240px;margin:0 auto;padding:16px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.bk-made span{font:600 18px/1.3 var(--f-display);color:#fff}
+.bk-made a{position:relative;z-index:1;display:block;font:600 40px/1.2 var(--f-display);color:#fff;text-decoration:none}
+.bk-made a.on{color:transparent;font-size:0;line-height:0}
+.bk-made a::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:2px;border-radius:1px;background:#FCFA70;transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.16,1,.3,1)}
+.bk-made a:hover::after,.bk-made a:focus-visible::after{transform:none}
+.bk-made a:focus-visible{outline:3px solid #FCFA70;outline-offset:6px;border-radius:6px}
+.bk-made canvas{display:block;position:absolute;left:0;top:0;max-width:none;pointer-events:none}
+.bk-made small{margin-left:auto;font-size:15px;color:rgba(255,255,255,.78)}
+@media (max-width:700px){.bk-made-in{padding:18px 16px;row-gap:10px}.bk-made small{margin-left:0;width:100%}}
+
 @media (prefers-reduced-motion:reduce){
   @view-transition{navigation:none}
   .bk-stop,.bk-tip,.bk-sheet,.bk-weeks a{transition:none;animation:none!important}
 }
-@media print{.bk-bar,.bk-pager,.bk-sheet{display:none}}
+@media print{.bk-bar,.bk-pager,.bk-sheet,.bk-made{display:none}}

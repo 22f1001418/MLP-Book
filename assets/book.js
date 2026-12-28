@@ -148,6 +148,60 @@
     teachBtn.addEventListener('click', function () { teach(!body.classList.contains('teach')); });
     teach(load('mlp-teach') === '1');
   }
+  /* ---------- the credit, last thing on every page: random points that converge into a name ---------- */
+  function credit() {
+    var box = document.createElement('div');
+    box.className = 'bk-made'; box.setAttribute('role', 'contentinfo');
+    box.innerHTML = '<div class="bk-made-in"><span>Made by your MLP TA,</span><a href="https://kshitij-this-side.vercel.app/" target="_blank" rel="noopener">Kshitij<canvas aria-hidden="true"></canvas></a>' +
+      '<small>Started from random points. Converged eventually.</small></div>';
+    body.appendChild(box);
+    var a = box.querySelector('a'), cv = a.querySelector('canvas'), g = cv.getContext('2d'), text = 'Kshitij', S = 58, STEP = 2.1, PAD = 26;
+    var still = matchMedia('(prefers-reduced-motion:reduce)').matches, pts = [], W, H, raf = 0, seen = false, mx = -1e4, my = -1e4;
+    function build() {
+      var c = document.createElement('canvas'), t = c.getContext('2d', { willReadFrequently: true }), Z = 4, d = Math.max(2, Math.min(3, devicePixelRatio || 1));
+      var face = function () { t.setTransform(Z, 0, 0, Z, 0, 0); t.font = '600 ' + S + 'px Fraunces, Georgia, serif'; t.fontKerning = 'none'; t.lineWidth = 1; t.lineJoin = 'round'; };
+      face(); var m = t.measureText(text), left = m.actualBoundingBoxLeft + 1, top = m.actualBoundingBoxAscent + 1, w = Math.ceil(left + m.actualBoundingBoxRight + 1), h = Math.ceil(top + m.actualBoundingBoxDescent + 1);
+      var high = top - t.measureText('x').actualBoundingBoxAscent * 1.12;
+      var dotted = [3, 5, 6].map(function (i) { return [left + t.measureText(text.slice(0, i)).width, left + t.measureText(text.slice(0, i + 1)).width]; });   // i, i and j
+      c.width = w * Z; c.height = h * Z; face(); t.fillText(text, left, top); t.strokeText(text, left, top);
+      var px = t.getImageData(0, 0, c.width, c.height).data;
+      a.style.width = w + 'px'; a.style.height = h + 'px'; W = w + PAD * 2; H = h + PAD * 2;                 // PAD: room for the dots to scatter
+      cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.style.margin = -PAD + 'px'; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
+      for (var y = STEP / 2; y < h; y += STEP) for (var x = STEP / 2; x < w; x += STEP) {
+        if (px[((y * Z | 0) * c.width + (x * Z | 0)) * 4 + 3] < 120) continue;
+        var p = { tx: x + PAD, ty: y + PAD, vx: 0, vy: 0, k: .02 + Math.random() * .035, hot: y < high && dotted.some(function (r) { return x >= r[0] && x <= r[1]; }) };
+        p.x = still ? p.tx : Math.random() * W; p.y = still ? p.ty : Math.random() * H; pts.push(p);
+      }
+      a.classList.add('on'); draw();
+    }
+    function draw() {
+      g.clearRect(0, 0, W, H);
+      ['#fff', '#FCFA70'].forEach(function (c, hot) {
+        g.fillStyle = c; g.beginPath();
+        pts.forEach(function (p) { if (+p.hot === hot) { g.moveTo(p.x + .98, p.y); g.arc(p.x, p.y, .98, 0, 7); } });
+        g.fill();
+      });
+    }
+    function step() {
+      raf = 0; var most = 0;
+      pts.forEach(function (p) {
+        var ax = (p.tx - p.x) * p.k, ay = (p.ty - p.y) * p.k, dx = p.x - mx, dy = p.y - my, q = Math.sqrt(dx * dx + dy * dy) || 1;
+        if (q < 22) { ax += dx / q * (1 - q / 22) * 2; ay += dy / q * (1 - q / 22) * 2; }
+        p.vx = (p.vx + ax) * .78; p.vy = (p.vy + ay) * .78; p.x += p.vx; p.y += p.vy;
+        most = Math.max(most, Math.abs(p.vx) + Math.abs(p.vy));
+      });
+      draw(); if (most > .02) wake();
+    }
+    function wake() { if (!raf && seen && !still) raf = requestAnimationFrame(step); }
+    (document.fonts && document.fonts.load ? document.fonts.load('600 58px Fraunces', text) : Promise.resolve()).catch(function () {}).then(function () {
+      build();
+      new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; wake(); }, { threshold: .6 }).observe(box);
+    });
+    a.addEventListener('pointermove', function (e) { var b = cv.getBoundingClientRect(); mx = e.clientX - b.left; my = e.clientY - b.top; wake(); });
+    a.addEventListener('pointerleave', function () { mx = my = -1e4; wake(); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', credit); else credit();
+
   window.Book = {
     toggleTeach: function () { if (teachBtn) teachBtn.click(); },
     week: here, prev: prev, next: next, href: href, sections: [],
