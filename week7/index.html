@@ -431,6 +431,38 @@ print(cm)
 
 tn, fp, fn, tp = cm.ravel()
 ConfusionMatrixDisplay(cm, display_labels=["On time", "Late"]).plot()</pre></div></div></details>
+<details class="fold"><summary>From the course slides: cats and dogs, a digit detector, two worked matrices</summary><div class="in"><p>In the slides, and in scikit-learn, each <b>row is the actual class</b> and each <b>column the predicted class</b>. So the diagonal holds the correct answers.</p>
+<h3 style="margin-top:18px">Cats and dogs</h3>
+<p>Three cat photos and three dog photos. The model gets two of each right, calls one fluffy cat a dog and one small fluffy dog a cat.</p>
+<div style="overflow-x:auto;margin-bottom:12px"><table><tr><th>actual \ predicted</th><th>cat</th><th>dog</th></tr><tr><td>cat</td><td>2</td><td>1</td></tr><tr><td>dog</td><td>1</td><td>2</td></tr></table></div>
+<h3 style="margin-top:18px">A “is this a 3?” detector on MNIST</h3>
+<p>MNIST has 70,000 handwritten digits, each 28 × 28 pixels, so 784 features. Take “3” as the positive class:</p>
+<div style="overflow-x:auto;margin-bottom:12px"><table><tr><th>Box</th><th>What landed in it (slide example)</th></tr><tr><td>True negative</td><td>a 7, a 1, a 2 and a 4, correctly rejected</td></tr><tr><td>False positive</td><td>an 8 taken for a 3</td></tr><tr><td>False negative</td><td>two 3s that were missed</td></tr><tr><td>True positive</td><td>three 3s that were found</td></tr></table></div>
+<h3 style="margin-top:18px">Ten predictions, counted</h3>
+<div style="overflow-x:auto;margin-bottom:12px"><table><tr><th>actual \ predicted</th><th>0</th><th>1</th></tr><tr><td>0</td><td>4</td><td>2</td></tr><tr><td>1</td><td>1</td><td>3</td></tr></table></div>
+<div class="codebox"><pre>from sklearn.metrics import confusion_matrix
+
+y_true = [0, 0, 0, 1, 1, 0, 0, 1, 0, 1]
+y_pred = [0, 0, 1, 1, 0, 1, 0, 1, 0, 1]
+print(confusion_matrix(y_true, y_pred))
+# [[4 2]
+#  [1 3]]</pre></div>
+<h3 style="margin-top:18px">Three classes, twelve predictions</h3>
+<p>The same counting with one row and one column per class. Seven of the twelve sit on the diagonal.</p>
+<div style="overflow-x:auto;margin-bottom:12px"><table><tr><th>actual \ predicted</th><th>1</th><th>2</th><th>3</th></tr><tr><td>1</td><td>2</td><td>1</td><td>1</td></tr><tr><td>2</td><td>1</td><td>3</td><td>1</td></tr><tr><td>3</td><td>0</td><td>1</td><td>2</td></tr></table></div>
+<div class="codebox"><pre>y_true = [1, 3, 3, 2, 1, 2, 2, 1, 1, 3, 2, 2]
+y_pred = [2, 3, 3, 2, 1, 1, 3, 1, 3, 2, 2, 2]
+print(confusion_matrix(y_true, y_pred))
+# [[2 1 1]
+#  [1 3 1]
+#  [0 1 2]]</pre></div>
+<h3 style="margin-top:18px">Reading a matrix</h3>
+<p><b>“All the dogs were found.”</b> Dogs are class 1 here.</p>
+<div style="overflow-x:auto;margin-bottom:12px"><table><tr><th>actual \ predicted</th><th>0 (cat)</th><th>1 (dog)</th></tr><tr><td>0 (cat)</td><td>0</td><td>4</td></tr><tr><td>1 (dog)</td><td>0</td><td>6</td></tr></table></div>
+<p>Recall for dogs is 1.0, but only because the model says “dog” every time: no cat is ever found, and precision and accuracy are both 0.6.</p>
+<p><b>“It does about as well on either class.”</b></p>
+<div style="overflow-x:auto;margin-bottom:12px"><table><tr><th>actual \ predicted</th><th>0</th><th>1</th></tr><tr><td>0</td><td>254</td><td>241</td></tr><tr><td>1</td><td>246</td><td>259</td></tr></table></div>
+<p>Both classes have a recall of 0.51. Even-handed, yet no better than tossing a coin.</p></div></details>
 </section>
 
 <!-- ================= 3 THRESHOLD ================= -->
@@ -539,6 +571,9 @@ print(precision_score(y_val, y_hat))
 print(recall_score(y_val, y_hat))
 print(f1_score(y_val, y_hat))
 print(fbeta_score(y_val, y_hat, beta=2))        # recall-leaning</pre></div></div></details>
+<details class="fold"><summary>From the course slides: precision, accuracy, recall and F1 worked by hand</summary><div class="in"><p>Each example has its own matrix, class 1 being positive.</p>
+<div style="overflow-x:auto;margin-bottom:12px"><table class="text"><tr><th>Metric</th><th>TN, FP, FN, TP</th><th>Result</th></tr><tr><td>Precision<br>TP / (TP + FP)</td><td>51, 3, 2, 87</td><td>87 / 90 = <b>0.967</b></td></tr><tr><td>Accuracy<br>(TP + TN) / all</td><td>50, 4, 1, 88</td><td>138 / 143 = <b>0.965</b></td></tr><tr><td>Recall<br>TP / (TP + FN)</td><td>51, 3, 6, 83</td><td>83 / 89 = <b>0.933</b></td></tr><tr><td>F1<br>2·TP / (2·TP + FP + FN)</td><td>48, 6, 1, 88</td><td>176 / 183 = <b>0.962</b></td></tr></table></div>
+<p><span class="small">The slides cut the digits off instead of rounding, so they show 0.9666, 0.965, 0.9325 and 0.9617.</span></p></div></details>
 </section>
 
 <!-- ================= 4 ROC PR ================= -->
@@ -660,6 +695,27 @@ PrecisionRecallDisplay.from_predictions(y_test, proba)</pre></div></div></detail
     <div id="mcQs"></div>
   </div>
   <details class="fold"><summary>Reproduce this report in scikit-learn</summary><div class="in"><div class="codebox"><pre id="mcCode"></pre></div></div></details>
+<details class="fold"><summary>From the course slides: a three-class report worked by hand</summary><div class="in"><div style="overflow-x:auto;margin-bottom:12px"><table><tr><th>actual \ predicted</th><th>class 1</th><th>class 2</th><th>class 3</th></tr><tr><td>class 1</td><td>16</td><td>2</td><td>2</td></tr><tr><td>class 2</td><td>2</td><td>15</td><td>3</td></tr><tr><td>class 3</td><td>0</td><td>4</td><td>6</td></tr></table></div>
+<p><b>Accuracy</b> = correct / all = (16 + 15 + 6) / 50 = 37 / 50 = <b>0.74</b>.</p>
+<div style="overflow-x:auto;margin-bottom:12px"><table><tr><th>Class</th><th>Precision (down the column)</th><th>Recall (along the row)</th><th>F1 = 2·TP / (2·TP + FP + FN)</th></tr><tr><td>1</td><td>16 / 18 = 0.89</td><td>16 / 20 = 0.80</td><td>32 / 38 = 0.84</td></tr><tr><td>2</td><td>15 / 21 = 0.71</td><td>15 / 20 = 0.75</td><td>30 / 41 = 0.73</td></tr><tr><td>3</td><td>6 / 11 = 0.55</td><td>6 / 10 = 0.60</td><td>12 / 21 = 0.57</td></tr></table></div>
+<div class="codebox"><pre>import numpy as np
+from sklearn.metrics import classification_report
+
+cm = np.array([[16, 2, 2], [2, 15, 3], [0, 4, 6]])     # rows actual, columns predicted
+rows, cols = np.indices(cm.shape)
+y_true = np.repeat(rows.ravel(), cm.ravel())           # rebuild the 50 labels
+y_pred = np.repeat(cols.ravel(), cm.ravel())
+print(classification_report(y_true, y_pred, target_names=[&quot;class 1&quot;, &quot;class 2&quot;, &quot;class 3&quot;]))</pre></div>
+<pre style="margin:8px 0 12px">              precision    recall  f1-score   support
+
+     class 1       0.89      0.80      0.84        20
+     class 2       0.71      0.75      0.73        20
+     class 3       0.55      0.60      0.57        10
+
+    accuracy                           0.74        50
+   macro avg       0.72      0.72      0.72        50
+weighted avg       0.75      0.74      0.74        50</pre>
+<p><span class="small"><b>Slide check.</b> The class 1 worked example gets F1 = 0.838 because it rounds precision down to 0.88 first. Without that rounding it is 0.842, which matches the 0.84 in the slide’s own report.</span></p></div></details>
 </section>
 
 <!-- ================= 6 REGRESSION ERRORS ================= -->
